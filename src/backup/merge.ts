@@ -1,0 +1,137 @@
+/** Pure restore planning: preview counts + merged/replaced slice states. */
+import type { BackupData, BackupFile, BackupSourceState } from './format';
+import type { ContinueWatchingEntry } from '@/state/continueWatchingSlice';
+
+export type RestoreMode = 'merge' | 'replace';
+
+export interface BackupCounts {
+  watchlist: number;
+  watchHistoryAnime: number;
+  watchedEpisodes: number;
+  progressEntries: number;
+  continueWatching: number;
+  inbox: number;
+  hasSettings: boolean;
+  hasSecrets: boolean;
+}
+
+export function summarizeBackup(data: BackupData): BackupCounts {
+  return {
+    watchlist: data.watchlist.length,
+    watchHistoryAnime: Object.keys(data.watchHistory).length,
+    watchedEpisodes: Object.values(data.watchHistory).reduce((a, e) => a + e.length, 0),
+    progressEntries: Object.keys(data.episodeProgress.byKey).length,
+    continueWatching: data.continueWatching.length,
+    inbox: data.notifications.items.length,
+    hasSettings: Object.keys(data.settings).length > 0,
+    hasSecrets: !!data.secrets,
+  };
+}
+
+/** Slice states to write over the current ones (only keys present are replaced). */
+export interface RestoreSlices {
+  watchlist: { items: unknown[] };
+  watchHistory: { byAnime: Record<string, number[]> };
+  episodeProgress: { byKey: Record<string, number>; durationByKey: Record<string, number> };
+  continueWatching: { entries: ContinueWatchingEntry[]; maxEntries: number };
+  notifications: { items: unknown[]; lastAired: Record<string, number> };
+  settings: Record<string, unknown>;
+}
+
+const DEFAULT_MAX_CW = 20;
+const MAX_INBOX = 100;
+
+function mergeByKey<T>(local: T[], incoming: T[], key: (t: T) => string | number, stamp: (t: T) => number): T[] {
+  const map = new Map<string | number, T>();
+  for (const t of local) map.set(key(t), t);
+  for (const t of incoming) {
+    const cur = map.get(key(t));
+    // Newer wins; ties keep the local entry.
+    if (!cur || stamp(t) > stamp(cur)) map.set(key(t), t);
+  }
+  return [...map.values()];
+}
+
+export function planRestore(
+  state: BackupSourceState & { continueWatching?: { entries?: ContinueWatchingEntry[]; maxEntries?: number } },
+  backup: BackupFile,
+  mode: RestoreMode
+): RestoreSlices {
+  const d = backup.data;
+  const cur = {
+    wl: state.watchlist?.items ?? [],
+    hist: state.watchHistory?.byAnime ?? {},
+    byKey: state.episodeProgress?.byKey ?? {},
+    dur: state.episodeProgress?.durationByKey ?? {},
+    cw: state.continueWatching?.entries ?? [],
+    inbox: state.notifications?.items ?? [],
+    aired: state.notifications?.lastAired ?? {},
+  };
+  const maxCw = state.continueWatching?.maxEntries ?? DEFAULT_MAX_CW;
+  const replace = mode === 'replace';
+
+  // Settings: replace overwrites the backed-up keys; merge keeps this device's settings
+  // (settings carry no per-entry timestamps).
+  const settings: Record<string, unknown> = {};
+  if (replace) {
+    for (const [k, v] of Object.entries(d.settings)) if (v !== undefined) settings[k] = v;
+    if (d.secrets) {
+      settings.debridTokens = { ...d.secrets.debridTokens };
+      settings.realDebridApiToken = d.secrets.debridTokens.realdebrid;
+    }
+  } else if (d.secrets) {
+    // Fill only tokens that are empty locally.
+    const local = ((state.settings?.debridTokens ?? {}) as Record<string, string>);
+    const merged = { ...d.secrets.debridTokens } as Record<string, string>;
+    for (const [k, v] of Object.entries(local)) if (v) merged[k] = v;
+    settings.debridTokens = merged;
+    settings.realDebridApiToken = merged.realdebrid ?? '';
+  }
+
+  if (replace) {
+    return {
+      watchlist: { items: [...d.watchlist] },
+      watchHistory: { byAnime: { ...d.watchHistory } },
+      episodeProgress: { byKey: { ...d.episodeProgress.byKey }, durationByKey: { ...d.episodeProgress.durationByKey } },
+      continueWatching: {
+        entries: [...d.continueWatching].sort((a, b) => b.lastWatchedAt - a.lastWatchedAt).slice(0, maxCw),
+        maxEntries: maxCw,
+      },
+      notifications: { items: [...d.notifications.items], lastAired: { ...d.notifications.lastAired } },
+      settings,
+    };
+  }
+
+  const watchlist = mergeByKey(cur.wl, d.watchlist, (i) => i.malId, (i) => i.addedAt ?? 0);
+
+  const byAnime: Record<string, number[]> = { ...cur.hist };
+  for (const [k, eps] of Object.entries(d.watchHistory)) {
+    byAnime[k] = [...new Set([...(byAnime[k] ?? []), ...eps])].sort((a, b) => a - b);
+  }
+
+  // Progress: keep the furthest position; durations: prefer local.
+  const byKey = { ...cur.byKey };
+  for (const [k, v] of Object.entries(d.episodeProgress.byKey)) byKey[k] = Math.max(byKey[k] ?? 0, v);
+  const durationByKey = { ...d.episodeProgress.durationByKey, ...cur.dur };
+
+  const entries = mergeByKey(cur.cw, d.continueWatching, (e) => e.malId, (e) => e.lastWatchedAt ?? 0)
+    .sort((a, b) => b.lastWatchedAt - a.lastWatchedAt)
+    .slice(0, maxCw);
+
+  const readIds = new Set(cur.inbox.filter((i) => i.read).map((i) => i.id));
+  const items = mergeByKey(cur.inbox, d.notifications.items, (i) => i.id, (i) => i.createdAt ?? 0)
+    .map((i) => (readIds.has(i.id) && !i.read ? { ...i, read: true } : i))
+    .sort((a, b) => b.createdAt - a.createdAt || b.airingAt - a.airingAt)
+    .slice(0, MAX_INBOX);
+  const lastAired = { ...cur.aired };
+  for (const [k, v] of Object.entries(d.notifications.lastAired)) lastAired[k] = Math.max(lastAired[k] ?? 0, v);
+
+  return {
+    watchlist: { items: watchlist },
+    watchHistory: { byAnime },
+    episodeProgress: { byKey, durationByKey },
+    continueWatching: { entries, maxEntries: maxCw },
+    notifications: { items, lastAired },
+    settings,
+  };
+}
