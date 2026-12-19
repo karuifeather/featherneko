@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FeatherNeko — Discover, track, and watch anime on Android</title>
+  <meta name="description" content="FeatherNeko is an Android anime app with a Discover feed that learns your taste, a watchlist that remembers where you left off, a filler guide, intro and outro skip, episode alerts, an airing calendar, offline downloads and backup.">
+  <meta name="theme-color" content="#0a0a0b">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:title" content="FeatherNeko — Discover, track, and watch anime">
+  <meta property="og:description" content="A Discover feed that learns your taste, a watchlist that remembers where you left off, and alerts when new episodes air.">
+  <meta property="og:image" content="https://featherneko.karuifeather.com/images/home.jpg">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="images/icon-brand.png" type="image/png">
+  <link rel="apple-touch-icon" href="images/icon-brand.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="nav" id="top">
+    <div class="nav__inner">
+      <a href="#top" class="nav__brand" aria-label="FeatherNeko, back to top">
+        <img src="images/icon-brand.png" alt="" width="22" height="23">
+        <span>FeatherNeko</span>
+      </a>
+      <nav class="nav__links" aria-label="Sections">
+        <a href="#discover">Discover</a>
+        <a href="#watch">Watch</a>
+        <a href="#track">Track</a>
+        <a href="#motion">In motion</a>
+        <a href="#engineering">Engineering</a>
+      </nav>
+      <a class="nav__cta" href="https://github.com/karuifeather/featherneko/releases" target="_blank" rel="noopener">Download</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero__copy">
+        <p class="eyebrow">FeatherNeko for Android</p>
+        <h1 class="hero__title">Anime.<br>All in one place.</h1>
+        <p class="hero__sub">Discover shows that fit your taste, keep track of every episode, and pick up exactly where you left off.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="https://github.com/karuifeather/featherneko/releases" target="_blank" rel="noopener">Download for Android</a>
+          <a class="link-arrow" href="#motion">See it in motion</a>
+        </div>
+        <p class="hero__meta">Free · Version 1.0.0 · APK on GitHub Releases</p>
+      </div>
+      <div class="hero__stage" aria-hidden="false">
+        <div class="device device--side device--left"><div class="device__screen"><img src="images/discover.jpg" alt="Discover feed" width="486" height="1080"></div></div>
+        <div class="device device--hero"><div class="device__screen"><img src="images/home.jpg" alt="FeatherNeko home screen with a featured title and the Trending shelf" width="486" height="1080" fetchpriority="high"></div></div>
+        <div class="device device--side device--right"><div class="device__screen"><img src="images/calendar.jpg" alt="Airing schedule" width="486" height="1080"></div></div>
+      </div>
+    </section>
+
+    <!-- Highlights strip -->
+    <section class="strip" aria-label="Highlights">
+      <ul class="strip__list">
+        <li>Taste-aware Discover feed</li>
+        <li>Watchlist + resume</li>
+        <li>Filler guide</li>
+        <li>Intro / outro skip</li>
+        <li>Episode alerts</li>
+        <li>Offline downloads</li>
+      </ul>
+    </section>
+
+    <!-- Discover -->
+    <section class="section" id="discover">
+      <div class="section__head reveal">
+        <p class="eyebrow">Discover</p>
+        <h2 class="section__title">Your next favorite,<br>one swipe away.</h2>
+        <p class="section__sub">A full-screen feed that learns from what you like, save and skip, plus search that understands what you meant.</p>
+      </div>
+      <div class="bento">
+        <article class="tile tile--wide reveal">
+          <div class="tile__text">
+            <h3>A feed that gets to know you.</h3>
+            <p>Pick a few genres, then Like, save, mark watched or pass with “Not for me”. Every tap sharpens the next card. Switch to Surprise when you want something new.</p>
+          </div>
+          <div class="tile__media"><div class="device"><div class="device__screen"><img src="images/discover.jpg" alt="Full-screen Discover card with Like, Watchlist, Watched and Not for me buttons" loading="lazy" width="486" height="1080"></div></div></div>
+        </article>
+        <article class="tile reveal">
+          <div class="tile__text">
+            <h3>See what it learned.</h3>
+            <p>A taste summary shows the genres Discover leans toward, and why.</p>
+          </div>
+          <div class="tile__media"><div class="device"><div class="device__screen"><img src="images/taste.jpg" alt="Your taste summary with genre bars" loading="lazy" width="486" height="1080"></div></div></div>
+        </article>
+        <article class="tile reveal">
+          <div class="tile__text">
+            <h3>Search that ranks right.</h3>
+            <p>Relevance ranking, recent searches and a “did you mean” fallback.</p>
+          </div>
+          <div class="tile__media"><div class="device"><div class="device__screen"><img src="images/search.jpg" alt="Search results for Frieren" loading="lazy" width="486" height="1080"></div></div></div>
+        </article>
+        <article class="tile reveal">
+          <div class="tile__text">
+            <h3>Cinematic details.</h3>
+            <p>Synopsis, key info, viewer stats and tabs for everything else.</p>
+          </div>
+          <div class="tile__media"><div class="device"><div class="device__screen"><img src="images/anime-detail.jpg" alt="Anime details page" loading="lazy" width="486" height="1080"></div></div></div>
+        </article>
+        <article class="tile reveal">
+          <div class="tile__text">
+            <h3>Every season, in order.</h3>
+            <p>Seasons, sequels, side stories and recommendations, all in one place.</p>
+          </div>
+          <div class="tile__media"><div class="device"><div class="device__screen"><img src="images/related.jpg" alt="Seasons, sequels and related anime" loading="lazy" width="486" height="1080"></div></div></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Watch -->
+    <section class="section section--alt" id="watch">
+      <div class="section__head reveal">
+        <p class="eyebrow">Watch</p>
+        <h2 class="section__title">Episodes,<br>without the busywork.</h2>
+        <p class="section__sub">Progress is saved in every episode, so the Watch button always knows whether to start, resume or play the next one.</p>
+      </div>
+      <div class="bento">
+        <article class="tile reveal">
+          <div class="tile__text">
+            <h3>Resume anywhere.</h3>
+            <p>Episode ranges, an Unwatched filter, bulk “mark watched” and episode summaries.</p>
+          </div>
+          <div class="tile__media"><div class="device"><div class="device__screen"><img src="images/episodes.jpg" alt="Episode list with thumbnails" loading="lazy" width="486" height="1080"></div></div></div>
+        </article>
+        <article class="tile reveal">
+          <div class="tile__text">
+            <h3>Skip the filler.</h3>
+            <p>Filler and mixed episodes are tagged on long series. Hide them, or let autoplay skip past them.</p>
+          </div>
+          <div class="tile__media"><div class="device"><div class="device__screen"><img src="images/filler-guide.jpg" alt="Filler episodes tagged with a Hide filler toggle" loading="lazy" width="486" height="1080"></div></div></div>
+        </article>
+        <article class="tile reveal">
+          <div class="tile__text">
+            <h3>Playback, your way.</h3>
+            <p>Autoplay, default speed, subtitles on by default, and a data saver.</p>
+          </div>
+          <div class="tile__media"><div class="device"><div class="device__screen"><img src="images/playback-settings.jpg" alt="Playback settings: autoplay, auto-skip intro and outro, skip filler, speed and subtitles" loading="lazy" width="486" height="1080"></div></div></div>
+        </article>
+        <article class="tile tile--small reveal">
+          <p class="tile__kicker">AniSkip</p>
+          <h3>Intros and outros, skipped.</h3>
+          <p>Turn on auto-skip and openings and endings get out of your way.</p>
+        </article>
+        <article class="tile tile--small reveal">
+          <p class="tile__kicker">Player</p>
+          <h3>Quality, subtitles, Picture-in-Picture.</h3>
+          <p>Pick a quality, toggle captions, and keep watching in a floating window.</p>
+        </article>
+        <article class="tile tile--small reveal">
+          <p class="tile__kicker">Reliability</p>
+          <h3>Fallback when a stream fails.</h3>
+          <p>If one provider doesn’t work, the player tries the next one automatically.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Track -->
+    <section class="section" id="track">
+      <div class="section__head reveal">
+        <p class="eyebrow">Track</p>
+        <h2 class="section__title">Never miss<br>a new episode.</h2>
+        <p class="section__sub">Your watchlist, the airing schedule and episode alerts work together, so new episodes find you.</p>
+      </div>
+      <div class="bento">
+        <article class="tile tile--half reveal">
+          <div class="tile__text">
+            <h3>A watchlist that keeps count.</h3>
+            <p>Watching, Plan to watch, On hold, Completed and Dropped, with progress on every title. You can also hide titles you’d rather keep private.</p>
+          </div>
+          <div class="tile__media"><div class="device"><div class="device__screen"><img src="images/watchlist.jpg" alt="Watchlist with status filters and progress" loading="lazy" width="486" height="1080"></div></div></div>
+        </article>
+        <article class="tile tile--half reveal">
+          <div class="tile__text">
+            <h3>The airing schedule, in your time zone.</h3>
+            <p>Yesterday, today and tomorrow, with a filter for your watchlist. Tap the bell to get an alert when an episode airs.</p>
+          </div>
+          <div class="tile__media"><div class="device"><div class="device__screen"><img src="images/calendar.jpg" alt="Airing schedule with alert bells" loading="lazy" width="486" height="1080"></div></div></div>
+        </article>
+        <article class="tile tile--small reveal">
+          <p class="tile__kicker">Alerts</p>
+          <h3>A notifications inbox.</h3>
+          <p>New-episode alerts are kept in the app, so you can catch up later. Alarm-style alerts are optional.</p>
+        </article>
+        <article class="tile tile--small reveal">
+          <p class="tile__kicker">Home</p>
+          <h3>Continue watching.</h3>
+          <p>Jump back into your last episode from Home or from your full watch history.</p>
+        </article>
+        <article class="tile tile--small reveal">
+          <p class="tile__kicker">Offline</p>
+          <h3>Downloads for the commute.</h3>
+          <p>Save an episode from its menu and watch it later without a connection.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Community -->
+    <section class="section section--alt" id="community">
+      <div class="section__head reveal">
+        <p class="eyebrow">Context</p>
+        <h2 class="section__title">The story<br>behind the story.</h2>
+        <p class="section__sub">Reviews, characters and episode discussions rendered natively with no web views, plus a backup that keeps your data yours.</p>
+      </div>
+      <div class="bento">
+        <article class="tile reveal">
+          <div class="tile__text">
+            <h3>Most helpful reviews first.</h3>
+            <p>Scores, helpful votes and full reviews, formatted for reading on a phone.</p>
+          </div>
+          <div class="tile__media"><div class="device"><div class="device__screen"><img src="images/reviews.jpg" alt="Reviews sorted by most helpful" loading="lazy" width="486" height="1080"></div></div></div>
+        </article>
+        <article class="tile reveal">
+          <div class="tile__text">
+            <h3>Meet the cast.</h3>
+            <p>Characters with their voice actors, and a page for each character.</p>
+          </div>
+          <div class="tile__media"><div class="device"><div class="device__screen"><img src="images/characters.jpg" alt="Characters with voice actors" loading="lazy" width="486" height="1080"></div></div></div>
+        </article>
+        <article class="tile reveal">
+          <div class="tile__text">
+            <h3>Back up everything.</h3>
+            <p>Export your watchlist, history, progress, alerts and settings to a JSON file, and restore it on any device.</p>
+          </div>
+          <div class="tile__media"><div class="device"><div class="device__screen"><img src="images/backup.jpg" alt="Backup and restore screen" loading="lazy" width="486" height="1080"></div></div></div>
+        </article>
+        <article class="tile tile--small tile--span3 reveal">
+          <p class="tile__kicker">MyAnimeList forums</p>
+          <h3>Talk about the episode you just watched.</h3>
+          <p>Each episode’s forum discussion opens right in the player. BBCode and HTML posts render cleanly.</p>
+        </article>
+        <article class="tile tile--small tile--span3 reveal">
+          <p class="tile__kicker">Optional sync</p>
+          <h3>AniList and MyAnimeList.</h3>
+          <p>Two-way sync of statuses and episode progress is available in builds configured with your own API client IDs.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- In motion -->
+    <section class="section" id="motion">
+      <div class="section__head reveal">
+        <p class="eyebrow">In motion</p>
+        <h2 class="section__title">Smooth from the<br>first swipe.</h2>
+        <p class="section__sub">Real screen recordings from the current Android build.</p>
+      </div>
+      <div class="motion">
+        <figure class="motion__item reveal">
+          <div class="device"><div class="device__screen"><img src="images/discover-feed.gif" alt="Swiping through the Discover feed, liking and saving shows" loading="lazy" width="340" height="756"></div></div>
+          <figcaption>Swipe, like and save in Discover</figcaption>
+        </figure>
+        <figure class="motion__item reveal">
+          <div class="device"><div class="device__screen"><img src="images/search-details.gif" alt="Searching for a title, opening its details and browsing episodes" loading="lazy" width="320" height="711"></div></div>
+          <figcaption>Search, open details, browse episodes</figcaption>
+        </figure>
+        <figure class="motion__item reveal">
+          <div class="device"><div class="device__screen"><img src="images/home-browse.gif" alt="Browsing Home shelves and opening the airing schedule" loading="lazy" width="300" height="667"></div></div>
+          <figcaption>Browse Home and the airing schedule</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Engineering -->
+    <section class="section section--alt" id="engineering">
+      <div class="section__head reveal">
+        <p class="eyebrow">Engineering</p>
+        <h2 class="section__title">Fast, even when<br>the data isn’t simple.</h2>
+        <p class="section__sub">AniList, MyAnimeList, Kitsu and Jikan, plus AniSkip and the filler guide, pulled together with layered caching and careful request budgets. A built-in Cache Insights screen shows the results.</p>
+      </div>
+      <div class="bento">
+        <article class="tile tile--panel reveal"><img src="images/cache-1.jpg" alt="Cache Insights: hit rate, requests avoided and where data came from" loading="lazy" width="720" height="953"></article>
+        <article class="tile tile--panel reveal"><img src="images/cache-2.jpg" alt="Cache Insights: top namespaces and requests made versus avoided" loading="lazy" width="720" height="1087"></article>
+        <article class="tile tile--panel reveal"><img src="images/cache-3.jpg" alt="Cache Insights: per-source health and request budgets" loading="lazy" width="720" height="873"></article>
+        <article class="tile tile--small reveal">
+          <h3>Smart caching</h3>
+          <p>Memory and disk layers with source-aware freshness and stale-while-revalidate behavior.</p>
+        </article>
+        <article class="tile tile--small reveal">
+          <h3>Source health</h3>
+          <p>Per-source rate budgets, timeouts and circuit breakers stop one slow API from stalling the app.</p>
+        </article>
+        <article class="tile tile--small reveal">
+          <h3>Fewer requests</h3>
+          <p>Duplicate requests are collapsed, and the requests avoided are counted in the app.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="cta">
+      <div class="reveal">
+        <img class="cta__icon" src="images/icon-brand.png" alt="" width="72" height="76" loading="lazy">
+        <h2 class="cta__title">Get FeatherNeko.</h2>
+        <p class="cta__sub">Free for Android. Download the latest APK from GitHub Releases.</p>
+        <div class="hero__actions hero__actions--center">
+          <a class="btn btn--primary" href="https://github.com/karuifeather/featherneko/releases" target="_blank" rel="noopener">Download for Android</a>
+          <a class="link-arrow" href="https://karuifeather.com/blog" target="_blank" rel="noopener">Read the case study</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <div class="footer__links">
+        <a href="https://github.com/karuifeather/featherneko" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/karuifeather/featherneko/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://karuifeather.com" target="_blank" rel="noopener">Designed and built by Karuifeather</a>
+      </div>
+      <p class="footer__note">FeatherNeko does not host any media. Metadata comes from public APIs (AniList, MyAnimeList, Kitsu, Jikan). Playback relies on third-party providers or services you configure yourself. Anime artwork shown belongs to its respective owners.</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js" defer></script>
+</body>
+</html>

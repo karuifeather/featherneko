@@ -1,0 +1,23 @@
+/** Neutral player copy. Never include titles or explicit wording. */
+export const VAULT_PLAYER_UI = {
+  loading: 'Finding a source…',
+  trying: (done: number, total: number) => `Checking sources (${done}/${total})…`,
+  switching: 'Trying another source…',
+  noSource: 'No source found',
+  noSourceBody: 'None of the enabled sources could play this episode right now.',
+  retry: 'Retry',
+  chooseSource: 'Choose source',
+  sources: 'Sources',
+  auto: 'Automatic',
+  unsupported: 'Not available',
+  coolingDown: 'Temporarily paused',
+  close: 'Close',
+  back: 'Back',
+  nextLabel: (ep: number) => `Next: Ep ${ep}`,
+  episodes: 'Episodes',
+  previous: 'Previous',
+  next: 'Next',
+  synopsis: 'Synopsis',
+  showMore: 'Show more',
+  infoFailed: 'Could not load details.',
+} as const;

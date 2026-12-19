@@ -1,0 +1,148 @@
+# Build the FeatherNeko Android APK and publish it on GitHub Releases.
+#
+# Push a tag `v<version>` matching package.json (v1 == 1.0.0, v1.2 == 1.2.0) to build + release.
+# Run manually (workflow_dispatch) to build an APK artifact without releasing.
+#
+# CI rebuilds the exact local build inputs from secrets (set them with `yarn secrets:sync`):
+#   ENV_FILE                    -> .env
+#   ANDROID_KEYSTORE_BASE64     -> credentials/release.keystore
+#   ANDROID_SIGNING_PROPERTIES  -> credentials/signing.properties
+# so local and release APKs share one signature and install over each other.
+name: Build & release Android APK
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Enable Corepack (Yarn 4 from packageManager)
+        run: corepack enable
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "yarn"
+
+      - name: Check tag matches package.json version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          IFS=. read -r a b c <<< "$tag"
+          want="${a:-0}.${b:-0}.${c:-0}"
+          have="$(node -p "require('./package.json').version")"
+          if [ "$want" != "$have" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME means $want but package.json version is $have. Bump package.json first."
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Typecheck
+        run: yarn typecheck
+
+      - name: Test
+        run: yarn jest --watchAll=false --ci
+
+      - name: Restore .env and signing key from secrets
+        env:
+          ENV_FILE: ${{ secrets.ENV_FILE }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_SIGNING_PROPERTIES: ${{ secrets.ANDROID_SIGNING_PROPERTIES }}
+        run: |
+          for v in ENV_FILE ANDROID_KEYSTORE_BASE64 ANDROID_SIGNING_PROPERTIES; do
+            if [ -z "${!v}" ]; then echo "::error::Secret $v is not set (run yarn secrets:sync)"; exit 1; fi
+          done
+          printf '%s\n' "$ENV_FILE" > .env
+          grep -qE '^MAL_CLIENT_ID=.+' .env || { echo "::error::ENV_FILE has no MAL_CLIENT_ID"; exit 1; }
+          mkdir -p credentials
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > credentials/release.keystore
+          printf '%s\n' "$ANDROID_SIGNING_PROPERTIES" > credentials/signing.properties
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-37.0 build-tools;37.0.0 ndk;27.1.12297006"
+          accept-android-sdk-licenses: true
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('yarn.lock', 'package.json', 'app.config.js', 'plugins/**') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      - name: Generate native Android project
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Set SDK path for Gradle
+        run: echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+
+      - name: Build release APK
+        run: cd android && ./gradlew assembleRelease --no-daemon
+
+      - name: Verify APK is signed with the release key
+        run: |
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          pass="$(grep '^storePassword=' credentials/signing.properties | cut -d= -f2-)"
+          alias="$(grep '^keyAlias=' credentials/signing.properties | cut -d= -f2-)"
+          want="$(keytool -list -v -keystore credentials/release.keystore -storepass "$pass" -alias "$alias" \
+            | awk '/SHA256:/{print $2}' | tr -d ':' | tr 'A-F' 'a-f')"
+          have="$("$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$apk" \
+            | awk '/certificate SHA-256 digest/{print $NF; exit}')"
+          echo "release key: $want"; echo "apk cert:    $have"
+          [ -n "$want" ] && [ "$want" = "$have" ] || { echo "::error::APK is not signed with the release key"; exit 1; }
+          cp "$apk" featherneko.apk
+
+      - name: Remove secrets from workspace
+        if: always()
+        run: rm -rf credentials .env
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: featherneko-android-apk
+          path: featherneko.apk
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download APK
+        uses: actions/download-artifact@v4
+        with:
+          name: featherneko-android-apk
+
+      - name: Rename APK with version
+        run: mv featherneko.apk "featherneko-${GITHUB_REF_NAME}.apk"
+
+      - name: Create GitHub Release and upload APK
+        uses: softprops/action-gh-release@v2
+        with:
+          files: featherneko-*.apk
+          generate_release_notes: true
