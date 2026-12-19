@@ -97,7 +97,7 @@ function withLocalServerSources(config) {
       const destDir = path.join(
         projectRoot,
         'android',
-        'app/src/main/java/com/anonymous/featherneko'
+        'app/src/main/java/com/karuifeather/featherneko'
       );
       fs.mkdirSync(destDir, { recursive: true });
 

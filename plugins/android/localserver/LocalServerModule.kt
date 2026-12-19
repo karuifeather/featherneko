@@ -1,4 +1,4 @@
-package com.anonymous.featherneko
+package com.karuifeather.featherneko
 
 import android.content.Context
 import com.facebook.react.bridge.Arguments

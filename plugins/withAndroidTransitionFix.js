@@ -30,7 +30,7 @@ function withAndroidTransitionFix(config) {
       fs.writeFileSync(drawableFile, alphaScreenXml);
 
       // Inject native nav bar transparency into MainActivity.onCreate
-      const javaDir = path.join(androidRoot, 'app/src/main/java/com/anonymous/featherneko');
+      const javaDir = path.join(androidRoot, 'app/src/main/java/com/karuifeather/featherneko');
       const mainActivityPath = path.join(javaDir, 'MainActivity.kt');
       if (fs.existsSync(mainActivityPath)) {
         let mainActivity = fs.readFileSync(mainActivityPath, 'utf8');

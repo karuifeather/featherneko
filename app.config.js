@@ -26,7 +26,7 @@ module.exports = {
     },
     favicon: "./assets/images/favicon.png",
     android: {
-      package: "com.anonymous.featherneko",
+      package: "com.karuifeather.featherneko",
       versionCode: toVersionCode(version),
       softwareKeyboardLayoutMode: "resize",
       adaptiveIcon: {
@@ -36,7 +36,7 @@ module.exports = {
       },
     },
     ios: {
-      bundleIdentifier: "com.anonymous.featherneko",
+      bundleIdentifier: "com.karuifeather.featherneko",
       backgroundColor: "#111827",
     },
     web: {
@@ -84,7 +84,7 @@ module.exports = {
             extraProguardRules: [
               "-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod",
               "-keep class org.libtorrent4j.** { *; }",
-              "-keep class com.anonymous.featherneko.** { *; }",
+              "-keep class com.karuifeather.featherneko.** { *; }",
             ].join("\n"),
           },
         },

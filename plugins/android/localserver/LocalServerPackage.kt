@@ -1,4 +1,4 @@
-package com.anonymous.featherneko
+package com.karuifeather.featherneko
 
 import com.facebook.react.BaseReactPackage
 import com.facebook.react.bridge.NativeModule

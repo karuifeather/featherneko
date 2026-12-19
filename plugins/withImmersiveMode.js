@@ -2,7 +2,7 @@ const { withDangerousMod } = require('expo/config-plugins');
 const fs = require('fs');
 const path = require('path');
 
-const IMMERSIVE_MODULE_KOTLIN = `package com.anonymous.featherneko
+const IMMERSIVE_MODULE_KOTLIN = `package com.karuifeather.featherneko
 
 import android.graphics.Color
 import android.os.Build
@@ -65,7 +65,7 @@ class ImmersiveModeModule(reactContext: ReactApplicationContext) :
 }
 `;
 
-const IMMERSIVE_PACKAGE_KOTLIN = `package com.anonymous.featherneko
+const IMMERSIVE_PACKAGE_KOTLIN = `package com.karuifeather.featherneko
 
 import com.facebook.react.ReactPackage
 import com.facebook.react.bridge.NativeModule
@@ -91,7 +91,7 @@ function withImmersiveMode(config) {
       const androidRoot = path.join(projectRoot, 'android');
       const javaDir = path.join(
         androidRoot,
-        'app/src/main/java/com/anonymous/featherneko'
+        'app/src/main/java/com/karuifeather/featherneko'
       );
       const mainAppPath = path.join(javaDir, 'MainApplication.kt');
 

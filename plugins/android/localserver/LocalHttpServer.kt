@@ -1,4 +1,4 @@
-package com.anonymous.featherneko
+package com.karuifeather.featherneko
 
 import android.util.Log
 import okhttp3.CookieJar

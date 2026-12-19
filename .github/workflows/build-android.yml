@@ -111,7 +111,7 @@ jobs:
           want="$(keytool -list -v -keystore credentials/release.keystore -storepass "$pass" -alias "$alias" \
             | awk '/SHA256:/{print $2}' | tr -d ':' | tr 'A-F' 'a-f')"
           have="$("$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$apk" \
-            | awk -F': ' '/certificate SHA-256 digest/{print $2; exit}')"
+            | awk '/certificate SHA-256 digest/{print $NF; exit}')"
           echo "release key: $want"; echo "apk cert:    $have"
           [ -n "$want" ] && [ "$want" = "$have" ] || { echo "::error::APK is not signed with the release key"; exit 1; }
           cp "$apk" featherneko.apk
