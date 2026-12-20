@@ -56,6 +56,8 @@ module.exports = {
           color: "#5fa8a0",
         },
       ],
+      // Periodic refresh of episode alerts (WorkManager on Android, BGTaskScheduler on iOS).
+      "expo-background-task",
       "expo-secure-store",
       "expo-local-authentication",
       ["expo-video", { supportsPictureInPicture: true }],
@@ -102,6 +104,7 @@ module.exports = {
       "./plugins/withAsyncStorageSize.js",
       "./plugins/withImmersiveMode.js",
       "./plugins/withLocalServer.js",
+      "./plugins/withHomeWidget.js",
       "./plugins/withReleaseSigning.js",
     ],
   },

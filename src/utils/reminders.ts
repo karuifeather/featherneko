@@ -89,6 +89,17 @@ export async function requestReminderPermission(): Promise<boolean> {
   }
 }
 
+/** Permission check that never prompts (safe from a headless background task). */
+export async function hasReminderPermission(): Promise<boolean> {
+  const mod = loadModule();
+  if (!mod?.getPermissionsAsync) return false;
+  try {
+    return isGranted(await mod.getPermissionsAsync());
+  } catch {
+    return false;
+  }
+}
+
 export type ScheduleResult =
   | { ok: true; notificationId: string }
   | { ok: false; reason: 'unavailable' | 'denied' | 'past' | 'error' };
@@ -135,7 +146,7 @@ const ALERT_KIND = 'episode-alert';
 
 /** Currently scheduled "new episode alert" notifications (calendar reminders are excluded). */
 export async function listScheduledAlerts(): Promise<
-  { notificationId: string; key: string; style: AlertStyle }[]
+  { notificationId: string; key: string; style: AlertStyle; airingAt?: number }[]
 > {
   const mod = loadModule();
   if (!mod?.getAllScheduledNotificationsAsync) return [];
@@ -143,11 +154,15 @@ export async function listScheduledAlerts(): Promise<
     const all = await mod.getAllScheduledNotificationsAsync();
     return all
       .filter((n) => n.content?.data?.kind === ALERT_KIND)
-      .map((n) => ({
-        notificationId: n.identifier,
-        key: String(n.content?.data?.key ?? ''),
-        style: (n.content?.data?.style === 'alarm' ? 'alarm' : 'quiet') as AlertStyle,
-      }));
+      .map((n) => {
+        const at = Number(n.content?.data?.airingAt);
+        return {
+          notificationId: n.identifier,
+          key: String(n.content?.data?.key ?? ''),
+          style: (n.content?.data?.style === 'alarm' ? 'alarm' : 'quiet') as AlertStyle,
+          airingAt: Number.isFinite(at) ? at : undefined,
+        };
+      });
   } catch {
     return [];
   }
@@ -167,7 +182,7 @@ export async function scheduleEpisodeAlert(a: {
       content: {
         title: a.title,
         body: `Episode ${a.episode} is airing now`,
-        data: { kind: ALERT_KIND, key: a.key, style: a.style ?? 'quiet' },
+        data: { kind: ALERT_KIND, key: a.key, style: a.style ?? 'quiet', airingAt: a.airingAt },
         sound: deliveryFor(a.style).sound,
         priority: deliveryFor(a.style).priority,
       },

@@ -24,7 +24,8 @@ export type DesiredAlert = {
   airingAt: number;
 };
 
-export type ScheduledAlert = { notificationId: string; key: string };
+/** `airingAt` is the trigger time baked into the notification (absent on legacy alerts). */
+export type ScheduledAlert = { notificationId: string; key: string; airingAt?: number };
 
 /** MAL ids of watchlist entries being watched or planned (completed/dropped are excluded). */
 export function selectAlertMalIds(items: WatchlistLike[] | undefined | null): number[] {
@@ -68,16 +69,21 @@ export function buildDesiredAlerts(
   return out.sort((a, b) => a.airingAt - b.airingAt).slice(0, max);
 }
 
-/** Diff desired vs. already-scheduled; duplicates of a key are cancelled. */
+/**
+ * Diff desired vs. already-scheduled. A scheduled alert is kept only if its key is still wanted
+ * and its trigger time matches; shifted times, legacy alerts without a time, stale keys and
+ * duplicates are cancelled (and the wanted ones rescheduled).
+ */
 export function planAlertSync(
   desired: DesiredAlert[],
   scheduled: ScheduledAlert[]
 ): { toSchedule: DesiredAlert[]; toCancel: string[] } {
-  const want = new Set(desired.map((d) => d.key));
+  const want = new Map(desired.map((d) => [d.key, d.airingAt]));
   const have = new Set<string>();
   const toCancel: string[] = [];
   for (const s of scheduled) {
-    if (want.has(s.key) && !have.has(s.key)) have.add(s.key);
+    const at = want.get(s.key);
+    if (at !== undefined && s.airingAt === at && !have.has(s.key)) have.add(s.key);
     else toCancel.push(s.notificationId);
   }
   return { toSchedule: desired.filter((d) => !have.has(d.key)), toCancel };

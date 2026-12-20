@@ -37,12 +37,50 @@ describe('episodeAlerts', () => {
   it('plans diff and cancels duplicates/stale', () => {
     const d = buildDesiredAlerts([m(1, 11, 300), m(2, 22, 400)], [11, 22], 0);
     const plan = planAlertSync(d, [
-      { notificationId: 'a', key: '1:3' },
-      { notificationId: 'b', key: '1:3' },
-      { notificationId: 'c', key: '9:1' },
+      { notificationId: 'a', key: '1:3', airingAt: 300 },
+      { notificationId: 'b', key: '1:3', airingAt: 300 },
+      { notificationId: 'c', key: '9:1', airingAt: 300 },
     ]);
     expect(plan.toSchedule.map((x) => x.key)).toEqual(['2:3']);
     expect(plan.toCancel).toEqual(['b', 'c']);
+  });
+
+  it('plans reschedule when an airing time shifts', () => {
+    const d = buildDesiredAlerts([m(1, 11, 360), m(2, 22, 400)], [11, 22], 0);
+    const plan = planAlertSync(d, [
+      { notificationId: 'a', key: '1:3', airingAt: 300 },
+      { notificationId: 'b', key: '2:3', airingAt: 400 },
+    ]);
+    expect(plan.toCancel).toEqual(['a']);
+    expect(plan.toSchedule).toEqual([expect.objectContaining({ key: '1:3', airingAt: 360 })]);
+  });
+
+  it('replaces legacy alerts that carry no airing time', () => {
+    const d = buildDesiredAlerts([m(1, 11, 300)], [11], 0);
+    const plan = planAlertSync(d, [{ notificationId: 'old', key: '1:3' }]);
+    expect(plan.toCancel).toEqual(['old']);
+    expect(plan.toSchedule.map((x) => x.key)).toEqual(['1:3']);
+  });
+
+  it('leaves matching alerts alone and keeps one of duplicated matches', () => {
+    const d = buildDesiredAlerts([m(1, 11, 300)], [11], 0);
+    expect(planAlertSync(d, [{ notificationId: 'a', key: '1:3', airingAt: 300 }])).toEqual({
+      toSchedule: [],
+      toCancel: [],
+    });
+    const dup = planAlertSync(d, [
+      { notificationId: 'x', key: '1:3', airingAt: 200 },
+      { notificationId: 'a', key: '1:3', airingAt: 300 },
+      { notificationId: 'b', key: '1:3', airingAt: 300 },
+    ]);
+    expect(dup).toEqual({ toSchedule: [], toCancel: ['x', 'b'] });
+  });
+
+  it('schedules new episodes beyond the previous window and cancels everything when nothing is wanted', () => {
+    const d = buildDesiredAlerts([m(1, 11, 300, 4)], [11], 0);
+    const plan = planAlertSync(d, [{ notificationId: 'a', key: '1:3', airingAt: 200 }]);
+    expect(plan).toEqual({ toSchedule: [expect.objectContaining({ key: '1:4' })], toCancel: ['a'] });
+    expect(planAlertSync([], [{ notificationId: 'a', key: '1:3', airingAt: 200 }]).toCancel).toEqual(['a']);
   });
 
   it('sync schedules when enabled and cancels all when disabled', async () => {
