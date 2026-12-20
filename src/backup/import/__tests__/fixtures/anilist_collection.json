@@ -1,0 +1,48 @@
+{
+  "data": {
+    "MediaListCollection": {
+      "lists": [
+        {
+          "name": "Watching",
+          "entries": [
+            { "id": 1001, "status": "CURRENT", "progress": 3, "score": 0,
+              "media": { "id": 21, "idMal": 21, "type": "ANIME", "title": { "romaji": "ONE PIECE", "english": "One Piece" }, "coverImage": { "large": "https://img/op.jpg" } } },
+            { "id": 1002, "status": "REPEATING", "progress": 10, "score": 9,
+              "media": { "id": 5114, "idMal": 5114, "title": { "romaji": "Hagane no Renkinjutsushi", "english": null } } }
+          ]
+        },
+        {
+          "name": "Completed",
+          "entries": [
+            { "id": 1003, "status": "COMPLETED", "progress": 24, "score": 8.5,
+              "media": { "id": 9253, "idMal": 9253, "title": { "romaji": "Steins;Gate" } } },
+            { "id": 1004, "status": "COMPLETED", "progress": 12,
+              "media": { "id": 170000, "idMal": null, "title": { "romaji": "AniList Only" } } }
+          ]
+        },
+        {
+          "name": "Paused",
+          "entries": [{ "id": 1005, "status": "PAUSED", "progress": 1, "media": { "id": 1535, "idMal": 1535 } }]
+        },
+        {
+          "name": "Dropped",
+          "entries": [{ "id": 1006, "status": "DROPPED", "progress": 0, "media": { "id": 30276, "idMal": 30276 } }]
+        },
+        {
+          "name": "Planning",
+          "entries": [{ "id": 1007, "status": "PLANNING", "progress": 0, "media": { "id": 16498, "idMal": 16498 } }]
+        },
+        {
+          "name": "Favourites (custom)",
+          "isCustomList": true,
+          "entries": [
+            { "id": 1003, "status": "COMPLETED", "progress": 24, "media": { "id": 9253, "idMal": 9253 } },
+            { "id": 2000, "status": "CURRENT", "progress": 4, "media": { "id": 30013, "idMal": 2904, "type": "MANGA" } },
+            { "id": 2001, "status": "WHATEVER", "progress": 4, "media": { "id": 1, "idMal": 1 } },
+            "garbage"
+          ]
+        }
+      ]
+    }
+  }
+}
