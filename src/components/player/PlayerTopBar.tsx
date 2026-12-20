@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
+import { faChromecast } from '@fortawesome/free-brands-svg-icons';
 import {
   faChevronLeft,
   faClosedCaptioning,
@@ -25,6 +26,11 @@ interface PlayerTopBarProps {
   hasSubtitles?: boolean;
   subtitlesActive?: boolean;
   onSubtitlesPress?: () => void;
+  /** Cast button (only passed when casting is supported and a receiver exists). */
+  onCast?: () => void;
+  castActive?: boolean;
+  /** Dimmed icon: the current source can't be cast (press explains why). */
+  castDisabled?: boolean;
 }
 
 export function PlayerTopBar({
@@ -39,6 +45,9 @@ export function PlayerTopBar({
   hasSubtitles = false,
   subtitlesActive = false,
   onSubtitlesPress,
+  onCast,
+  castActive = false,
+  castDisabled = false,
 }: PlayerTopBarProps) {
   const insets = usePlayerInsets();
   const topSafe = insets.fullscreen ? insets.top + SPACING.sm : 2;
@@ -105,6 +114,26 @@ export function PlayerTopBar({
               icon={faClosedCaptioning}
               size={16}
               color={subtitlesActive ? '#6ea8a8' : 'rgba(255,255,255,0.9)'}
+            />
+          </TouchableOpacity>
+        )}
+        {onCast && (
+          <TouchableOpacity
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              onCast();
+            }}
+            style={styles.fullscreenButton}
+            hitSlop={8}
+            accessibilityLabel={
+              castActive ? 'Cast (connected)' : castDisabled ? 'Cast (unavailable for this source)' : 'Cast to a device'
+            }
+            accessibilityRole="button"
+          >
+            <FontAwesomeIcon
+              icon={faChromecast}
+              size={16}
+              color={castActive ? '#6ea8a8' : castDisabled ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.95)'}
             />
           </TouchableOpacity>
         )}
