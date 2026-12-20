@@ -83,7 +83,7 @@ import {
 } from '@/state/settingsSlice';
 import { resolveShowPlayback } from '@/utils/showPlaybackPrefs';
 import { useFillerKinds } from '@/hooks/useFillerGuide';
-import { countFiller, nextNonFillerEpisode, type FillerAnimeInput } from '@/utils/fillerList';
+import { countFiller, episodeNeighbors, type FillerAnimeInput } from '@/utils/fillerList';
 import { RootState } from '@/state/store';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemeColors } from '@/hooks/useThemeColors';
@@ -549,19 +549,20 @@ const PlayerHostInner = () => {
   const fillerKinds = useFillerKinds(selectedAnime as FillerAnimeInput | null);
   const skipFillerKinds = playbackPrefs.skipFiller ? fillerKinds : null;
   const [nextEpisode, setNextEpisode] = useState<Episode | null>(null);
+  // Previous episode (same source and filler rules), for the in-player Previous button.
+  const [prevEpisode, setPrevEpisode] = useState<Episode | null>(null);
   useEffect(() => {
     setNextEpisode(null);
+    setPrevEpisode(null);
     const malId = selectedAnime?.idMal as number | undefined;
     const epNum = selectedEpisode?.attributes?.number;
     if (!selectedAnime || !malId || epNum == null) return;
     const total = selectedAnime.episodes as number | null | undefined;
-    if (total && epNum >= total) return;
-    const target = skipFillerKinds ? nextNonFillerEpisode(skipFillerKinds, epNum, total) : epNum + 1;
-    if (target == null) return;
+    const { prev, next } = episodeNeighbors(epNum, total, skipFillerKinds);
     let cancelled = false;
-    (async () => {
+    const load = async (target: number, apply: (ep: Episode) => void) => {
       try {
-        // Cached page / entity store first: no request (and no id resolution) when it covers epNum + 1.
+        // Cached page / entity store first: no request (and no id resolution) when it covers target.
         const ep = await getEpisodeByNumber({
           malId,
           episodeNumber: target,
@@ -587,12 +588,14 @@ const PlayerHostInner = () => {
           ep.attributes?.number === target &&
           isEpisodeReleased(selectedAnime as ReleaseAnimeInfo, ep.attributes.number, ep.attributes.airdate)
         ) {
-          setNextEpisode(ep);
+          apply(ep);
         }
       } catch {
-        // no next episode info; player simply hides the button
+        // no episode info; the player simply hides / disables the button
       }
-    })();
+    };
+    if (next != null) void load(next, setNextEpisode);
+    if (prev != null) void load(prev, setPrevEpisode);
     return () => {
       cancelled = true;
     };
@@ -775,6 +778,18 @@ const PlayerHostInner = () => {
       setSession({ anime: selectedAnime, episode: nextEpisode, malId });
     }
   }, [nextEpisode, selectedEpisode?.id, episodeScope, completeEpisode, setSelectedEpisode, expanded, selectedAnime, setSession]);
+
+  // Manual step back: never marks the current episode watched (its progress is flushed by the
+  // outgoing player's unmount through its own frozen scope).
+  const handlePreviousEpisode = useCallback(() => {
+    if (!prevEpisode || prevEpisode.id === selectedEpisode?.id) return;
+    const malId = (selectedAnime?.idMal as number | undefined) ?? null;
+    if (expanded || !selectedAnime || malId == null) {
+      setSelectedEpisode(prevEpisode, malId);
+    } else {
+      setSession({ anime: selectedAnime, episode: prevEpisode, malId });
+    }
+  }, [prevEpisode, selectedEpisode?.id, setSelectedEpisode, expanded, selectedAnime, setSession]);
 
   // In-player Sub/Dub: direct/kuhi only (torrent re-search would reopen the picker). Hidden when a
   // pinned direct provider can't serve dubs, unless dub is currently set (so Sub stays reachable).
@@ -1167,6 +1182,14 @@ const PlayerHostInner = () => {
                   ? `Next episode, Episode ${nextEpisode.attributes.number}${
                       nextEpisode.attributes.canonicalTitle ? `: ${nextEpisode.attributes.canonicalTitle}` : ''
                     }${skippedFillerCount > 0 ? `, skipping ${skippedFillerCount} filler episodes` : ''}`
+                  : undefined
+              }
+              onPreviousEpisode={prevEpisode ? handlePreviousEpisode : undefined}
+              previousEpisodeAccessibilityLabel={
+                prevEpisode?.attributes?.number != null
+                  ? `Previous episode, Episode ${prevEpisode.attributes.number}${
+                      prevEpisode.attributes.canonicalTitle ? `: ${prevEpisode.attributes.canonicalTitle}` : ''
+                    }`
                   : undefined
               }
               autoplayNext={playbackPrefs.autoplayNext}

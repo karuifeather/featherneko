@@ -165,6 +165,7 @@ export default function VaultWatchScreen() {
     [episode]
   );
   const goNext = useCallback(() => goTo(episode + 1), [goTo, episode]);
+  const goPrev = useCallback(() => goTo(episode - 1), [goTo, episode]);
 
   const sources = useMemo(
     () =>
@@ -398,6 +399,9 @@ export default function VaultWatchScreen() {
         episodeTitle={null}
         episodeNumber={episode}
         onNextEpisode={hasNext ? goNext : undefined}
+        onPreviousEpisode={episode > 1 ? goPrev : undefined}
+        previousEpisodeAccessibilityLabel={episode > 1 ? UI.previousEpisodeA11y(episode - 1) : undefined}
+        nextEpisodeAccessibilityLabel={hasNext ? UI.nextEpisodeA11y(episode + 1) : undefined}
         nextEpisodeLabel={hasNext ? UI.nextLabel(episode + 1) : undefined}
         autoplayNext={prefs.autoNext}
         onEnded={() => save(latest.current.dur, latest.current.dur)}

@@ -133,6 +133,35 @@ export function nextNonFillerEpisode(
   return null;
 }
 
+/**
+ * Last episode before `current` that is not pure filler (mirror of nextNonFillerEpisode).
+ * Returns null at episode 1 or when every earlier episode is filler.
+ */
+export function prevNonFillerEpisode(kinds: string | null | undefined, current: number): number | null {
+  for (let n = Math.floor(current) - 1; n >= 1; n--) {
+    if (!isFillerEpisode(kinds, n)) return n;
+  }
+  return null;
+}
+
+/**
+ * Previous / next episode numbers around `current` for in-player navigation. `total` (when known)
+ * caps Next; with `skipFillerKinds` (the "Skip filler episodes" pref on) both directions skip pure
+ * filler, so Prev never lands on an episode Next would have skipped. null = no such neighbour.
+ */
+export function episodeNeighbors(
+  current: number,
+  total?: number | null,
+  skipFillerKinds?: string | null
+): { prev: number | null; next: number | null } {
+  if (!Number.isInteger(current) || current < 1) return { prev: null, next: null };
+  const atEnd = total != null && total > 0 && current >= total;
+  return {
+    prev: skipFillerKinds ? prevNonFillerEpisode(skipFillerKinds, current) : current > 1 ? current - 1 : null,
+    next: atEnd ? null : skipFillerKinds ? nextNonFillerEpisode(skipFillerKinds, current, total) : current + 1,
+  };
+}
+
 /** `episode` itself if it isn't filler, else the next non-filler after it. */
 export function skipFillerFrom(
   kinds: string | null | undefined,

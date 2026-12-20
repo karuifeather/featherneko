@@ -36,11 +36,13 @@ import {
   buildKinds,
   candidateSlugs,
   countFiller,
+  episodeNeighbors,
   getFillerGuide,
   isFillerLookupWorthwhile,
   kindAt,
   nextNonFillerEpisode,
   parseFillerListPage,
+  prevNonFillerEpisode,
   resetFillerGuideMemoryForTests,
   skipFillerFrom,
   slugifyTitle,
@@ -118,6 +120,35 @@ describe('next non-filler episode', () => {
   it('respects the series total', () => {
     expect(nextNonFillerEpisode('ccff', 2, 4)).toBeNull();
     expect(nextNonFillerEpisode('ccff', 2, 5)).toBe(5);
+  });
+
+  it('prevNonFillerEpisode mirrors next: skips filler runs, keeps mixed, null at the start', () => {
+    expect(prevNonFillerEpisode(kinds, 7)).toBe(5);
+    expect(prevNonFillerEpisode(kinds, 27)).toBe(23);
+    expect(prevNonFillerEpisode(kinds, 31)).toBe(28);
+    expect(prevNonFillerEpisode(kinds, 32)).toBe(31); // mixed
+    expect(prevNonFillerEpisode(kinds, 33)).toBe(32); // from beyond the guide
+    expect(prevNonFillerEpisode(null, 4)).toBe(3);
+    expect(prevNonFillerEpisode(kinds, 1)).toBeNull();
+    expect(prevNonFillerEpisode('ffc', 3)).toBeNull(); // everything before is filler
+  });
+
+  it('episodeNeighbors: plain numbering, series end, filler skipping', () => {
+    expect(episodeNeighbors(1, 12)).toEqual({ prev: null, next: 2 });
+    expect(episodeNeighbors(5, 12)).toEqual({ prev: 4, next: 6 });
+    expect(episodeNeighbors(12, 12)).toEqual({ prev: 11, next: null });
+    // Unknown total (airing / unknown length): Next stays open.
+    expect(episodeNeighbors(30, null)).toEqual({ prev: 29, next: 31 });
+    expect(episodeNeighbors(30, 0)).toEqual({ prev: 29, next: 31 });
+    // Skip filler on: both directions jump over pure filler.
+    expect(episodeNeighbors(27, null, kinds)).toEqual({ prev: 23, next: 28 });
+    expect(episodeNeighbors(2, 4, 'ccff')).toEqual({ prev: 1, next: null });
+    expect(episodeNeighbors(3, 3, 'fcc')).toEqual({ prev: 2, next: null });
+    expect(episodeNeighbors(2, 3, 'fcc')).toEqual({ prev: null, next: 3 });
+    // Single-episode entry (movie) and invalid input: no neighbours.
+    expect(episodeNeighbors(1, 1)).toEqual({ prev: null, next: null });
+    expect(episodeNeighbors(0, 12)).toEqual({ prev: null, next: null });
+    expect(episodeNeighbors(NaN, 12)).toEqual({ prev: null, next: null });
   });
 
   it('skipFillerFrom keeps a canon start, moves a filler start', () => {

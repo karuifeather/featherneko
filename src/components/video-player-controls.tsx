@@ -140,6 +140,13 @@ interface VideoPlayerControlsProps {
   nextEpisodeLabel?: string;
   /** Longer screen-reader label for the next-episode pill */
   nextEpisodeAccessibilityLabel?: string;
+  /**
+   * Previous episode. When this or onNextEpisode is provided, the center controls show
+   * Previous / Next episode buttons (Next reuses onNextEpisode as a manual press).
+   */
+  onPreviousEpisode?: () => void;
+  /** Screen-reader label for the previous-episode button, e.g. "Previous episode, Episode 3" */
+  previousEpisodeAccessibilityLabel?: string;
   /** After the video ends, count down 5s then call onNextEpisode */
   autoplayNext?: boolean;
   onDuration?: (seconds: number) => void;
@@ -261,6 +268,8 @@ const VideoPlayerControls = ({
   onNextEpisode,
   nextEpisodeLabel,
   nextEpisodeAccessibilityLabel,
+  onPreviousEpisode,
+  previousEpisodeAccessibilityLabel,
   autoplayNext = false,
   onDuration,
   defaultPlaybackRate = 1,
@@ -1244,6 +1253,19 @@ const VideoPlayerControls = ({
   });
 
   const nextLabel = nextEpisodeLabel || 'Next episode';
+  // Center-row episode buttons: a manual switch, so cancel any autoplay countdown first.
+  const onNextEpisodePress = () => {
+    setCountdownStart(null);
+    onNextEpisodeRef.current?.({
+      auto: false,
+      positionSeconds: currentTimeRef.current,
+      durationSeconds: durationRef.current,
+    });
+  };
+  const onPreviousEpisodePress = () => {
+    setCountdownStart(null);
+    onPreviousEpisode?.();
+  };
   const shownTime = scrubTime ?? currentTime;
 
   // Layout bands (dp from the bottom), inline 16:9 at 360dp wide (~203dp tall):
@@ -1295,6 +1317,10 @@ const VideoPlayerControls = ({
               onPlayPause={onPlayPause}
               onSkipBack={SEEK_ENABLED ? onSkipBack : undefined}
               onSkipForward={SEEK_ENABLED ? onSkipForward : undefined}
+              onPreviousEpisode={onPreviousEpisode ? onPreviousEpisodePress : undefined}
+              onNextEpisode={onNextEpisode ? onNextEpisodePress : undefined}
+              previousEpisodeAccessibilityLabel={previousEpisodeAccessibilityLabel}
+              nextEpisodeAccessibilityLabel={nextEpisodeAccessibilityLabel ?? nextLabel}
             />}
           </View>
         </View>

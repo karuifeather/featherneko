@@ -6,6 +6,8 @@ import {
   faPause,
   faRotateLeft,
   faRotateRight,
+  faBackwardStep,
+  faForwardStep,
 } from '@fortawesome/free-solid-svg-icons';
 import { SPACING } from '@/constants/designTokens';
 
@@ -14,6 +16,14 @@ interface PlayerCenterControlsProps {
   onPlayPause: () => void;
   onSkipBack?: () => void;
   onSkipForward?: () => void;
+  /**
+   * Previous / next episode, flanking the seek buttons. The pair is shown when at least one is
+   * provided; the missing side renders disabled so Play stays centred (first / last episode).
+   */
+  onPreviousEpisode?: () => void;
+  onNextEpisode?: () => void;
+  previousEpisodeAccessibilityLabel?: string;
+  nextEpisodeAccessibilityLabel?: string;
   /** Smaller buttons, nudged upward (inline 16:9 player) so they clear subtitles and skip pills. */
   compact?: boolean;
 }
@@ -23,13 +33,27 @@ export function PlayerCenterControls({
   onPlayPause,
   onSkipBack,
   onSkipForward,
+  onPreviousEpisode,
+  onNextEpisode,
+  previousEpisodeAccessibilityLabel,
+  nextEpisodeAccessibilityLabel,
   compact = false,
 }: PlayerCenterControlsProps) {
   const showSkipButtons = onSkipBack != null && onSkipForward != null;
+  const showEpisodeButtons = onPreviousEpisode != null || onNextEpisode != null;
 
   return (
     <View style={[styles.container, compact && styles.containerCompact]} pointerEvents="box-none">
-      <View style={styles.row}>
+      <View style={[styles.row, compact && showEpisodeButtons && styles.rowTight]}>
+        {showEpisodeButtons && (
+          <EpisodeStepButton
+            icon={faBackwardStep}
+            onPress={onPreviousEpisode}
+            label={previousEpisodeAccessibilityLabel ?? 'Previous episode'}
+            compact={compact}
+          />
+        )}
+
         {showSkipButtons && (
           <TouchableOpacity
             onPress={onSkipBack}
@@ -73,8 +97,46 @@ export function PlayerCenterControls({
             </View>
           </TouchableOpacity>
         )}
+
+        {showEpisodeButtons && (
+          <EpisodeStepButton
+            icon={faForwardStep}
+            onPress={onNextEpisode}
+            label={nextEpisodeAccessibilityLabel ?? 'Next episode'}
+            compact={compact}
+          />
+        )}
       </View>
     </View>
+  );
+}
+
+function EpisodeStepButton({
+  icon,
+  onPress,
+  label,
+  compact,
+}: {
+  icon: typeof faForwardStep;
+  onPress?: () => void;
+  label: string;
+  compact: boolean;
+}) {
+  const disabled = onPress == null;
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      disabled={disabled}
+      style={[styles.skipButton, disabled && styles.stepDisabled]}
+      hitSlop={8}
+      accessibilityLabel={label}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+    >
+      <View style={[styles.skipCircle, compact && styles.skipCircleCompact]}>
+        <FontAwesomeIcon icon={icon} size={compact ? 18 : 20} color="rgba(255,255,255,0.92)" />
+      </View>
+    </TouchableOpacity>
   );
 }
 
@@ -89,6 +151,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: SPACING.xl,
+  },
+  /** Inline player with five buttons: keep the row inside a 320dp-wide screen. */
+  rowTight: {
+    gap: SPACING.md,
+  },
+  stepDisabled: {
+    opacity: 0.35,
   },
   skipButton: {
     padding: 4,
