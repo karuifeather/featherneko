@@ -81,11 +81,11 @@ describe('episodeAlertsTask', () => {
     });
   });
 
-  it('unregisters itself instead of syncing when alerts were turned off', async () => {
-    mockGetItem.mockResolvedValue(blob({ newEpisodeAlerts: false }));
+  it('cancels leftover alerts and unregisters itself when alerts were turned off', async () => {
+    mockGetItem.mockResolvedValue(blob({ newEpisodeAlerts: false }, [{ malId: 5, status: 'watching' }]));
     mockIsRegistered.mockResolvedValue(true);
     await runBackgroundAlertRefresh();
-    expect(mockRunSync).not.toHaveBeenCalled();
+    expect(mockRunSync).toHaveBeenCalledWith(false, [], { background: true });
     expect(mockUnregister).toHaveBeenCalled();
   });
 

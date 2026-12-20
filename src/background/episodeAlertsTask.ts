@@ -51,7 +51,8 @@ function loadBackgroundTask(): BackgroundTaskModule | null {
 
 /**
  * One background pass: reads persisted settings/watchlist (no store boot) and reconciles the
- * scheduled alerts with fresh airing times. Unregisters itself if alerts were turned off.
+ * scheduled alerts with fresh airing times. If alerts were turned off it cancels any left over
+ * and unregisters itself.
  * The in-app inbox is left to the foreground sync, which can dispatch to the store.
  */
 export async function runBackgroundAlertRefresh(): Promise<boolean> {
@@ -63,6 +64,8 @@ export async function runBackgroundAlertRefresh(): Promise<boolean> {
   }
   const state = parsePersistedAlertState(raw);
   if (!state.enabled) {
+    // Alerts are off: clear any leftovers (normally the foreground already did) and stop running.
+    await runEpisodeAlertSync(false, [], { background: true });
     await setBackgroundAlertRefresh(false);
     return true;
   }
