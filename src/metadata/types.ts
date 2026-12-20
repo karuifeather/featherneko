@@ -9,7 +9,7 @@
  * Keyed by MAL id like the rest of the app. Scores are 0-100 (AniList scale) everywhere.
  */
 
-export type MetadataProviderId = 'anilist' | 'jikan' | 'kitsu';
+export type MetadataProviderId = "anilist" | "jikan" | "kitsu";
 
 export interface MediaTitle {
   english: string | null;

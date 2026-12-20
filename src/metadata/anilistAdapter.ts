@@ -7,14 +7,19 @@
  * store the raw AniList payload and are mapped on read.
  */
 
-import { anilistGraphql } from '@/cache/anilistGraphql';
-import { setAnimeMediaMany } from '@/cache/animeMediaCache';
-import { getAnimeMedia } from '@/cache';
-import { cachedQuery } from '@/cache/query';
-import { normalizeSearchKey } from '@/cache/utils/discoveryKeys';
-import { loadAnimeDetails } from '@/entities/animeDetails';
-import { buildSearchVariables } from '@/utils/animeUi';
-import type { HomeFeed, MediaDetails, MediaSummary, SearchFilters } from './types';
+import { anilistGraphql } from "@/cache/anilistGraphql";
+import { setAnimeMediaMany } from "@/cache/animeMediaCache";
+import { getAnimeMedia } from "@/cache";
+import { cachedQuery } from "@/cache/query";
+import { normalizeSearchKey } from "@/cache/utils/discoveryKeys";
+import { loadAnimeDetails } from "@/entities/animeDetails";
+import { buildSearchVariables } from "@/utils/animeUi";
+import type {
+  HomeFeed,
+  MediaDetails,
+  MediaSummary,
+  SearchFilters,
+} from "./types";
 
 // ---------------------------------------------------------------------------------------------
 // Mapping
@@ -24,7 +29,11 @@ import type { HomeFeed, MediaDetails, MediaSummary, SearchFilters } from './type
 export interface AnilistMediaLike {
   id?: number | null;
   idMal?: number | null;
-  title?: { english?: string | null; romaji?: string | null; native?: string | null } | null;
+  title?: {
+    english?: string | null;
+    romaji?: string | null;
+    native?: string | null;
+  } | null;
   synonyms?: (string | null)[] | null;
   coverImage?: { large?: string | null } | null;
   bannerImage?: string | null;
@@ -35,21 +44,34 @@ export interface AnilistMediaLike {
   format?: string | null;
   status?: string | null;
   seasonYear?: number | null;
-  startDate?: { year?: number | null; month?: number | null; day?: number | null } | null;
-  endDate?: { year?: number | null; month?: number | null; day?: number | null } | null;
+  startDate?: {
+    year?: number | null;
+    month?: number | null;
+    day?: number | null;
+  } | null;
+  endDate?: {
+    year?: number | null;
+    month?: number | null;
+    day?: number | null;
+  } | null;
   genres?: (string | null)[] | null;
-  nextAiringEpisode?: { episode?: number | null; airingAt?: number | null } | null;
+  nextAiringEpisode?: {
+    episode?: number | null;
+    airingAt?: number | null;
+  } | null;
   reviews?: { pageInfo?: { total?: number | null } | null } | null;
   recommendations?: { pageInfo?: { total?: number | null } | null } | null;
 }
 
-const date = (d: AnilistMediaLike['startDate']) =>
+const date = (d: AnilistMediaLike["startDate"]) =>
   d && (d.year != null || d.month != null || d.day != null)
     ? { year: d.year ?? null, month: d.month ?? null, day: d.day ?? null }
     : null;
 
 /** AniList media -> summary. Records without a MAL id are dropped (the app is keyed by MAL id). */
-export function fromAnilistMedia(m: AnilistMediaLike | null | undefined): MediaSummary | null {
+export function fromAnilistMedia(
+  m: AnilistMediaLike | null | undefined,
+): MediaSummary | null {
   if (!m || m.idMal == null) return null;
   const next = m.nextAiringEpisode;
   return {
@@ -75,18 +97,22 @@ export function fromAnilistMedia(m: AnilistMediaLike | null | undefined): MediaS
       next?.episode != null && next.airingAt != null
         ? { episode: next.episode, airingAt: next.airingAt }
         : null,
-    provider: 'anilist',
+    provider: "anilist",
   };
 }
 
-export function fromAnilistDetails(m: AnilistMediaLike | null | undefined): MediaDetails | null {
+export function fromAnilistDetails(
+  m: AnilistMediaLike | null | undefined,
+): MediaDetails | null {
   const base = fromAnilistMedia(m);
   if (!base || !m) return null;
   return {
     ...base,
     startDate: date(m.startDate),
     endDate: date(m.endDate),
-    partial: m.reviews?.pageInfo?.total == null || m.recommendations?.pageInfo?.total == null,
+    partial:
+      m.reviews?.pageInfo?.total == null ||
+      m.recommendations?.pageInfo?.total == null,
     reviewCount: m.reviews?.pageInfo?.total ?? null,
     recommendationCount: m.recommendations?.pageInfo?.total ?? null,
   };
@@ -94,7 +120,9 @@ export function fromAnilistDetails(m: AnilistMediaLike | null | undefined): Medi
 
 const mapList = (list: unknown): MediaSummary[] =>
   Array.isArray(list)
-    ? list.map((m) => fromAnilistMedia(m as AnilistMediaLike)).filter((m): m is MediaSummary => m != null)
+    ? list
+        .map((m) => fromAnilistMedia(m as AnilistMediaLike))
+        .filter((m): m is MediaSummary => m != null)
     : [];
 
 // ---------------------------------------------------------------------------------------------
@@ -178,18 +206,20 @@ export interface AnilistHomeFeedRaw {
   top: AnilistMediaLike[];
 }
 
-export const ANILIST_FEED_NS = 'ANILIST_FEED';
-export const homeFeedKey = (s: { season: string; seasonYear: number }) => `home:${s.season}:${s.seasonYear}`;
-export const isAnilistFeedPayload = (p: AnilistHomeFeedRaw | null | undefined) =>
-  !!p && Array.isArray(p.trending);
+export const ANILIST_FEED_NS = "ANILIST_FEED";
+export const homeFeedKey = (s: { season: string; seasonYear: number }) =>
+  `home:${s.season}:${s.seasonYear}`;
+export const isAnilistFeedPayload = (
+  p: AnilistHomeFeedRaw | null | undefined,
+) => !!p && Array.isArray(p.trending);
 
 /** Network fetch for the feed; also batch-writes every media entity (one index flush). */
-export async function fetchAnilistHomeFeed(variables: Record<string, unknown>): Promise<AnilistHomeFeedRaw> {
-  const res = await anilistGraphql<{ data: Record<keyof AnilistHomeFeedRaw, { media: AnilistMediaLike[] }> }>(
-    HOME_FEED_QUERY,
-    variables,
-    ANILIST_FEED_NS
-  );
+export async function fetchAnilistHomeFeed(
+  variables: Record<string, unknown>,
+): Promise<AnilistHomeFeedRaw> {
+  const res = await anilistGraphql<{
+    data: Record<keyof AnilistHomeFeedRaw, { media: AnilistMediaLike[] }>;
+  }>(HOME_FEED_QUERY, variables, ANILIST_FEED_NS);
   const payload: AnilistHomeFeedRaw = {
     trending: res.data.trending.media,
     season: res.data.season.media,
@@ -202,7 +232,8 @@ export async function fetchAnilistHomeFeed(variables: Record<string, unknown>): 
     if (!Array.isArray(list)) continue;
     for (const m of list) {
       const malId = m?.idMal ?? m?.id;
-      if (malId != null && typeof m === 'object') items.push({ malId, media: m });
+      if (malId != null && typeof m === "object")
+        items.push({ malId, media: m });
     }
   }
   await setAnimeMediaMany(items).catch(() => {});
@@ -244,19 +275,27 @@ const DISCOVERY_QUERY = `
   }
 `;
 
-export const ANILIST_DISCOVERY_NS = 'ANILIST_DISCOVERY_RECS';
+export const ANILIST_DISCOVERY_NS = "ANILIST_DISCOVERY_RECS";
 
 /** Stored payload of ANILIST_DISCOVERY_RECS: raw recommended media. */
-export async function fetchAnilistDiscoveryRecs(malId: number): Promise<AnilistMediaLike[]> {
+export async function fetchAnilistDiscoveryRecs(
+  malId: number,
+): Promise<AnilistMediaLike[]> {
   const res = await anilistGraphql<{
     data?: {
       Page?: {
-        media?: { recommendations?: { nodes?: { mediaRecommendation?: AnilistMediaLike | null }[] } }[];
+        media?: {
+          recommendations?: {
+            nodes?: { mediaRecommendation?: AnilistMediaLike | null }[];
+          };
+        }[];
       };
     };
   }>(DISCOVERY_QUERY, { malId }, ANILIST_DISCOVERY_NS);
   const nodes = res?.data?.Page?.media?.[0]?.recommendations?.nodes ?? [];
-  return nodes.map((n) => n?.mediaRecommendation).filter((m): m is AnilistMediaLike => !!m?.idMal);
+  return nodes
+    .map((n) => n?.mediaRecommendation)
+    .filter((m): m is AnilistMediaLike => !!m?.idMal);
 }
 
 export const mapAnilistList = mapList;
@@ -294,19 +333,28 @@ const SEARCH_QUERY = `
   }
 `;
 
-export const ANILIST_SEARCH_NS = 'ANILIST_SEARCH';
+export const ANILIST_SEARCH_NS = "ANILIST_SEARCH";
 
 /** AniList search (memory-cached ~1 h per normalized query + filters). */
-export async function searchAnilist(query: string, filters: SearchFilters): Promise<MediaSummary[]> {
+export async function searchAnilist(
+  query: string,
+  filters: SearchFilters,
+): Promise<MediaSummary[]> {
   return (
-    (await cachedQuery<MediaSummary[]>(ANILIST_SEARCH_NS, normalizeSearchKey(query, filters), async () => {
-      const data = await anilistGraphql<{ data?: { Page?: { media?: AnilistMediaLike[] } } }>(
-        SEARCH_QUERY,
-        buildSearchVariables(query, filters),
-        ANILIST_SEARCH_NS
-      );
-      return mapList(data?.data?.Page?.media);
-    })) ?? []
+    (await cachedQuery<MediaSummary[]>(
+      ANILIST_SEARCH_NS,
+      normalizeSearchKey(query, filters),
+      async () => {
+        const data = await anilistGraphql<{
+          data?: { Page?: { media?: AnilistMediaLike[] } };
+        }>(
+          SEARCH_QUERY,
+          buildSearchVariables(query, filters),
+          ANILIST_SEARCH_NS,
+        );
+        return mapList(data?.data?.Page?.media);
+      },
+    )) ?? []
   );
 }
 
@@ -323,16 +371,14 @@ const TRENDING_QUERY = `
   }
 `;
 
-export const ANILIST_TRENDING_NS = 'ANILIST_TRENDING_SUGGEST';
+export const ANILIST_TRENDING_NS = "ANILIST_TRENDING_SUGGEST";
 /** v2: stores raw AniList media (v1 stored a screen-specific shape). */
-export const TRENDING_KEY = 'trending:v2';
+export const TRENDING_KEY = "trending:v2";
 
 export async function fetchAnilistTrending(): Promise<AnilistMediaLike[]> {
-  const data = await anilistGraphql<{ data?: { Page?: { media?: AnilistMediaLike[] } } }>(
-    TRENDING_QUERY,
-    undefined,
-    ANILIST_TRENDING_NS
-  );
+  const data = await anilistGraphql<{
+    data?: { Page?: { media?: AnilistMediaLike[] } };
+  }>(TRENDING_QUERY, undefined, ANILIST_TRENDING_NS);
   return (data?.data?.Page?.media ?? []).filter((m) => m.idMal != null);
 }
 
@@ -354,7 +400,7 @@ function toResult(media: unknown): AnilistDetailsResult | null {
 /** Cached-first AniList details (see entities/animeDetails.ts); onPartial gets a Home/Discover record. */
 export async function loadAnilistDetails(
   malId: number,
-  opts: { onPartial?: (r: AnilistDetailsResult) => void } = {}
+  opts: { onPartial?: (r: AnilistDetailsResult) => void } = {},
 ): Promise<AnilistDetailsResult | null> {
   const media = await loadAnimeDetails(malId, {
     onPartial: opts.onPartial
@@ -368,7 +414,11 @@ export async function loadAnilistDetails(
 }
 
 /** Cached AniList details only (no request). */
-export async function readCachedAnilistDetails(malId: number): Promise<AnilistDetailsResult | null> {
+export async function readCachedAnilistDetails(
+  malId: number,
+): Promise<AnilistDetailsResult | null> {
   const media = await getAnimeMedia(malId);
-  return media && (media as { idMal?: number }).idMal === malId ? toResult(media) : null;
+  return media && (media as { idMal?: number }).idMal === malId
+    ? toResult(media)
+    : null;
 }

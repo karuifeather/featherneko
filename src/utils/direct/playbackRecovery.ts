@@ -15,13 +15,13 @@
 
 export type PlaybackRecoveryAction =
   /** Next stream / quality from the same result. */
-  | { kind: 'next-stream'; index: number }
+  | { kind: "next-stream"; index: number }
   /** Drop the provider's show match and resolve the same provider again (pinned provider). */
-  | { kind: 'reresolve-same' }
+  | { kind: "reresolve-same" }
   /** Exclude the failed provider and race the rest (auto). */
-  | { kind: 'next-provider' }
+  | { kind: "next-provider" }
   /** Nothing automatic left: show the error with `message`. */
-  | { kind: 'dead-end'; message: string };
+  | { kind: "dead-end"; message: string };
 
 export interface PlaybackFailureInput {
   /** 'auto' or the pinned provider id. */
@@ -39,7 +39,10 @@ export interface PlaybackFailureInput {
   isDirect: boolean;
 }
 
-export function deadEndMessage(providerName: string | null, pinned: boolean): string {
+export function deadEndMessage(
+  providerName: string | null,
+  pinned: boolean,
+): string {
   const who = providerName
     ? `${providerName} couldn't play this episode.`
     : "This source couldn't play this episode.";
@@ -48,20 +51,32 @@ export function deadEndMessage(providerName: string | null, pinned: boolean): st
     : `${who} No other source worked. Tap Sources to pick one, or Retry.`;
 }
 
-export function planPlaybackFailure(input: PlaybackFailureInput): PlaybackRecoveryAction {
-  const pinned = input.chosenProvider !== 'auto';
+export function planPlaybackFailure(
+  input: PlaybackFailureInput,
+): PlaybackRecoveryAction {
+  const pinned = input.chosenProvider !== "auto";
   if (input.attempts >= input.maxAttempts) {
-    return { kind: 'dead-end', message: deadEndMessage(input.failedProviderName, pinned) };
+    return {
+      kind: "dead-end",
+      message: deadEndMessage(input.failedProviderName, pinned),
+    };
   }
   const nextIdx = input.selectedStreamIndex + 1;
-  if (nextIdx < input.streamCount) return { kind: 'next-stream', index: nextIdx };
+  if (nextIdx < input.streamCount)
+    return { kind: "next-stream", index: nextIdx };
   if (!input.isDirect || !input.failedProvider) {
-    return { kind: 'dead-end', message: deadEndMessage(input.failedProviderName, pinned) };
+    return {
+      kind: "dead-end",
+      message: deadEndMessage(input.failedProviderName, pinned),
+    };
   }
   if (pinned) {
     return input.reresolveUsed
-      ? { kind: 'dead-end', message: deadEndMessage(input.failedProviderName, true) }
-      : { kind: 'reresolve-same' };
+      ? {
+          kind: "dead-end",
+          message: deadEndMessage(input.failedProviderName, true),
+        }
+      : { kind: "reresolve-same" };
   }
-  return { kind: 'next-provider' };
+  return { kind: "next-provider" };
 }

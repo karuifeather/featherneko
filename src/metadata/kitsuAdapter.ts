@@ -3,18 +3,22 @@
  * Kitsu ids are mapped to MAL ids through Kitsu's own mapping records (myanimelist/anime).
  */
 
-import { fetchWithSourceHealth } from '@/cache/fetchWithSourceHealth';
-import type { MediaDate, MediaDetails, MediaSummary } from './types';
+import { fetchWithSourceHealth } from "@/cache/fetchWithSourceHealth";
+import type { MediaDate, MediaDetails, MediaSummary } from "./types";
 
-const KITSU_BASE = 'https://kitsu.io/api/edge';
-const NS = 'METADATA_FALLBACK';
+const KITSU_BASE = "https://kitsu.io/api/edge";
+const NS = "METADATA_FALLBACK";
 
 export interface KitsuAnimeResource {
   id?: string;
   type?: string;
   attributes?: {
     canonicalTitle?: string | null;
-    titles?: { en?: string | null; en_jp?: string | null; ja_jp?: string | null } | null;
+    titles?: {
+      en?: string | null;
+      en_jp?: string | null;
+      ja_jp?: string | null;
+    } | null;
     abbreviatedTitles?: (string | null)[] | null;
     synopsis?: string | null;
     posterImage?: { large?: string | null; original?: string | null } | null;
@@ -27,7 +31,9 @@ export interface KitsuAnimeResource {
     startDate?: string | null;
     endDate?: string | null;
   };
-  relationships?: { mappings?: { data?: { id?: string; type?: string }[] | null } | null };
+  relationships?: {
+    mappings?: { data?: { id?: string; type?: string }[] | null } | null;
+  };
 }
 
 interface KitsuMapping {
@@ -37,27 +43,32 @@ interface KitsuMapping {
 }
 
 const FORMAT: Record<string, string> = {
-  TV: 'TV',
-  movie: 'MOVIE',
-  OVA: 'OVA',
-  ONA: 'ONA',
-  special: 'SPECIAL',
-  music: 'MUSIC',
+  TV: "TV",
+  movie: "MOVIE",
+  OVA: "OVA",
+  ONA: "ONA",
+  special: "SPECIAL",
+  music: "MUSIC",
 };
 const STATUS: Record<string, string> = {
-  finished: 'FINISHED',
-  current: 'RELEASING',
-  upcoming: 'NOT_YET_RELEASED',
-  unreleased: 'NOT_YET_RELEASED',
-  tba: 'NOT_YET_RELEASED',
+  finished: "FINISHED",
+  current: "RELEASING",
+  upcoming: "NOT_YET_RELEASED",
+  unreleased: "NOT_YET_RELEASED",
+  tba: "NOT_YET_RELEASED",
 };
 
 function parseDate(s: string | null | undefined): MediaDate | null {
   const m = s ? /^(\d{4})-(\d{2})-(\d{2})/.exec(s) : null;
-  return m ? { year: Number(m[1]), month: Number(m[2]), day: Number(m[3]) } : null;
+  return m
+    ? { year: Number(m[1]), month: Number(m[2]), day: Number(m[3]) }
+    : null;
 }
 
-export function fromKitsuAnime(a: KitsuAnimeResource | null | undefined, malId: number): MediaSummary | null {
+export function fromKitsuAnime(
+  a: KitsuAnimeResource | null | undefined,
+  malId: number,
+): MediaSummary | null {
   const at = a?.attributes;
   if (!at || !malId) return null;
   const rating = at.averageRating != null ? Number(at.averageRating) : NaN;
@@ -77,18 +88,20 @@ export function fromKitsuAnime(a: KitsuAnimeResource | null | undefined, malId: 
     score: Number.isFinite(rating) ? Math.round(rating) : null,
     popularity: at.userCount ?? null,
     episodes: at.episodeCount ?? null,
-    format: at.subtype ? (FORMAT[at.subtype] ?? at.subtype.toUpperCase()) : null,
+    format: at.subtype
+      ? (FORMAT[at.subtype] ?? at.subtype.toUpperCase())
+      : null,
     status: at.status ? (STATUS[at.status] ?? null) : null,
     seasonYear: parseDate(at.startDate)?.year ?? null,
     genres: [],
     nextAiring: null,
-    provider: 'kitsu',
+    provider: "kitsu",
   };
 }
 
 export function fromKitsuDetails(
   a: KitsuAnimeResource | null | undefined,
-  malId: number
+  malId: number,
 ): MediaDetails | null {
   const base = fromKitsuAnime(a, malId);
   if (!base) return null;
@@ -102,15 +115,20 @@ export function fromKitsuDetails(
   };
 }
 
-export async function kitsuAnimeDetails(malId: number): Promise<MediaDetails | null> {
+export async function kitsuAnimeDetails(
+  malId: number,
+): Promise<MediaDetails | null> {
   const url =
     `${KITSU_BASE}/mappings?filter[externalSite]=myanimelist/anime` +
     `&filter[externalId]=${encodeURIComponent(String(malId))}&include=item&page[limit]=1`;
-  const res = await fetchWithSourceHealth<{ included?: KitsuAnimeResource[] }>(url, {
-    source: 'kitsu',
-    namespace: NS,
-  });
-  const anime = (res.data?.included ?? []).find((x) => x?.type === 'anime');
+  const res = await fetchWithSourceHealth<{ included?: KitsuAnimeResource[] }>(
+    url,
+    {
+      source: "kitsu",
+      namespace: NS,
+    },
+  );
+  const anime = (res.data?.included ?? []).find((x) => x?.type === "anime");
   return fromKitsuDetails(anime, malId);
 }
 
@@ -121,14 +139,20 @@ export function mapKitsuSearch(body: {
 }): MediaSummary[] {
   const malByMappingId = new Map<string, number>();
   for (const inc of body.included ?? []) {
-    if (inc?.type !== 'mappings' || inc.attributes?.externalSite !== 'myanimelist/anime') continue;
+    if (
+      inc?.type !== "mappings" ||
+      inc.attributes?.externalSite !== "myanimelist/anime"
+    )
+      continue;
     const n = Number(inc.attributes.externalId);
     if (inc.id && Number.isInteger(n) && n > 0) malByMappingId.set(inc.id, n);
   }
   const out: MediaSummary[] = [];
   for (const a of body.data ?? []) {
     const ids = a.relationships?.mappings?.data ?? [];
-    const malId = ids.map((r) => (r.id ? malByMappingId.get(r.id) : undefined)).find((n) => n != null);
+    const malId = ids
+      .map((r) => (r.id ? malByMappingId.get(r.id) : undefined))
+      .find((n) => n != null);
     const m = malId ? fromKitsuAnime(a, malId) : null;
     if (m) out.push(m);
   }
@@ -139,8 +163,11 @@ export async function kitsuSearch(query: string): Promise<MediaSummary[]> {
   const q = query.trim();
   if (!q) return [];
   const url = `${KITSU_BASE}/anime?filter[text]=${encodeURIComponent(q)}&include=mappings&page[limit]=20`;
-  const res = await fetchWithSourceHealth<{ data?: KitsuAnimeResource[]; included?: KitsuMapping[] }>(url, {
-    source: 'kitsu',
+  const res = await fetchWithSourceHealth<{
+    data?: KitsuAnimeResource[];
+    included?: KitsuMapping[];
+  }>(url, {
+    source: "kitsu",
     namespace: NS,
   });
   return mapKitsuSearch(res.data ?? {});
