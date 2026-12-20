@@ -1,0 +1,12 @@
+{
+  "user": { "id": 1, "name": "tester" },
+  "lists": [
+    { "id": 1, "user_id": 1, "series_id": 21, "series_type": 0, "status": 0, "progress": 7, "score": 0 },
+    { "id": 2, "user_id": 1, "series_id": 9253, "series_type": 0, "status": 2, "progress": 24, "score": 90 },
+    { "id": 3, "user_id": 1, "series_id": 16498, "series_type": 0, "status": 1, "progress": 0 },
+    { "id": 4, "user_id": 1, "series_id": 1535, "series_type": 0, "status": 4, "progress": 2 },
+    { "id": 5, "user_id": 1, "series_id": 30276, "series_type": 0, "status": 3, "progress": 1 },
+    { "id": 6, "user_id": 1, "series_id": 5114, "series_type": 0, "status": 5, "progress": 3 },
+    { "id": 7, "user_id": 1, "status": 0, "progress": 1 }
+  ]
+}
