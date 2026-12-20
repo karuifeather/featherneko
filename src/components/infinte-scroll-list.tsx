@@ -20,6 +20,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { TYPOGRAPHY, RADIUS, SPACING } from '@/constants/designTokens';
 import { ACCENT } from '@/constants/colors';
 import { useDisplayTitle } from '@/hooks/useDisplayTitle';
+import { gridCellStyle, gridColumns, useLayoutBreakpoint } from '@/hooks/useLayoutBreakpoint';
 
 type ListPagePayload = { media: any[]; hasNextPage: boolean };
 
@@ -40,6 +41,9 @@ const InfiniteScrollAnime = ({
   const insets = useSafeAreaInsets();
   const { hex } = useThemeColors();
   const dt = useDisplayTitle();
+  const bp = useLayoutBreakpoint();
+  // 3 on phones; wide screens fit ~150dp cells (left-aligned so a short last row doesn't spread).
+  const columns = gridColumns(bp, 3, 150);
 
   const fetchAnime = async (pageNumber: number) => {
     setLoading(true);
@@ -90,7 +94,7 @@ const InfiniteScrollAnime = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page]);
 
-  const renderAnimeItem = ({ item }: { item: any }) => {
+  const renderAnimeItem = ({ item, index }: { item: any; index: number }) => {
     const animeTitle = dt(item.title, 'Unknown Title');
     return (
       <TouchableOpacity
@@ -99,7 +103,7 @@ const InfiniteScrollAnime = ({
           router.push(`/(root)/anime/details/${item.idMal}`);
         }}
         activeOpacity={0.85}
-        style={{ width: '30%', marginBottom: 16 }}
+        style={[{ width: '30%', marginBottom: 16 }, bp.isWide && gridCellStyle(index, columns)]}
         accessibilityLabel={`${animeTitle}. Double tap to open.`}
         accessibilityRole="button"
       >
@@ -223,9 +227,10 @@ const InfiniteScrollAnime = ({
             data={animeList}
             renderItem={renderAnimeItem}
             keyExtractor={(item) => `shelf-${item.idMal}-${item.id}`}
-            numColumns={3}
+            key={`cols-${columns}`}
+            numColumns={columns}
             columnWrapperStyle={{
-              justifyContent: 'space-between',
+              justifyContent: bp.isWide ? 'flex-start' : 'space-between',
             }}
             contentContainerStyle={{
               paddingTop: 16,

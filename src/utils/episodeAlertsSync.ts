@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 import {
   areRemindersAvailable,
   cancelEpisodeReminder,
+  hasReminderPermission,
   listScheduledAlerts,
   requestReminderPermission,
   scheduleEpisodeAlert,
@@ -17,6 +18,7 @@ import {
 import type { AlertStyle } from '@/utils/reminders';
 import type { InboxItem } from '@/state/notificationsSlice';
 import type { TitleLanguage } from '@/utils/displayTitle';
+import { AIRING_ALERTS_NAMESPACE, airingAlertsCacheKey, airingQueryIds } from '@/utils/airingCacheKey';
 
 const QUERY = `
   query ($ids: [Int]) {
@@ -30,11 +32,11 @@ const QUERY = `
   }
 `;
 
-async function fetchMedia(malIds: number[]): Promise<AiringMedia[]> {
-  const ids = [...new Set(malIds)].sort((a, b) => a - b).slice(0, 50);
+async function fetchMedia(malIds: number[], force = false): Promise<AiringMedia[]> {
+  const ids = airingQueryIds(malIds);
   const media = await cachedQuery<AiringMedia[]>(
-    'ANILIST_AIRING_ALERTS',
-    ids.join(','),
+    AIRING_ALERTS_NAMESPACE,
+    airingAlertsCacheKey(malIds),
     async () => {
       const res = await anilistGraphql<{ data?: { Page?: { media?: AiringMedia[] } } }>(
         QUERY,
@@ -45,6 +47,7 @@ async function fetchMedia(malIds: number[]): Promise<AiringMedia[]> {
     },
     null,
     {
+      force,
       // Reminders are scheduled from airing times: revalidate once the earliest one has passed
       // (plus grace), but never sooner than 30 min or later than the 3 h policy soft TTL.
       expiryFrom: (media, _c, nowMs) => {
@@ -70,6 +73,11 @@ export async function runEpisodeAlertSync(
   opts: {
     style?: AlertStyle;
     titleLanguage?: TitleLanguage;
+    /**
+     * Headless background run: always refetch airing times (a stale-while-revalidate hit could
+     * finish after the task is suspended) and never prompt for notification permission.
+     */
+    background?: boolean;
     /** In-app inbox: previous per-show high-water marks + sink for newly aired episodes. */
     inbox?: {
       lastAired: Record<string, number>;
@@ -84,9 +92,10 @@ export async function runEpisodeAlertSync(
   while (running) await running.catch(() => {});
   running = (async () => {
     // Without notification permission/module we still keep the in-app inbox up to date.
-    const schedulable = enabled && native && (await requestReminderPermission());
+    const schedulable =
+      enabled && native && (await (opts.background ? hasReminderPermission() : requestReminderPermission()));
     await syncEpisodeAlerts(schedulable, watchlist, {
-      fetchMedia,
+      fetchMedia: (ids) => fetchMedia(ids, opts.background === true),
       titleLanguage: opts.titleLanguage,
       onMedia: opts.inbox
         ? (media, ids) => {
@@ -116,6 +125,7 @@ export async function runEpisodeAlertSync(
         (await listScheduledAlerts()).map((s) => ({
           notificationId: s.notificationId,
           key: s.style === style ? s.key : `stale:${s.key}`,
+          airingAt: s.airingAt,
         })),
       schedule: (a) => scheduleEpisodeAlert({ ...a, style }),
       cancel: cancelEpisodeReminder,

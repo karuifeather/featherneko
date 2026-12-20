@@ -22,7 +22,7 @@ import {
 } from '@/entities/kitsuEpisodePages';
 import { Episode } from '@/types';
 import { selectWatchedEpisodeIdsForAnime } from '@/state/selectors';
-import { markEpisodeWatched, clearHistoryForAnime } from '@/state/watchHistorySlice';
+import { markEpisodeWatched, unmarkEpisodeWatched } from '@/state/watchHistorySlice';
 import { useResumeInfo, useEpisodeProgressInfo } from '@/hooks/useResumeInfo';
 import { selectResumeInfo, type ProgressSelectorState } from '@/state/episodeProgressSlice';
 import {
@@ -481,10 +481,7 @@ const EpisodeList = ({ scrollProps, variant = 'details' }: EpisodesListProps) =>
   };
 
   const markUnwatched = (n: number) => {
-    // watchHistorySlice has no per-episode removal; rebuild the set without n.
-    const keep = Array.from(watchedSet).filter((x) => x !== n);
-    dispatch(clearHistoryForAnime(malId));
-    keep.forEach((x) => dispatch(markEpisodeWatched({ malId, episodeNumber: x })));
+    dispatch(unmarkEpisodeWatched({ malId, episodeNumber: n }));
   };
 
   const renderEpisodeRow = ({ item: episode }: { item: Episode }) => {

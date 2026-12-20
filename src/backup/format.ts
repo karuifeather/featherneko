@@ -6,6 +6,7 @@ import type { WatchlistItem, WatchlistStatus } from '@/state/watchlistSlice';
 import type { ContinueWatchingEntry } from '@/state/continueWatchingSlice';
 import type { InboxItem } from '@/state/notificationsSlice';
 import type { DebridTokenMap } from '@/state/settingsSlice';
+import type { CustomList, ListAnime } from '@/state/customListsSlice';
 import { mergePlaybackPrefs, type PlaybackPrefs } from '@/utils/playbackPrefs';
 import { cleanShowPlaybackMap, type ShowPlaybackMap } from '@/utils/showPlaybackPrefs';
 
@@ -29,6 +30,12 @@ export interface BackupSettings {
   showPlayback?: ShowPlaybackMap;
 }
 
+/** Custom lists (local only, never synced to AniList/MAL). */
+export interface BackupCustomLists {
+  lists: CustomList[];
+  animeById: Record<string, ListAnime>;
+}
+
 export interface BackupSecrets {
   debridTokens: DebridTokenMap;
 }
@@ -36,10 +43,17 @@ export interface BackupSecrets {
 export interface BackupData {
   watchlist: WatchlistItem[];
   watchHistory: Record<string, number[]>;
+  /** "malId-episodeNumber" -> first finished (ms). Optional: older backups have none. */
+  watchHistoryAt?: Record<string, number>;
   episodeProgress: { byKey: Record<string, number>; durationByKey: Record<string, number> };
   continueWatching: ContinueWatchingEntry[];
   notifications: { items: InboxItem[]; lastAired: Record<string, number> };
   settings: BackupSettings;
+  /**
+   * Optional: backups made before custom lists existed have no field. Missing means "unknown"
+   * (restore leaves local lists alone); an empty object means "no lists".
+   */
+  customLists?: BackupCustomLists;
   /** Only present when the user explicitly opted in to include secrets. */
   secrets?: BackupSecrets;
 }
@@ -55,10 +69,11 @@ export interface BackupFile {
 /** Structural subset of the redux root state that is backed up. */
 export interface BackupSourceState {
   watchlist?: { items?: WatchlistItem[] };
-  watchHistory?: { byAnime?: Record<string, number[]> };
+  watchHistory?: { byAnime?: Record<string, number[]>; watchedAt?: Record<string, number> };
   episodeProgress?: { byKey?: Record<string, number>; durationByKey?: Record<string, number> };
   continueWatching?: { entries?: ContinueWatchingEntry[] };
   notifications?: { items?: InboxItem[]; lastAired?: Record<string, number> };
+  customLists?: { lists?: CustomList[]; animeById?: Record<string, ListAnime> };
   settings?: Record<string, unknown> & {
     playback?: Partial<PlaybackPrefs>;
     debridTokens?: Partial<DebridTokenMap>;
@@ -76,6 +91,7 @@ export function buildBackup(
   const data: BackupData = {
     watchlist: [...(state.watchlist?.items ?? [])],
     watchHistory: { ...(state.watchHistory?.byAnime ?? {}) },
+    watchHistoryAt: { ...(state.watchHistory?.watchedAt ?? {}) },
     episodeProgress: {
       byKey: { ...(state.episodeProgress?.byKey ?? {}) },
       durationByKey: { ...(state.episodeProgress?.durationByKey ?? {}) },
@@ -98,6 +114,10 @@ export function buildBackup(
       titleLanguage: s.titleLanguage === 'romaji' ? 'romaji' : s.titleLanguage === 'english' ? 'english' : undefined,
       newEpisodeAlerts: s.newEpisodeAlerts as boolean | undefined,
       alarmStyleAlerts: s.alarmStyleAlerts as boolean | undefined,
+    },
+    customLists: {
+      lists: (state.customLists?.lists ?? []).map((l) => ({ ...l, itemIds: [...l.itemIds] })),
+      animeById: { ...(state.customLists?.animeById ?? {}) },
     },
   };
   const showPlayback = cleanShowPlaybackMap(s.showPlayback);
@@ -163,6 +183,52 @@ function cleanWatchlist(raw: unknown): WatchlistItem[] {
     out.push(item);
   }
   return out;
+}
+
+function cleanCard(e: unknown): ListAnime | null {
+  if (!isObj(e) || !isId(e.malId) || typeof e.title !== 'string' || !e.title) return null;
+  const card: ListAnime = {
+    malId: e.malId,
+    title: e.title,
+    coverImage: typeof e.coverImage === 'string' ? e.coverImage : '',
+  };
+  if (isId(e.anilistId)) card.anilistId = e.anilistId;
+  addTitles(card, e);
+  return card;
+}
+
+/** Undefined when the backup has no (usable) customLists field, so restore can tell old backups apart. */
+function cleanCustomLists(raw: unknown): BackupCustomLists | undefined {
+  if (!isObj(raw)) return undefined;
+  const animeById: Record<string, ListAnime> = {};
+  if (isObj(raw.animeById)) {
+    for (const v of Object.values(raw.animeById)) {
+      const card = cleanCard(v);
+      if (card) animeById[String(card.malId)] = card;
+    }
+  }
+  const lists: CustomList[] = [];
+  const seen = new Set<string>();
+  for (const e of Array.isArray(raw.lists) ? raw.lists : []) {
+    if (!isObj(e) || typeof e.id !== 'string' || !e.id || seen.has(e.id)) continue;
+    const name = typeof e.name === 'string' ? e.name.trim() : '';
+    if (!name) continue;
+    seen.add(e.id);
+    const ids = Array.isArray(e.itemIds) ? e.itemIds.filter((id): id is number => isId(id) && !!animeById[String(id)]) : [];
+    const list: CustomList = {
+      id: e.id,
+      name,
+      createdAt: isNum(e.createdAt) ? e.createdAt : 0,
+      itemIds: [...new Set(ids)],
+    };
+    if (typeof e.emoji === 'string' && e.emoji) list.emoji = e.emoji;
+    if (typeof e.color === 'string' && e.color) list.color = e.color;
+    lists.push(list);
+  }
+  // Keep only cards some list references.
+  const used = new Set(lists.flatMap((l) => l.itemIds));
+  for (const k of Object.keys(animeById)) if (!used.has(Number(k))) delete animeById[k];
+  return { lists, animeById };
 }
 
 function cleanContinue(raw: unknown): ContinueWatchingEntry[] {
@@ -288,13 +354,16 @@ export function parseBackup(text: string): ParseResult {
   const ep = isObj(d.episodeProgress) ? d.episodeProgress : {};
   const n = isObj(d.notifications) ? d.notifications : {};
   const secrets = cleanSecrets(d.secrets);
+  const customLists = cleanCustomLists(d.customLists);
   const data: BackupData = {
     watchlist: cleanWatchlist(d.watchlist),
     watchHistory: cleanHistory(d.watchHistory),
+    watchHistoryAt: cleanNumberMap(d.watchHistoryAt),
     episodeProgress: { byKey: cleanNumberMap(ep.byKey), durationByKey: cleanNumberMap(ep.durationByKey) },
     continueWatching: cleanContinue(d.continueWatching),
     notifications: { items: cleanInbox(n.items), lastAired: cleanNumberMap(n.lastAired, false) },
     settings: cleanSettings(d.settings),
+    ...(customLists ? { customLists } : {}),
     ...(secrets ? { secrets } : {}),
   };
   return {

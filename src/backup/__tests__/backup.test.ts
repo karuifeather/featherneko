@@ -184,3 +184,118 @@ describe('per-show playback prefs in backups', () => {
     expect(replaced.settings.showPlayback).toEqual({ '1': { speed: 2 }, '2': { audio: 'sub' } });
   });
 });
+
+describe('custom lists in backups', () => {
+  const card = (malId: number) => ({ malId, title: `T${malId}`, coverImage: '' });
+  const withLists = {
+    ...state,
+    customLists: {
+      lists: [
+        { id: 'a', name: 'Comfy', emoji: '🍵', createdAt: 1, itemIds: [1, 2] },
+        { id: 'b', name: 'Friends', createdAt: 2, itemIds: [] },
+      ],
+      animeById: { '1': card(1), '2': card(2) },
+    },
+  };
+  const parse = (data: unknown) => {
+    const r = parseBackup(JSON.stringify({ app: 'featherneko', kind: 'backup', version: 1, exportedAt: 1, data }));
+    if (!r.ok) throw new Error(r.error);
+    return r.backup;
+  };
+
+  it('round-trips lists', () => {
+    const r = parseBackup(serializeBackup(buildBackup(withLists)));
+    expect(r.ok && r.backup.data.customLists).toEqual(withLists.customLists);
+    expect(r.ok && summarizeBackup(r.backup.data).customLists).toBe(2);
+  });
+
+  it('old backups without lists parse and leave local lists alone in both modes', () => {
+    const old = parse({ watchlist: [], settings: {} });
+    expect(old.data.customLists).toBeUndefined();
+    expect(summarizeBackup(old.data).customLists).toBe(0);
+    for (const mode of ['merge', 'replace'] as const) {
+      const p = planRestore(withLists, old, mode);
+      expect(p.customLists).toBeUndefined();
+      const next = applyRestoreToState(withLists as never, p) as typeof withLists;
+      expect(next.customLists).toBe(withLists.customLists);
+    }
+  });
+
+  it('drops malformed lists and items without a card', () => {
+    const b = parse({
+      customLists: {
+        lists: [
+          { id: 'a', name: 'Ok', itemIds: [1, 1, 9, -2, 'x'] },
+          { id: 'a', name: 'dup id' },
+          { id: 'c', name: '  ' },
+          { name: 'no id' },
+          'junk',
+        ],
+        animeById: { '1': card(1), '5': card(5), '7': { malId: 7 } },
+      },
+    });
+    expect(b.data.customLists).toEqual({
+      lists: [{ id: 'a', name: 'Ok', createdAt: 0, itemIds: [1] }],
+      animeById: { '1': card(1) },
+    });
+  });
+
+  it('merge unions lists by id and items within shared lists', () => {
+    const b = parse({
+      customLists: {
+        lists: [
+          { id: 'a', name: 'Renamed elsewhere', createdAt: 1, itemIds: [3, 1] },
+          { id: 'z', name: 'New', createdAt: 9, itemIds: [4] },
+        ],
+        animeById: { '1': { ...card(1), title: 'remote' }, '3': card(3), '4': card(4) },
+      },
+    });
+    const p = planRestore(withLists, b, 'merge');
+    expect(p.customLists!.lists.map((l) => [l.id, l.name, l.itemIds])).toEqual([
+      ['a', 'Comfy', [1, 2, 3]],
+      ['b', 'Friends', []],
+      ['z', 'New', [4]],
+    ]);
+    expect(p.customLists!.animeById['1'].title).toBe('T1');
+    expect(Object.keys(p.customLists!.animeById).sort()).toEqual(['1', '2', '3', '4']);
+    // Input state is not mutated.
+    expect(withLists.customLists.lists[0].itemIds).toEqual([1, 2]);
+    const next = applyRestoreToState(withLists as never, p) as typeof withLists;
+    expect(next.customLists.lists).toHaveLength(3);
+  });
+
+  it('replace overwrites lists when the backup has them', () => {
+    const b = parse({ customLists: { lists: [], animeById: {} } });
+    const p = planRestore(withLists, b, 'replace');
+    const next = applyRestoreToState(withLists as never, p) as typeof withLists;
+    expect(next.customLists).toEqual({ lists: [], animeById: {} });
+  });
+});
+
+describe('watch dates in backups', () => {
+  const local = { ...state, watchHistory: { byAnime: { '1': [1, 2] }, watchedAt: { '1-1': 300, '1-2': 50 } } };
+  const file = buildBackup(local, { now: 1 });
+
+  it('round-trips watchedAt and drops invalid values', () => {
+    const raw = JSON.parse(serializeBackup(file));
+    raw.data.watchHistoryAt['1-9'] = 'x';
+    const r = parseBackup(JSON.stringify(raw));
+    expect(r.ok && r.backup.data.watchHistoryAt).toEqual({ '1-1': 300, '1-2': 50 });
+  });
+
+  it('older backups without dates still parse', () => {
+    const raw = JSON.parse(serializeBackup(file));
+    delete raw.data.watchHistoryAt;
+    const r = parseBackup(JSON.stringify(raw));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(planRestore(local, r.backup, 'merge').watchHistory.watchedAt).toEqual({ '1-1': 300, '1-2': 50 });
+    expect(planRestore(local, r.backup, 'replace').watchHistory.watchedAt).toEqual({});
+  });
+
+  it('merge keeps the earliest date, replace takes the backup', () => {
+    const incoming = { ...file, data: { ...file.data, watchHistoryAt: { '1-1': 100, '1-2': 90, '2-1': 7 } } };
+    expect(planRestore(local, incoming, 'merge').watchHistory.watchedAt).toEqual({ '1-1': 100, '1-2': 50, '2-1': 7 });
+    expect(planRestore(local, incoming, 'replace').watchHistory.watchedAt).toEqual({ '1-1': 100, '1-2': 90, '2-1': 7 });
+  });
+});

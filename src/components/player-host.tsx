@@ -15,6 +15,7 @@ import {
   Animated,
   PanResponder,
   useWindowDimensions,
+  Share,
 } from 'react-native';
 import { Image } from 'expo-image';
 import * as ScreenOrientation from 'expo-screen-orientation';
@@ -41,6 +42,7 @@ import {
   faThLarge,
   faAngleDown,
   faCircleExclamation,
+  faShareNodes,
 } from '@fortawesome/free-solid-svg-icons';
 import * as Haptics from 'expo-haptics';
 import AnimeDetails from '@/components/anime-details';
@@ -100,6 +102,7 @@ import {
 import { buildWatchHref, WATCH_ROUTE } from '@/components/player/watchNavigation';
 import { titleFields, type TitleSource } from '@/utils/displayTitle';
 import { useDisplayTitle } from '@/hooks/useDisplayTitle';
+import { buildAnimeShare } from '@/utils/shareLinks';
 
 /** Frozen identity of the episode a player instance was created for. */
 type DrawerId = 'comments' | 'discussion' | 'more' | 'about';
@@ -648,7 +651,7 @@ const PlayerHostInner = () => {
     (scope: EpisodeScope) => {
       if (completedKeyRef.current === scope.key) return;
       completedKeyRef.current = scope.key;
-      dispatch(markEpisodeWatched({ malId: scope.malId, episodeNumber: scope.episodeNumber }));
+      dispatch(markEpisodeWatched({ malId: scope.malId, episodeNumber: scope.episodeNumber, at: Date.now() }));
       // nextEpisode / total describe the *selected* episode; only advance for that one.
       if (currentScopeKeyRef.current !== scope.key) return;
       const total = selectedAnime?.episodes as number | null | undefined;
@@ -1404,6 +1407,28 @@ const PlayerHostInner = () => {
             ? `Episode ${selectedEpisode.attributes.number}: ${selectedEpisode.attributes.canonicalTitle}`
             : `Episode ${selectedEpisode?.attributes?.number ?? '—'}`}
         </Text>
+        {selectedAnime?.idMal && selectedEpisode?.attributes?.number != null ? (
+          <TouchableOpacity
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              // Links to the series details (a cold-started player overlay is not a safe target).
+              Share.share(
+                buildAnimeShare({
+                  title: dt(selectedAnime.title, 'Untitled'),
+                  malId: selectedAnime.idMal as number,
+                  anilistId: selectedAnime.id as number | undefined,
+                  episodeNumber: Number(selectedEpisode.attributes.number),
+                })
+              ).catch(() => {});
+            }}
+            hitSlop={8}
+            className="px-2 py-1.5"
+            accessibilityLabel="Share episode"
+            accessibilityRole="button"
+          >
+            <FontAwesomeIcon icon={faShareNodes} size={15} color={hex.textTertiary} />
+          </TouchableOpacity>
+        ) : null}
         <TouchableOpacity
           onPress={() => setSourceDrawerVisible(true)}
           className={`px-3 py-1.5 rounded-full ${elevated}`}

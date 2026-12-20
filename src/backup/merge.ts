@@ -1,5 +1,5 @@
 /** Pure restore planning: preview counts + merged/replaced slice states. */
-import type { BackupData, BackupFile, BackupSourceState } from './format';
+import type { BackupCustomLists, BackupData, BackupFile, BackupSourceState } from './format';
 import type { ContinueWatchingEntry } from '@/state/continueWatchingSlice';
 import { cleanShowPlaybackMap, mergeShowPlaybackMaps } from '@/utils/showPlaybackPrefs';
 
@@ -12,6 +12,7 @@ export interface BackupCounts {
   progressEntries: number;
   continueWatching: number;
   inbox: number;
+  customLists: number;
   hasSettings: boolean;
   hasSecrets: boolean;
 }
@@ -24,6 +25,7 @@ export function summarizeBackup(data: BackupData): BackupCounts {
     progressEntries: Object.keys(data.episodeProgress.byKey).length,
     continueWatching: data.continueWatching.length,
     inbox: data.notifications.items.length,
+    customLists: data.customLists?.lists.length ?? 0,
     hasSettings: Object.keys(data.settings).length > 0,
     hasSecrets: !!data.secrets,
   };
@@ -32,11 +34,41 @@ export function summarizeBackup(data: BackupData): BackupCounts {
 /** Slice states to write over the current ones (only keys present are replaced). */
 export interface RestoreSlices {
   watchlist: { items: unknown[] };
-  watchHistory: { byAnime: Record<string, number[]> };
+  /** watchedAt omitted (e.g. sync) keeps the current dates. */
+  watchHistory: { byAnime: Record<string, number[]>; watchedAt?: Record<string, number> };
   episodeProgress: { byKey: Record<string, number>; durationByKey: Record<string, number> };
   continueWatching: { entries: ContinueWatchingEntry[]; maxEntries: number };
   notifications: { items: unknown[]; lastAired: Record<string, number> };
   settings: Record<string, unknown>;
+  /** Absent when the backup predates custom lists: local lists are left untouched. */
+  customLists?: BackupCustomLists;
+}
+
+/**
+ * Union of local and incoming lists by id. A list on both sides keeps the local name/emoji/color
+ * and order, with incoming items it lacks appended. Lists only in the backup are appended.
+ * Deleting a list locally and then merging an older backup brings it back (union semantics).
+ */
+export function mergeCustomLists(
+  local: { lists?: BackupCustomLists['lists']; animeById?: BackupCustomLists['animeById'] } | undefined,
+  incoming: BackupCustomLists
+): BackupCustomLists {
+  const lists = (local?.lists ?? []).map((l) => ({ ...l, itemIds: [...l.itemIds] }));
+  const byId = new Map(lists.map((l) => [l.id, l]));
+  for (const inc of incoming.lists) {
+    const cur = byId.get(inc.id);
+    if (cur) {
+      const have = new Set(cur.itemIds);
+      for (const id of inc.itemIds) if (!have.has(id)) cur.itemIds.push(id);
+    } else {
+      const copy = { ...inc, itemIds: [...inc.itemIds] };
+      lists.push(copy);
+      byId.set(copy.id, copy);
+    }
+  }
+  // Local card data wins; incoming fills the gaps.
+  const animeById = { ...incoming.animeById, ...(local?.animeById ?? {}) };
+  return { lists, animeById };
 }
 
 const DEFAULT_MAX_CW = 20;
@@ -62,6 +94,7 @@ export function planRestore(
   const cur = {
     wl: state.watchlist?.items ?? [],
     hist: state.watchHistory?.byAnime ?? {},
+    histAt: state.watchHistory?.watchedAt ?? {},
     byKey: state.episodeProgress?.byKey ?? {},
     dur: state.episodeProgress?.durationByKey ?? {},
     cw: state.continueWatching?.entries ?? [],
@@ -101,7 +134,7 @@ export function planRestore(
   if (replace) {
     return {
       watchlist: { items: [...d.watchlist] },
-      watchHistory: { byAnime: { ...d.watchHistory } },
+      watchHistory: { byAnime: { ...d.watchHistory }, watchedAt: { ...(d.watchHistoryAt ?? {}) } },
       episodeProgress: { byKey: { ...d.episodeProgress.byKey }, durationByKey: { ...d.episodeProgress.durationByKey } },
       continueWatching: {
         entries: [...d.continueWatching].sort((a, b) => b.lastWatchedAt - a.lastWatchedAt).slice(0, maxCw),
@@ -109,6 +142,14 @@ export function planRestore(
       },
       notifications: { items: [...d.notifications.items], lastAired: { ...d.notifications.lastAired } },
       settings,
+      ...(d.customLists
+        ? {
+            customLists: {
+              lists: d.customLists.lists.map((l) => ({ ...l, itemIds: [...l.itemIds] })),
+              animeById: { ...d.customLists.animeById },
+            },
+          }
+        : {}),
     };
   }
 
@@ -117,6 +158,12 @@ export function planRestore(
   const byAnime: Record<string, number[]> = { ...cur.hist };
   for (const [k, eps] of Object.entries(d.watchHistory)) {
     byAnime[k] = [...new Set([...(byAnime[k] ?? []), ...eps])].sort((a, b) => a - b);
+  }
+
+  // Watch dates: keep the earliest time an episode was finished.
+  const watchedAt = { ...cur.histAt };
+  for (const [k, v] of Object.entries(d.watchHistoryAt ?? {})) {
+    watchedAt[k] = watchedAt[k] > 0 ? Math.min(watchedAt[k], v) : v;
   }
 
   // Progress: keep the furthest position; durations: prefer local.
@@ -138,10 +185,11 @@ export function planRestore(
 
   return {
     watchlist: { items: watchlist },
-    watchHistory: { byAnime },
+    watchHistory: { byAnime, watchedAt },
     episodeProgress: { byKey, durationByKey },
     continueWatching: { entries, maxEntries: maxCw },
     notifications: { items, lastAired },
     settings,
+    ...(d.customLists ? { customLists: mergeCustomLists(state.customLists, d.customLists) } : {}),
   };
 }
