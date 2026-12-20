@@ -1,9 +1,6 @@
 import { useState, useCallback, useMemo } from 'react';
 import { View, Text, ScrollView, RefreshControl, type NativeSyntheticEvent, type NativeScrollEvent } from 'react-native';
-import { anilistGraphql } from '@/cache/anilistGraphql';
-import { setAnimeMediaMany } from '@/cache/animeMediaCache';
-import { useCachedQuery, FORCED_REFETCH_WINDOW_MS } from '@/cache/query';
-import { peek } from '@/cache/cacheService';
+import { useDiscoveryRecs, useHomeFeed, toLegacyMedia, type MediaSummary } from '@/metadata';
 import { useSelector } from 'react-redux';
 
 import getSeasonsDynamic from '@/utils/getSeasonsDynamic';
@@ -19,158 +16,11 @@ import { useThemeColors } from '@/hooks/useThemeColors';
 import { RootState } from '@/state/store';
 import { ACCENT } from '@/constants/colors';
 
-const query = `query (
-  $season: MediaSeason
-  $seasonYear: Int
-  $nextSeason: MediaSeason
-  $nextYear: Int
-) {
-  trending: Page(page: 1, perPage: 12) {
-    media(sort: TRENDING_DESC, type: ANIME, isAdult: false) {
-      ...media
-    }
-  }
-  season: Page(page: 1, perPage: 12) {
-    media(
-      season: $season
-      seasonYear: $seasonYear
-      sort: POPULARITY_DESC
-      type: ANIME
-      isAdult: false
-    ) {
-      ...media
-    }
-  }
-  nextSeason: Page(page: 1, perPage: 12) {
-    media(
-      season: $nextSeason
-      seasonYear: $nextYear
-      sort: POPULARITY_DESC
-      type: ANIME
-      isAdult: false
-    ) {
-      ...media
-    }
-  }
-  popular: Page(page: 1, perPage: 12) {
-    media(sort: POPULARITY_DESC, type: ANIME, isAdult: false) {
-      ...media
-    }
-  }
-  top: Page(page: 1, perPage: 10) {
-    media(sort: SCORE_DESC, type: ANIME, isAdult: false) {
-      ...media
-    }
-  }
-}
-
-fragment media on Media {
-  id
-  idMal
-  title {
-    romaji
-    english
-  }
-  coverImage {
-    large
-  }
-  bannerImage
-  description
-  averageScore
-  episodes
-  format
-  status
-  nextAiringEpisode {
-    episode
-    airingAt
-  }
-}
-`;
-
-const discoveryQuery = `
-  query ($malId: Int) {
-    Page {
-      media(idMal: $malId, type: ANIME) {
-        recommendations(perPage: 10) {
-          nodes {
-            mediaRecommendation {
-              id
-              idMal
-              title { romaji english }
-              coverImage { large }
-              bannerImage
-              description
-            }
-          }
-        }
-      }
-    }
-  }
-`;
-
-interface AniListFeedResponse {
-  data: {
-    trending: { media: any[] };
-    season: { media: any[] };
-    nextSeason: { media: any[] };
-    popular: { media: any[] };
-    top: { media: any[] };
-  };
-}
-
-interface AniListDiscoveryResponse {
-  data?: {
-    Page?: {
-      media?: {
-        recommendations?: { nodes?: { mediaRecommendation?: { idMal?: number | null } | null }[] };
-      }[];
-    };
-  };
-}
-
-type HomeFeedPayload = {
-  trending: any[];
-  season: any[];
-  nextSeason: any[];
-  popular: any[];
-  top: any[];
-};
-
 function errorMessage(err: unknown): string {
   const status = (err as { response?: { status?: number } })?.response?.status;
   return status === 429
     ? 'Too many requests. Please wait a moment and pull to retry.'
     : (err as Error)?.message ?? 'Failed to load anime. Pull to retry.';
-}
-
-const isFeedPayload = (p: HomeFeedPayload | null | undefined) => !!p && Array.isArray(p.trending);
-
-/** Network fetch for the feed; also batch-writes every media entity (one index flush). */
-async function fetchHomeFeed(variables: Record<string, unknown>): Promise<HomeFeedPayload> {
-  const res = await anilistGraphql<AniListFeedResponse>(query, variables, 'ANILIST_FEED');
-  const payload: HomeFeedPayload = {
-    trending: res.data.trending.media,
-    season: res.data.season.media,
-    nextSeason: res.data.nextSeason.media,
-    popular: res.data.popular.media,
-    top: res.data.top.media,
-  };
-  const items: { malId: number; media: any }[] = [];
-  for (const list of [payload.trending, payload.season, payload.nextSeason, payload.popular, payload.top]) {
-    if (!Array.isArray(list)) continue;
-    for (const m of list) {
-      const malId = m?.idMal ?? m?.id;
-      if (malId != null && typeof m === 'object') items.push({ malId, media: m });
-    }
-  }
-  await setAnimeMediaMany(items).catch(() => {});
-  return payload;
-}
-
-async function fetchDiscoveryRecs(malId: number): Promise<any[]> {
-  const res = await anilistGraphql<AniListDiscoveryResponse>(discoveryQuery, { malId }, 'ANILIST_DISCOVERY_RECS');
-  const nodes = res?.data?.Page?.media?.[0]?.recommendations?.nodes ?? [];
-  return nodes.map((n) => n?.mediaRecommendation).filter((m) => m?.idMal);
 }
 
 export default function HomeScreen() {
@@ -193,47 +43,33 @@ export default function HomeScreen() {
   const discoverySourceMalId = firstContinue?.malId ?? firstWatchlist?.malId ?? null;
 
   const seasons = useMemo(() => getSeasonsDynamic(), []);
-  const feedKey = `home:${seasons.season}:${seasons.seasonYear}`;
-  const feed = useCachedQuery<HomeFeedPayload>(
-    'ANILIST_FEED',
-    feedKey,
-    () => fetchHomeFeed(seasons),
-    null,
-    { validate: isFeedPayload }
-  );
-  const recs = useCachedQuery<any[]>(
-    'ANILIST_DISCOVERY_RECS',
-    discoverySourceMalId ? String(discoverySourceMalId) : null,
-    () => fetchDiscoveryRecs(discoverySourceMalId as number)
-  );
+  // Provider-neutral feed (AniList, or a reduced MAL feed while AniList is unavailable).
+  const home = useHomeFeed(seasons);
+  const recs = useDiscoveryRecs(discoverySourceMalId);
 
-  const d = feed.data;
-  const trendingAnime = d?.trending ?? [];
-  const seasonAnime = d?.season ?? [];
-  const nextSeasonAnime = d?.nextSeason ?? [];
-  const popularAnime = d?.popular ?? [];
-  const topAnime = d?.top ?? [];
-  const discoveryRecs = recs.data ?? [];
+  // Row / hero components still take the AniList-shaped card record.
+  const legacy = (list: MediaSummary[] | undefined) => (list ?? []).map(toLegacyMedia);
+  const d = home.feed;
+  const trendingAnime = useMemo(() => legacy(d?.trending), [d]);
+  const seasonAnime = useMemo(() => legacy(d?.season), [d]);
+  const nextSeasonAnime = useMemo(() => legacy(d?.nextSeason), [d]);
+  const popularAnime = useMemo(() => legacy(d?.popular), [d]);
+  const topAnime = useMemo(() => legacy(d?.top), [d]);
+  const discoveryRecs = useMemo(() => legacy(recs), [recs]);
 
-  const loading = feed.isLoading && !d;
-  const error = feed.error ? errorMessage(feed.error) : null;
+  const loading = home.isLoading && !d;
+  const error = home.error ? errorMessage(home.error) : null;
 
+  const { refresh, retry: retryFeed } = home;
   const refreshFeed = useCallback(async () => {
     setRefreshing(true);
     try {
-      // Pull-to-refresh: forced refetch (guarded to once per 60 s per key). Data that was
-      // just fetched is already fresh, so skip forcing and make no request.
-      const p = peek('ANILIST_FEED', feedKey);
-      const justFetched = p?.meta && Date.now() - p.meta.fetchedAt < FORCED_REFETCH_WINDOW_MS;
-      await feed.refetch(!justFetched);
+      // Pull-to-refresh: forced refetch (guarded to once per 60 s per key).
+      await refresh();
     } finally {
       setRefreshing(false);
     }
-  }, [feed.refetch, feedKey]);
-
-  const retryFeed = useCallback(() => {
-    feed.refetch(false);
-  }, [feed.refetch]);
+  }, [refresh]);
 
   const { tabBarHeight, overlayHeaderHeight } = useEdgeToEdgeInsets();
 

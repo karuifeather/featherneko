@@ -31,10 +31,9 @@ import { selectWatchlistMalIds } from '@/state/selectors';
 import { useThemeColors } from '@/hooks/useThemeColors';
 import { BrandButton } from '@/components/ui/brand-button';
 import { ACCENT } from '@/constants/colors';
-import { getAnimeMedia } from '@/cache';
 import { subscribe } from '@/cache/query/subscribe';
 import { STABLE_NS, VOLATILE_NS, stableKey, volatileKey } from '@/cache/query/batchVolatile';
-import { loadAnimeDetails } from '@/entities/animeDetails';
+import { detailsFromLegacy, loadDetails, readCachedDetails } from '@/metadata';
 import { titleFields } from '@/utils/displayTitle';
 import { useDisplayTitle } from '@/hooks/useDisplayTitle';
 
@@ -53,21 +52,23 @@ export default function AnimeDetailsScreen() {
   // The shared selected anime can still be the previous title while this route's data resolves;
   // only trust its status/episodes once it matches the route id. Resume info is keyed by the route.
   const routeMalId = Number(id);
-  const selectedIsCurrent = (selectedAnime as { idMal?: number } | null)?.idMal === routeMalId;
+  // Neutral view of the context record (AniList or a fallback provider); the screen never reads
+  // the provider schema itself.
+  const details = useMemo(() => detailsFromLegacy(selectedAnime), [selectedAnime]);
+  const selectedIsCurrent = details?.malId === routeMalId;
   const resumeInfo = useResumeInfo(Number.isInteger(routeMalId) && routeMalId > 0 ? routeMalId : null);
   const skipFiller = useSelector(selectPlaybackPrefs).skipFiller;
   // Same (shared, cached) guide the episode list loads for its badges.
   const fillerKinds = useFillerKinds(selectedIsCurrent ? (selectedAnime as FillerAnimeInput | null) : null);
   const watchCta = buildWatchCta(
     resumeInfo,
-    selectedIsCurrent ? (selectedAnime as { episodes?: number } | null)?.episodes : undefined,
+    selectedIsCurrent ? details?.episodes ?? undefined : undefined,
     skipFiller && fillerKinds ? (n) => isFillerEpisode(fillerKinds, n) : undefined
   );
   // Nothing has aired yet: don't offer "Resume/Start Ep 1" (it opens the player and hunts streams).
-  const notYetReleased =
-    selectedIsCurrent && (selectedAnime as { status?: string } | null)?.status === 'NOT_YET_RELEASED';
+  const notYetReleased = selectedIsCurrent && details?.status === 'NOT_YET_RELEASED';
   const releaseDate = (() => {
-    const d = (selectedAnime as { startDate?: { day?: number; month?: number; year?: number } } | null)?.startDate;
+    const d = details?.startDate;
     if (!d?.year) return null;
     const dt = new Date(d.year, (d.month ?? 1) - 1, d.day ?? 1);
     return dt.toLocaleDateString(undefined, {
@@ -123,16 +124,26 @@ export default function AnimeDetailsScreen() {
       // Cached details render immediately; the volatile segment (status, next airing, scores)
       // is revalidated in the background by the batcher and pushed back via subscribe below.
       // A partial record saved by Home/Discover renders at once while the details-only fields load.
-      const media = await loadAnimeDetails(mal_id, {
+      // Falls back to Jikan / Kitsu when AniList is unavailable and nothing is cached.
+      const result = await loadDetails(mal_id, {
         onPartial: (partial) => {
           showingPartial = true;
-          setSelectedAnime(partial as never);
+          setSelectedAnime(partial.legacy);
           setLoading(false);
         },
       });
-      if (media) {
-        setSelectedAnime(media as never);
+      if (result) {
+        setSelectedAnime(result.legacy);
         setLoading(false);
+        // A fallback record is on screen: quietly retry AniList for the full record.
+        if (result.data.partial && result.provider !== 'anilist' && partialRetryCount.current < 5) {
+          partialRetryCount.current += 1;
+          if (partialRetryRef.current) clearTimeout(partialRetryRef.current);
+          partialRetryRef.current = setTimeout(() => {
+            partialRetryRef.current = null;
+            fetchAnimeByMalId(mal_id);
+          }, 60_000);
+        }
       }
     } catch (err: unknown) {
       const status = (err as { response?: { status?: number } })?.response?.status;
@@ -190,8 +201,8 @@ export default function AnimeDetailsScreen() {
       const malId = Number(id);
       if (!Number.isInteger(malId) || malId < 1) return undefined;
       let cancelled = false;
-      void getAnimeMedia(malId).then((media) => {
-        if (!cancelled && media?.idMal === malId) setSelectedAnime(media as never);
+      void readCachedDetails(malId).then((r) => {
+        if (!cancelled && r) setSelectedAnime(r.legacy);
       });
       return () => {
         cancelled = true;
@@ -206,8 +217,8 @@ export default function AnimeDetailsScreen() {
     if (!Number.isInteger(malId) || malId < 1) return;
     let cancelled = false;
     const reload = async () => {
-      const media = await getAnimeMedia(malId);
-      if (!cancelled && media?.idMal === malId) setSelectedAnime(media as never);
+      const r = await readCachedDetails(malId);
+      if (!cancelled && r) setSelectedAnime(r.legacy);
     };
     const offs = [
       subscribe(VOLATILE_NS, volatileKey(malId), () => void reload()),
@@ -250,7 +261,7 @@ export default function AnimeDetailsScreen() {
       case 'Recommendations':
         return <AnimeRecommendation scrollProps={scrollProps} />;
       case 'Reviews':
-        return <ReviewsComponent mal_id={selectedAnime?.idMal as number} scrollProps={scrollProps} closeReviewRef={closeReviewRef} />;
+        return <ReviewsComponent mal_id={details?.malId as number} scrollProps={scrollProps} closeReviewRef={closeReviewRef} />;
       default:
         return null;
     }
@@ -293,48 +304,35 @@ export default function AnimeDetailsScreen() {
   // Pass the real wide banner only (may be null). The poster fallback is passed
   // separately via coverImageUri so the hero can render it sharply instead of
   // hard-cropping a 2:3 portrait into the landscape backdrop.
-  const rawBanner = (selectedAnime as { bannerImage?: string | null })?.bannerImage;
+  const rawBanner = details?.bannerImage;
   const heroUri = rawBanner?.trim() ? rawBanner : null;
 
-  const title = dt((selectedAnime as { title?: { english?: string; romaji?: string } })?.title, 'Untitled');
-  const anime = selectedAnime as {
-    idMal?: number;
-    id?: number;
-    genres?: string[];
-    coverImage?: { large?: string };
-    title?: { english?: string; romaji?: string };
-    episodes?: number;
-    status?: string;
-    averageScore?: number;
-  };
-  const inWatchlist = watchlistIds.includes(anime?.idMal ?? 0);
+  const title = dt(details?.title, 'Untitled');
+  const inWatchlist = watchlistIds.includes(details?.malId ?? 0);
 
   const buildTabs = () => {
     const tabs: string[] = ['Details'];
     // Unreleased shows often carry placeholder episode counts; there is nothing to list or play.
     if (
       !notYetReleased &&
-      ((anime?.episodes != null && anime.episodes > 0) ||
-        anime?.status === 'RELEASING' ||
-        anime?.status === 'FINISHED' ||
-        anime?.status === 'HIATUS')
+      ((details?.episodes != null && details.episodes > 0) ||
+        details?.status === 'RELEASING' ||
+        details?.status === 'FINISHED' ||
+        details?.status === 'HIATUS')
     ) {
       tabs.push('Episodes');
     }
-    if ((selectedAnime as { reviews?: { pageInfo?: { total?: number } } })?.reviews?.pageInfo?.total) {
+    if (details?.reviewCount) {
       tabs.push('Reviews');
     }
     tabs.push('Characters');
-    if ((selectedAnime as { recommendations?: { pageInfo?: { total?: number } } })?.recommendations?.pageInfo?.total) {
+    if (details?.recommendationCount) {
       tabs.push('Recommendations');
     }
     return tabs;
   };
 
-  const coverImageUri =
-    typeof anime?.coverImage === 'object' && anime?.coverImage?.large
-      ? anime.coverImage.large
-      : null;
+  const coverImageUri = details?.coverImage || null;
 
   const headerHeightCollapsed = HERO_COLLAPSED_HEIGHT + insets.top;
 
@@ -352,10 +350,10 @@ export default function AnimeDetailsScreen() {
             scrollY={scrollY}
             heroUri={heroUri}
             title={title}
-            averageScore={anime?.averageScore}
-            episodes={anime?.episodes}
-            status={anime?.status}
-            genres={anime?.genres ?? []}
+            averageScore={details?.score ?? undefined}
+            episodes={details?.episodes ?? undefined}
+            status={details?.status ?? undefined}
+            genres={details?.genres ?? []}
             inWatchlist={inWatchlist}
             onBack={handleBack}
             watchLabel={notYetReleased ? (releaseDate ? `Releases ${releaseDate}` : 'Not yet released') : watchCta.label}
@@ -363,7 +361,7 @@ export default function AnimeDetailsScreen() {
             watchLoading={!selectedIsCurrent}
             onWatchPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              const malId = anime?.idMal;
+              const malId = details?.malId;
               if (!malId || notYetReleased) return;
               if (inWatchlist) dispatch(setWatchlistStatus({ malId, status: 'watching' }));
               startWatching({
@@ -374,16 +372,16 @@ export default function AnimeDetailsScreen() {
             }}
             onWatchlistPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              const malId = anime?.idMal;
+              const malId = details?.malId;
               if (!malId) return;
               if (inWatchlist) {
                 dispatch(removeFromWatchlist(malId));
               } else {
                 setAddCandidate({
                   malId,
-                  anilistId: anime?.id ?? 0,
-                  ...titleFields(anime?.title),
-                  coverImage: anime?.coverImage?.large ?? '',
+                  anilistId: details?.anilistId ?? 0,
+                  ...titleFields(details?.title),
+                  coverImage: details?.coverImage ?? '',
                 });
               }
             }}
