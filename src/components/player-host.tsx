@@ -53,7 +53,7 @@ import { getTorrentProviderMeta } from '@/utils/torrent/providers';
 import { useEpisodeStream } from '@/hooks/useEpisodeStream';
 import { isEpisodeReleased, type ReleaseAnimeInfo } from '@/utils/episodeRelease';
 import { resolveKitsuAnimeId } from '@/utils/kitsuResolver';
-import { loadAnimeDetails } from '@/entities/animeDetails';
+import { loadDetails } from '@/metadata';
 import { getEpisodeByNumber } from '@/entities/kitsuEpisodePages';
 import { getLocalEpisode, mergeLocalAnime } from '@/utils/localDb';
 import EpisodesList from '@/components/episodes-list';
@@ -371,7 +371,9 @@ const PlayerHostInner = () => {
       try {
         // Cached details (stable + volatile segments) first; a miss is one source-health aware request
         // that also seeds the cache for the details screen.
-        const anime = (await loadAnimeDetails(malIdParam)) as Record<string, any> | null;
+        // Through the metadata repository: during an AniList outage this is the Jikan / Kitsu
+        // record (AniList id mapped from the MAL id), so resuming still works.
+        const anime = ((await loadDetails(malIdParam))?.legacy ?? null) as Record<string, any> | null;
         if (cancelled) return;
         if (!anime) {
           setResumeFromParamsError('Could not load anime.');
