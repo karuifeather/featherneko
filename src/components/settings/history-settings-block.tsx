@@ -3,7 +3,13 @@ import { View } from 'react-native';
 import { useDispatch } from 'react-redux';
 import { useRouter } from 'expo-router';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
-import { faTrashAlt, faFloppyDisk, faCircleDown, faArrowsRotate } from '@fortawesome/free-solid-svg-icons';
+import {
+  faTrashAlt,
+  faFloppyDisk,
+  faCircleDown,
+  faArrowsRotate,
+  faChartColumn,
+} from '@fortawesome/free-solid-svg-icons';
 import { clearAllHistory } from '@/state/watchHistorySlice';
 import { clearContinueWatching } from '@/state/continueWatchingSlice';
 import { isDownloadsSupported } from '@/downloads/downloadManager';
@@ -18,7 +24,7 @@ export interface HistorySettingsBlockProps {
   showConfirm: (dialog: ConfirmDialogState) => void;
 }
 
-/** Settings → History: clear watch history, downloads, backup & restore, accounts & sync. */
+/** Settings → History: your stats, clear watch history, downloads, backup & restore, accounts & sync. */
 export function HistorySettingsBlock({ showConfirm }: HistorySettingsBlockProps) {
   const dispatch = useDispatch();
   const router = useRouter();
@@ -45,6 +51,13 @@ export function HistorySettingsBlock({ showConfirm }: HistorySettingsBlockProps)
 
   return (
     <View style={{ backgroundColor: hex.surface, borderRadius: RADIUS.card, overflow: 'hidden' }}>
+      <SettingsRow
+        icon={<FontAwesomeIcon icon={faChartColumn} color={ACCENT.primary} size={18} />}
+        title="Your stats"
+        subtitle="Watch time, streaks, top genres and your year recap"
+        onPress={() => router.push('/(root)/stats')}
+        accessibilityLabel="Your stats"
+      />
       <SettingsRow
         icon={<FontAwesomeIcon icon={faTrashAlt} color={hex.textTertiary} size={18} />}
         title="Clear watch history & continue watching"

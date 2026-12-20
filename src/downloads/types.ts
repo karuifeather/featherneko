@@ -69,6 +69,8 @@ export interface DownloadRecord {
   /** 0..1 */
   progress: number;
   error?: string;
+  /** Queued by "Auto-download next episode" (counts toward its cap; may be auto-deleted once watched). */
+  auto?: true;
   createdAt: number;
   updatedAt: number;
 }

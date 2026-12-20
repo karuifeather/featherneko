@@ -7,6 +7,7 @@ import { faSearch } from '@fortawesome/free-solid-svg-icons';
 import * as Haptics from 'expo-haptics';
 import { useThemeColors } from '@/hooks/useThemeColors';
 import { useDisplayTitle } from '@/hooks/useDisplayTitle';
+import { gridCellStyle, gridColumns, useLayoutBreakpoint } from '@/hooks/useLayoutBreakpoint';
 import { SmartTitle } from '@/components/smart-title';
 import { ImageWithFallback } from '@/components/ui/image-with-fallback';
 import { TYPOGRAPHY, RADIUS } from '@/constants/designTokens';
@@ -29,6 +30,8 @@ export function SearchResultsList({ results, keyword, suggestion, bottomPadding,
   const router = useRouter();
   const dispatch = useDispatch();
   const { text, textSecondary, hex } = useThemeColors();
+  // One row per line on phones; wide screens lay rows out in ~380dp columns.
+  const columns = gridColumns(useLayoutBreakpoint(), 1, 380);
   const dt = useDisplayTitle();
 
   return (
@@ -36,6 +39,9 @@ export function SearchResultsList({ results, keyword, suggestion, bottomPadding,
       data={results}
       keyboardShouldPersistTaps="handled"
       keyExtractor={(item) => `search-${item.mal_id}`}
+      key={`cols-${columns}`}
+      numColumns={columns}
+      columnWrapperStyle={columns > 1 ? { justifyContent: 'flex-start' } : undefined}
       contentContainerStyle={{ padding: 16, paddingBottom: bottomPadding, flexGrow: 1 }}
       ListHeaderComponent={
         results.length > 0 ? (
@@ -89,7 +95,7 @@ export function SearchResultsList({ results, keyword, suggestion, bottomPadding,
           </Text>
         </View>
       }
-      renderItem={({ item }) => {
+      renderItem={({ item, index }) => {
         const meta = [
           item.year ? String(item.year) : null,
           formatLabel(item.format),
@@ -112,6 +118,7 @@ export function SearchResultsList({ results, keyword, suggestion, bottomPadding,
               borderRadius: RADIUS.card,
               marginBottom: 8,
               overflow: 'hidden',
+              ...(columns > 1 ? gridCellStyle(index, columns) : null),
             }}
             accessibilityLabel={`${dt(item)}. Double tap to open.`}
             accessibilityRole="button"

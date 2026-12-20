@@ -28,7 +28,8 @@ import {
   setCachedStreamResult,
 } from '@/utils/streamCache';
 import { MAX_PLAYBACK_ATTEMPTS, recordProviderPlayback } from '@/utils/providerHealth';
-import { forgetDirectShowMatch } from '@/utils/direct/race';
+import { forgetDirectShowMatch, triedProvidersOf } from '@/utils/direct/race';
+import { describeTriedProviders } from '@/hooks/useSourceHealth';
 import { planPlaybackFailure } from '@/utils/direct/playbackRecovery';
 import {
   buildLastWorkingKey,
@@ -51,6 +52,7 @@ import {
 } from '@/utils/streamingSetup';
 import { DEFAULT_ENABLED_PROVIDERS } from '@/utils/torrent/providers';
 import { mergePlaybackPrefs } from '@/utils/playbackPrefs';
+import { effectivePreferSub } from '@/utils/showPlaybackPrefs';
 import { orderSourcesByQuality } from '@/components/player/streamQuality';
 import { describeAutoSwitch, shouldDeferPlaybackError } from '@/components/player/sourceFallback';
 import { searchTorrentsForEpisode } from '@/utils/torrent/search';
@@ -73,23 +75,35 @@ interface UseEpisodeStreamArgs {
   onEpisodePoster?: (imageUrl: string) => void;
 }
 
+const DEFAULT_TORRENT_PREFS = {
+  preferSub: true,
+  minSeeders: 1,
+  qualityFilter: 'any' as const,
+  excludeBatch: false,
+  maxResults: 30,
+  enabledProviders: DEFAULT_ENABLED_PROVIDERS,
+  autoPickTorrent: false,
+};
+
 export function useEpisodeStream({ anime, episode, onEpisodePoster }: UseEpisodeStreamArgs) {
   const settings = useSelector((state: RootState) => state.settings);
   const streamingMode = settings?.streamingMode ?? 'auto';
   const debridProvider: DebridProviderId = settings?.debridProvider ?? 'realdebrid';
   const debridTokens = settings?.debridTokens;
   const legacyRdToken = settings?.realDebridApiToken ?? '';
-  const torrentPrefs = settings?.torrentPrefs ?? {
-    preferSub: true,
-    minSeeders: 1,
-    qualityFilter: 'any' as const,
-    excludeBatch: false,
-    maxResults: 30,
-    enabledProviders: DEFAULT_ENABLED_PROVIDERS,
-    autoPickTorrent: false,
-  };
+  const baseTorrentPrefs = settings?.torrentPrefs ?? DEFAULT_TORRENT_PREFS;
+  // Per-show overrides: audio (sub/dub) and quality remembered for this anime win over the globals.
+  const showOverride = settings?.showPlayback?.[String(anime?.idMal ?? 0)];
+  const preferSub = effectivePreferSub(baseTorrentPrefs.preferSub, showOverride);
+  const torrentPrefs = useMemo(
+    () => (preferSub === baseTorrentPrefs.preferSub ? baseTorrentPrefs : { ...baseTorrentPrefs, preferSub }),
+    [baseTorrentPrefs, preferSub]
+  );
   const directPrefs = settings?.directPrefs;
-  const { dataSaver, preferredQuality } = mergePlaybackPrefs(settings?.playback);
+  const globalPlayback = mergePlaybackPrefs(settings?.playback);
+  const dataSaver = globalPlayback.dataSaver;
+  const preferredQuality =
+    typeof showOverride?.quality === 'number' ? showOverride.quality : globalPlayback.preferredQuality;
   const dataSaverRef = useRef(dataSaver);
   dataSaverRef.current = dataSaver;
   const preferredQualityRef = useRef(preferredQuality);
@@ -401,7 +415,11 @@ export function useEpisodeStream({ anime, episode, onEpisodePoster }: UseEpisode
         setStreamError(message);
         if (torrentResults.length > 0) setSourceDrawerVisible(true);
       } else {
-        setStreamError(message);
+        // Direct: name the providers this attempt went through and which are down right now.
+        const tried =
+          activeEngine === 'direct' ? [...new Set([...triedProvidersRef.current, ...triedProvidersOf(error)])] : [];
+        const detail = tried.length ? describeTriedProviders(tried) : null;
+        setStreamError(detail ? `${message} ${detail}` : message);
       }
     },
     [activeEngine, streamingApi, debridProvider, torrentResults.length]
@@ -915,7 +933,9 @@ export function useEpisodeStream({ anime, episode, onEpisodePoster }: UseEpisode
       const deadEnd = (message: string) => {
         autoSwitchFromRef.current = null;
         showFallbackNote(null);
-        setPlaybackHint(message);
+        const tried = activeEngine === 'direct' ? [...new Set([...triedProvidersRef.current, ...(pid ? [pid] : [])])] : [];
+        const detail = tried.length ? describeTriedProviders(tried) : null;
+        setPlaybackHint(detail ? `${message} ${detail}` : message);
         return false;
       };
       if (action.kind === 'dead-end' && attemptsRef.current >= MAX_PLAYBACK_ATTEMPTS) return deadEnd(action.message);

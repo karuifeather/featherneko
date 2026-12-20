@@ -12,7 +12,7 @@ import {
   removeFromWatchlist,
   setWatchlistStatus,
 } from '@/state/watchlistSlice';
-import { markEpisodeWatched } from '@/state/watchHistorySlice';
+import { markEpisodeWatched, unmarkEpisodeWatched } from '@/state/watchHistorySlice';
 import {
   addTombstone,
   clearTombstones,
@@ -51,7 +51,7 @@ syncListener.startListening({
 });
 
 syncListener.startListening({
-  matcher: isAnyOf(addToWatchlist, autoTrackWatching, setWatchlistStatus, removeFromWatchlist, markEpisodeWatched),
+  matcher: isAnyOf(addToWatchlist, autoTrackWatching, setWatchlistStatus, removeFromWatchlist, markEpisodeWatched, unmarkEpisodeWatched),
   effect: (action, api) => {
     bindSyncStore({
       getState: api.getState,
@@ -75,7 +75,7 @@ syncListener.startListening({
         ? action.payload.malId
         : setWatchlistStatus.match(action)
           ? action.payload.malId
-          : (action as ReturnType<typeof markEpisodeWatched>).payload.malId;
+          : (action as ReturnType<typeof markEpisodeWatched | typeof unmarkEpisodeWatched>).payload.malId;
       const item = items.find((i) => i.malId === malId);
       // Only watchlist entries are synced; hidden (private) ones stay local.
       if (!item) return;

@@ -1551,6 +1551,76 @@ exports[`SettingsScreen snapshot renders collapsed, then expanded with the strea
           }
         }
       >
+        Privacy
+      </Text>
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "overflow": "hidden",
+            "paddingHorizontal": 12,
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "alignItems": "center",
+              "flexDirection": "row",
+              "gap": 12,
+              "paddingHorizontal": 4,
+              "paddingVertical": 12,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "flex": 1,
+                "minWidth": 0,
+              }
+            }
+          >
+            <Text
+              style={
+                {
+                  "color": "#f4f4f5",
+                  "fontSize": 16,
+                  "fontWeight": "600",
+                }
+              }
+            >
+              Send crash reports
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#a1a1aa",
+                  "fontSize": 12,
+                  "lineHeight": 18,
+                  "marginTop": 2,
+                }
+              }
+            >
+              Not available in this build.
+            </Text>
+          </View>
+        </View>
+      </View>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 20,
+            "textTransform": "uppercase",
+          }
+        }
+      >
         Cache & Data
       </Text>
       <View
@@ -2099,6 +2169,101 @@ exports[`SettingsScreen snapshot renders collapsed, then expanded with the strea
         }
       >
         <View
+          accessibilityLabel="Your stats"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "opacity": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "width": 24,
+                }
+              }
+            >
+              <FontAwesomeIcon
+                color="#4a7c7c"
+                icon="chart-column"
+                size={18}
+              />
+            </View>
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Your stats
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Watch time, streaks, top genres and your year recap
+              </Text>
+            </View>
+          </View>
+        </View>
+        <View
           accessibilityLabel="Clear watch history"
           accessibilityRole="button"
           accessibilityState={
@@ -2476,6 +2641,93 @@ exports[`SettingsScreen snapshot renders collapsed, then expanded with the strea
                 Sync your watchlist and progress with AniList or MyAnimeList
               </Text>
             </View>
+          </View>
+        </View>
+      </View>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 20,
+            "textTransform": "uppercase",
+          }
+        }
+      >
+        Auto-download
+      </Text>
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "overflow": "hidden",
+            "paddingHorizontal": 12,
+          }
+        }
+      >
+        <View>
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Auto-download next episode
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                When you finish an episode, download the next one (if it has aired) for offline viewing. Not with in-app P2P streaming.
+              </Text>
+            </View>
+            <RCTSwitch
+              accessibilityLabel="Auto-download next episode"
+              accessibilityRole="switch"
+              onChange={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              onTintColor="#4a7c7c"
+              style={
+                {
+                  "alignSelf": "flex-start",
+                }
+              }
+              tintColor="#1c1e21"
+              value={false}
+            />
           </View>
         </View>
       </View>
@@ -4410,6 +4662,76 @@ exports[`SettingsScreen snapshot renders collapsed, then expanded with the strea
           }
         }
       >
+        Privacy
+      </Text>
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "overflow": "hidden",
+            "paddingHorizontal": 12,
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "alignItems": "center",
+              "flexDirection": "row",
+              "gap": 12,
+              "paddingHorizontal": 4,
+              "paddingVertical": 12,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "flex": 1,
+                "minWidth": 0,
+              }
+            }
+          >
+            <Text
+              style={
+                {
+                  "color": "#f4f4f5",
+                  "fontSize": 16,
+                  "fontWeight": "600",
+                }
+              }
+            >
+              Send crash reports
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#a1a1aa",
+                  "fontSize": 12,
+                  "lineHeight": 18,
+                  "marginTop": 2,
+                }
+              }
+            >
+              Not available in this build.
+            </Text>
+          </View>
+        </View>
+      </View>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 20,
+            "textTransform": "uppercase",
+          }
+        }
+      >
         Cache & Data
       </Text>
       <View
@@ -4958,6 +5280,101 @@ exports[`SettingsScreen snapshot renders collapsed, then expanded with the strea
         }
       >
         <View
+          accessibilityLabel="Your stats"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "opacity": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "width": 24,
+                }
+              }
+            >
+              <FontAwesomeIcon
+                color="#4a7c7c"
+                icon="chart-column"
+                size={18}
+              />
+            </View>
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Your stats
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Watch time, streaks, top genres and your year recap
+              </Text>
+            </View>
+          </View>
+        </View>
+        <View
           accessibilityLabel="Clear watch history"
           accessibilityRole="button"
           accessibilityState={
@@ -5335,6 +5752,93 @@ exports[`SettingsScreen snapshot renders collapsed, then expanded with the strea
                 Sync your watchlist and progress with AniList or MyAnimeList
               </Text>
             </View>
+          </View>
+        </View>
+      </View>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 20,
+            "textTransform": "uppercase",
+          }
+        }
+      >
+        Auto-download
+      </Text>
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "overflow": "hidden",
+            "paddingHorizontal": 12,
+          }
+        }
+      >
+        <View>
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Auto-download next episode
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                When you finish an episode, download the next one (if it has aired) for offline viewing. Not with in-app P2P streaming.
+              </Text>
+            </View>
+            <RCTSwitch
+              accessibilityLabel="Auto-download next episode"
+              accessibilityRole="switch"
+              onChange={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              onTintColor="#4a7c7c"
+              style={
+                {
+                  "alignSelf": "flex-start",
+                }
+              }
+              tintColor="#1c1e21"
+              value={false}
+            />
           </View>
         </View>
       </View>

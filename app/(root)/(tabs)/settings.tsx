@@ -16,6 +16,9 @@ import { DiscoverSettingsBlock } from '@/components/settings/discover-settings-b
 import { VaultSettingsBlock } from '@/components/settings/vault-settings-block';
 import { CacheDataSettingsBlock } from '@/components/settings/cache-data-settings-block';
 import { HistorySettingsBlock } from '@/components/settings/history-settings-block';
+import { PrivacySettingsBlock } from '@/components/settings/privacy-settings-block';
+import { AutoDownloadSettingsBlock } from '@/components/settings/auto-download-settings-block';
+import { isDownloadsSupported } from '@/downloads/downloadManager';
 import {
   StreamingSourcesToggle,
   StreamingSourcesSections,
@@ -60,6 +63,9 @@ export default function SettingsScreen() {
         <SectionHeader label={VAULT_LABEL} />
         <VaultSettingsBlock />
 
+        <SectionHeader label="Privacy" />
+        <PrivacySettingsBlock />
+
         <SectionHeader label="Cache & Data" />
         <CacheDataSettingsBlock
           showConfirm={confirm.show}
@@ -69,6 +75,13 @@ export default function SettingsScreen() {
 
         <SectionHeader label="History" />
         <HistorySettingsBlock showConfirm={confirm.show} />
+
+        {isDownloadsSupported() ? (
+          <>
+            <SectionHeader label="Auto-download" />
+            <AutoDownloadSettingsBlock />
+          </>
+        ) : null}
 
         <SectionHeader label="Advanced" />
         <StreamingSourcesToggle open={advancedOpen} onToggle={() => setAdvancedOpen((v) => !v)} />

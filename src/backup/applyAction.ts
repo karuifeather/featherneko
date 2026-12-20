@@ -32,5 +32,9 @@ export function applyRestoreToState<S extends Record<string, unknown>>(state: S,
     continueWatching: { ...((state.continueWatching as Slice) ?? {}), ...slices.continueWatching },
     notifications: { ...((state.notifications as Slice) ?? {}), ...slices.notifications },
     settings,
+    // Only when the backup carried lists (older backups have none: keep the local ones).
+    ...(slices.customLists
+      ? { customLists: { ...((state.customLists as Slice) ?? {}), ...slices.customLists } }
+      : {}),
   };
 }

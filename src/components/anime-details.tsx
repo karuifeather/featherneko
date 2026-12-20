@@ -22,6 +22,7 @@ import { ACCENT, SEMANTIC } from '@/constants/colors';
 import { TYPOGRAPHY } from '@/constants/designTokens';
 import RelatedAnimeSection from '@/components/related-anime-section';
 import { heroDragProps, type HeroDragHandlers } from '@/components/collapsible-hero';
+import SourceHealthBanner from '@/components/source-health-banner';
 
 interface NextAiringDetails {
   episode: number;
@@ -66,7 +67,10 @@ interface ScrollProps extends HeroDragHandlers {
   contentInsetTop?: number;
 }
 
-const AnimeDetails: React.FC<{ scrollProps?: ScrollProps }> = ({ scrollProps }) => {
+const AnimeDetails: React.FC<{ scrollProps?: ScrollProps; fallbackProvider?: string | null }> = ({
+  scrollProps,
+  fallbackProvider,
+}) => {
   const { selectedAnime } = useSelectedAnime();
   const { bg, surface, text, textSecondary, elevated, hex } = useThemeColors();
   const data = selectedAnime as Partial<Anime> | null | undefined;
@@ -81,6 +85,7 @@ const AnimeDetails: React.FC<{ scrollProps?: ScrollProps }> = ({ scrollProps }) 
       {...heroDragProps(scrollProps)}
       scrollEventThrottle={scrollProps?.scrollEventThrottle ?? 16}
     >
+      <SourceHealthBanner fallbackProvider={fallbackProvider} style={{ marginHorizontal: 16, marginTop: 12 }} />
       {nextAiring && <NextAiringCard {...nextAiring} />}
 
       {/* Synopsis — editorial */}
