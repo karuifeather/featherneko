@@ -4,6 +4,7 @@
 
 import { anilistGraphql } from '@/cache/anilistGraphql';
 import { cachedQuery } from '@/cache/query';
+import { resolveAnilistIdFromMal } from '@/metadata/anilistIdResolver';
 import { buildDirectContext } from '@/utils/direct/match';
 import { getDirectProviderMeta } from '@/utils/direct/providers';
 import { raceDirectWatch } from '@/utils/direct/race';
@@ -77,8 +78,8 @@ export class DirectStreamingAdapter implements IStreamingApi {
     episodeNumber: number,
     options?: FetchStreamOptions
   ): Promise<StreamResult> {
-    const parsedId = options?.anilistId ?? parseInt(animeId, 10);
-    if (!Number.isFinite(parsedId) || parsedId <= 0) {
+    const parsedId = await resolveDirectAnilistId(animeId, options);
+    if (parsedId == null) {
       throw new Error('AniList ID is required for direct streaming providers.');
     }
 
@@ -126,6 +127,25 @@ export class DirectStreamingAdapter implements IStreamingApi {
       subtitles: raced.subtitles,
     };
   }
+}
+
+const positiveInt = (n: unknown): number | null =>
+  typeof n === 'number' && Number.isInteger(n) && n > 0 ? n : null;
+
+/**
+ * The AniList id direct providers resolve by. With a MAL id but no AniList id (a record from the
+ * Jikan / Kitsu fallback) it is mapped from the MAL id; `animeId` is then the MAL id and must
+ * never be read as an AniList id. Without a MAL id, `animeId` is the AniList id.
+ */
+export async function resolveDirectAnilistId(
+  animeId: string,
+  options?: Pick<FetchStreamOptions, 'anilistId' | 'malId'>
+): Promise<number | null> {
+  const known = positiveInt(options?.anilistId);
+  if (known) return known;
+  const malId = positiveInt(options?.malId);
+  if (malId) return resolveAnilistIdFromMal(malId).catch(() => null);
+  return positiveInt(parseInt(animeId, 10));
 }
 
 function mergeStreamHeaders(

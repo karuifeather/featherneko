@@ -151,3 +151,15 @@ export function resolveAnilistIdFromMal(
   inflight.set(id, p);
   return p;
 }
+
+/**
+ * AniList id for a selected-anime record (AniList-shaped: `id` = AniList id, `idMal`): its own
+ * id when it has one, else mapped from the MAL id (fallback records). Never throws.
+ */
+export async function resolvePlaybackAnilistId(
+  record: { id?: unknown; idMal?: unknown } | null | undefined,
+): Promise<number | null> {
+  const own = validId(record?.id);
+  if (own) return own;
+  return resolveAnilistIdFromMal(validId(record?.idMal)).catch(() => null);
+}

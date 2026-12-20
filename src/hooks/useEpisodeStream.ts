@@ -20,6 +20,7 @@ import {
 } from '@/utils/localServer';
 import { formatRealDebridErrorForLog, isRealDebridInfringingError, RD_USER_MESSAGES } from '@/utils/realDebridClient';
 import { mergeLocalEpisode } from '@/utils/localDb';
+import { resolvePlaybackAnilistId } from '@/metadata/anilistIdResolver';
 import {
   buildStreamCacheKey,
   deleteCachedStreamResult,
@@ -178,6 +179,8 @@ export function useEpisodeStream({ anime, episode, onEpisodePoster }: UseEpisode
   const [playbackHint, setPlaybackHint] = useState<string | null>(null);
   const currentProviderIdRef = useRef<DirectProviderId | null>(null);
   const currentCacheKeyRef = useRef<string | null>(null);
+  /** AniList id the last direct/Kuhi fetch used (mapped from the MAL id for fallback records). */
+  const resolvedAnilistIdRef = useRef<number | null>(null);
   const lastHandledErrorUrlRef = useRef<string | null>(null);
   const fallbackFetchRef = useRef(false);
   const fallbackNoteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -421,12 +424,16 @@ export function useEpisodeStream({ anime, episode, onEpisodePoster }: UseEpisode
       }
 
       const epNum = episode.attributes?.number ?? 1;
-      const anilistId = Number(anime.id ?? 0);
+      // Fallback (Jikan / Kitsu) records carry only a MAL id: map it to the AniList id direct
+      // providers need. Kuhi can still go by title when no source knows the id.
+      const anilistId = await resolvePlaybackAnilistId(anime);
+      resolvedAnilistIdRef.current = anilistId;
+      const animeKey = anilistId ? String(anilistId) : `mal:${anime.idMal ?? ''}`;
       const audio: 'sub' | 'dub' = torrentPrefs.preferSub ? 'sub' : 'dub';
       const chosenDirect = directProviderOverride ?? directPrefs?.preferredProvider ?? 'auto';
       const cacheKey = buildStreamCacheKey({
         mode: activeAdapterKey,
-        animeKey: String(anilistId || anime.idMal || ''),
+        animeKey,
         episode: epNum,
         audio,
         extra: chosenDirect,
@@ -435,7 +442,7 @@ export function useEpisodeStream({ anime, episode, onEpisodePoster }: UseEpisode
       currentCacheKeyRef.current = cacheKey;
       const lwsKey = buildLastWorkingKey({
         kind: 'direct',
-        animeKey: String(anilistId || anime.idMal || ''),
+        animeKey,
         episode: epNum,
         audio,
       });
@@ -490,7 +497,7 @@ export function useEpisodeStream({ anime, episode, onEpisodePoster }: UseEpisode
 
       try {
         const result = await streamingApi.fetchStream(String(anilistId || anime.idMal || ''), epNum, {
-          anilistId: anilistId || undefined,
+          anilistId: anilistId ?? undefined,
           malId: anime.idMal ?? undefined,
           titleRomaji: anime.title?.romaji ?? undefined,
           titleEnglish: anime.title?.english ?? undefined,
@@ -926,7 +933,7 @@ export function useEpisodeStream({ anime, episode, onEpisodePoster }: UseEpisode
       if (pid) {
         recordProviderPlayback(pid, false).catch(() => {});
         // A stale show match is a common cause: re-resolve it on next use instead of replaying it.
-        const anilistId = Number(anime?.id ?? 0);
+        const anilistId = Number(anime?.id ?? 0) || resolvedAnilistIdRef.current || 0;
         if (activeEngine === 'direct' && anilistId > 0) {
           forgotten = forgetDirectShowMatch(pid, anilistId).catch(() => false);
         }

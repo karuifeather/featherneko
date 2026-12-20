@@ -41,6 +41,7 @@ import {
   getKnownAnilistId,
   resetAnilistIdResolverForTests,
   resolveAnilistIdFromMal,
+  resolvePlaybackAnilistId,
 } from "../anilistIdResolver";
 
 const T0 = 1_800_000_000_000;
@@ -154,4 +155,16 @@ it("shares one lookup between concurrent callers and rejects bad ids", async () 
   expect(mockDirectFetch).toHaveBeenCalledTimes(1);
   expect(await resolveAnilistIdFromMal(null)).toBeNull();
   expect(await resolveAnilistIdFromMal(0)).toBeNull();
+});
+
+it("resolvePlaybackAnilistId keeps a record's own id and maps MAL-only records", async () => {
+  expect(await resolvePlaybackAnilistId({ id: 5, idMal: 52991 })).toBe(5);
+  expect(mockDirectFetch).not.toHaveBeenCalled();
+  mockDirectFetch.mockResolvedValue(anizip(52991, 154587));
+  expect(await resolvePlaybackAnilistId({ id: undefined, idMal: 52991 })).toBe(
+    154587,
+  );
+  mockDirectFetch.mockRejectedValue(new Error("down"));
+  expect(await resolvePlaybackAnilistId({ idMal: 8 })).toBeNull();
+  expect(await resolvePlaybackAnilistId(null)).toBeNull();
 });
