@@ -112,7 +112,9 @@ export function parseAniListJson(text: string): ImportParseResult {
         typeof raw.media.type === "string" &&
         raw.media.type !== "ANIME") ||
       (typeof raw.series_type === "string" &&
-        raw.series_type.toUpperCase() !== "ANIME");
+        raw.series_type.toUpperCase() !== "ANIME") ||
+      // Data export: 0 = anime, 1 = manga.
+      (typeof raw.series_type === "number" && raw.series_type !== 0);
     if (isManga) return;
     const e = build(raw);
     if (e) entries.push(e);

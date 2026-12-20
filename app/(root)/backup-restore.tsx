@@ -153,20 +153,25 @@ export default function BackupRestoreScreen() {
     const plan = planImport(state, listImport.entries, Date.now());
     dispatch(applyBackup(importToRestoreSlices(state, plan)));
     setListImport(null);
-    Alert.alert('Import complete', `${plan.summary.add} added, ${plan.summary.update} updated.`);
+    const done = `${plan.summary.add} added, ${plan.summary.update} updated.`;
+    if (IS_WEB) window.alert(`Import complete. ${done}`);
+    else Alert.alert('Import complete', done);
   };
 
   const handleListImport = () => {
     if (!listImport) return;
     const { add, update } = listImport.summary;
-    Alert.alert(
-      `Import from ${SOURCE_LABEL[listImport.source]}?`,
-      `${add} will be added and ${update} updated. Nothing is removed from your library.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Import', onPress: doListImport },
-      ]
-    );
+    const title = `Import from ${SOURCE_LABEL[listImport.source]}?`;
+    const msg = `${add} will be added and ${update} updated. Nothing is removed from your library.`;
+    // react-native-web's Alert is a no-op.
+    if (IS_WEB) {
+      if (window.confirm(`${title}\n\n${msg}`)) doListImport();
+      return;
+    }
+    Alert.alert(title, msg, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Import', onPress: doListImport },
+    ]);
   };
 
   const counts = backup ? summarizeBackup(backup.data) : null;
