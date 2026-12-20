@@ -7,6 +7,7 @@ const mockGraphql = jest.fn();
 const mockLoadAnimeDetails = jest.fn();
 const mockFetch = jest.fn();
 const mockLocal = jest.fn();
+const mockResolveAnilistId = jest.fn();
 
 jest.mock("@/cache/anilistGraphql", () => ({
   anilistGraphql: (...args: unknown[]) => mockGraphql(...args),
@@ -19,6 +20,9 @@ jest.mock("@/cache/fetchWithSourceHealth", () => ({
 }));
 jest.mock("@/utils/localDb", () => ({
   getLocalAnime: (id: number) => mockLocal(id),
+}));
+jest.mock("../anilistIdResolver", () => ({
+  resolveAnilistIdFromMal: (id: number) => mockResolveAnilistId(id),
 }));
 jest.mock("@/cache/animeMediaCache", () => ({
   setAnimeMediaMany: jest.fn(async () => {}),
@@ -45,6 +49,7 @@ import {
 } from "../jikanAdapter";
 import { mapKitsuSearch } from "../kitsuAdapter";
 import {
+  ANILIST_ID_WAIT_MS,
   detailsFromLegacy,
   loadDetails,
   searchAnime,
@@ -81,6 +86,7 @@ beforeEach(() => {
   mockLoadAnimeDetails.mockReset();
   mockFetch.mockReset();
   mockLocal.mockReset().mockResolvedValue(null);
+  mockResolveAnilistId.mockReset().mockResolvedValue(null);
 });
 
 describe("adapters", () => {
@@ -322,12 +328,12 @@ describe("loadDetails", () => {
     expect(r?.legacy).toBe(ANILIST_FULL);
   });
 
-  it("falls back to a partial Jikan record (keeping a known AniList id) when AniList is down", async () => {
+  it("falls back to a partial Jikan record (with the mapped AniList id) when AniList is down", async () => {
     mockLoadAnimeDetails.mockRejectedValue(
       Object.assign(new Error("timeout"), { code: "ECONNABORTED" }),
     );
     mockFetch.mockResolvedValue(jikanBody(FRIEREN_JIKAN));
-    mockLocal.mockResolvedValue({ malId: 52991, anilistId: 154587 });
+    mockResolveAnilistId.mockResolvedValue(154587);
     const r = await loadDetails(52991);
     expect(r?.provider).toBe("jikan");
     expect(r?.data).toMatchObject({
@@ -344,6 +350,23 @@ describe("loadDetails", () => {
     expect(mockFetch.mock.calls[0][0]).toBe(
       "https://api.jikan.moe/v4/anime/52991",
     );
+  });
+
+  it("doesn't hold the fallback for a slow AniList id lookup", async () => {
+    jest.useFakeTimers();
+    try {
+      mockLoadAnimeDetails.mockRejectedValue(anilistDown());
+      mockFetch.mockResolvedValue(jikanBody(FRIEREN_JIKAN));
+      mockResolveAnilistId.mockReturnValue(new Promise(() => {}));
+      const pending = loadDetails(52991);
+      await jest.advanceTimersByTimeAsync(ANILIST_ID_WAIT_MS);
+      const r = await pending;
+      expect(r?.provider).toBe("jikan");
+      expect(r?.data.anilistId).toBeNull();
+      expect(r?.legacy.id).toBeUndefined();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it("uses Kitsu (MAL mapping) when Jikan has nothing", async () => {

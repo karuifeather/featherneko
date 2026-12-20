@@ -11,7 +11,6 @@
 import { cachedQuery } from "@/cache/query";
 import { classifyNetError } from "@/cache/net/netErrors";
 import { normalizeSearchKey } from "@/cache/utils/discoveryKeys";
-import { getLocalAnime } from "@/utils/localDb";
 import {
   fromAnilistDetails,
   loadAnilistDetails,
@@ -20,6 +19,7 @@ import {
   searchAnilist,
   type AnilistDetailsResult,
 } from "./anilistAdapter";
+import { resolveAnilistIdFromMal } from "./anilistIdResolver";
 import { jikanAnimeDetails, jikanHomeFeed, jikanSearch } from "./jikanAdapter";
 import { kitsuAnimeDetails, kitsuSearch } from "./kitsuAdapter";
 import type {
@@ -32,6 +32,17 @@ import type {
 
 export const FALLBACK_NS = "METADATA_FALLBACK";
 export const FALLBACK_HOME_KEY = "home:jikan";
+/** How long a fallback Details load waits for the MAL -> AniList id lookup. */
+export const ANILIST_ID_WAIT_MS = 2500;
+
+/** `p`, or null once `ms` passes first (the timer is cleared either way). */
+function within<T>(p: Promise<T>, ms: number): Promise<T | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), ms);
+  });
+  return Promise.race([p, timeout]).finally(() => clearTimeout(timer));
+}
 
 /** Any failure except a cancellation is worth a fallback attempt. */
 export function shouldFallback(err: unknown): boolean {
@@ -208,13 +219,16 @@ export async function loadDetails(
     // A cached AniList record (from Home / Discover) is already on screen: keep it, the caller
     // retries the details-only fields. Fallbacks are for when there is nothing to show.
     if (partialShown || !shouldFallback(err)) throw err;
+    // Direct streaming resolves by AniList id: map it from the MAL id (cached mappings, ani.zip,
+    // Kitsu) alongside the fallback. A slow lookup doesn't hold the screen; it keeps running,
+    // persists its answer and the player resolves again from that.
+    const anilistId = resolveAnilistIdFromMal(malId).catch(() => null);
     const d = await fallbackDetails(malId);
     if (!d) throw err;
-    // Direct streaming resolves by AniList id: reuse one we learned earlier, if any.
-    const local = await getLocalAnime(malId).catch(() => null);
     const details: MediaDetails = {
       ...d,
-      anilistId: d.anilistId ?? local?.anilistId ?? null,
+      anilistId:
+        d.anilistId ?? (await within(anilistId, ANILIST_ID_WAIT_MS)) ?? null,
     };
     return {
       data: details,
