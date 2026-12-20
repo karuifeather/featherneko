@@ -40,6 +40,44 @@ interface SourceState {
 
 const states = new Map<NetSource, SourceState>();
 
+// ---------------------------------------------------------------------------
+// Change notifications (for useSourceHealth). Only health-visible changes notify; time-based
+// transitions (open -> half-open, cooldown expiry) are picked up by the hook's own tick.
+// ---------------------------------------------------------------------------
+
+type HealthListener = () => void;
+const listeners = new Set<HealthListener>();
+let healthVersion = 0;
+
+function notifyHealthChange(): void {
+  healthVersion++;
+  for (const l of [...listeners]) {
+    try {
+      l();
+    } catch {
+      /* a listener must not break request bookkeeping */
+    }
+  }
+}
+
+/** Subscribe to source health changes. Returns the unsubscribe function. */
+export function subscribeSourceHealth(listener: HealthListener): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/** Bumped on every notified change (cheap equality check for subscribers). */
+export function getSourceHealthVersion(): number {
+  return healthVersion;
+}
+
+/** Every source that has been seen this session (incl. `provider:<host>` entries). */
+export function listKnownSources(): NetSource[] {
+  return [...states.keys()];
+}
+
 const WINDOW_MS = 60 * 1000;
 const FAIL_THRESHOLD = 3;
 
@@ -118,6 +156,7 @@ export function hydrateSourceHealth(): Promise<void> {
           CIRCUIT_CONFIG.maxBackoffMs
         );
       }
+      if (Object.keys(parsed ?? {}).length) notifyHealthChange();
     } catch {
       /* tolerate storage failure */
     }
@@ -162,9 +201,11 @@ function closeCircuit(s: SourceState): boolean {
 
 export function markSuccess(source: NetSource): void {
   const s = getState(source);
+  const changed = s.failures > 0 || s.circuitOpen || s.lastSuccess === 0;
   s.failures = 0;
   s.lastSuccess = Date.now();
   if (closeCircuit(s)) persistCircuits();
+  if (changed) notifyHealthChange();
 }
 
 /**
@@ -180,7 +221,14 @@ export function markFailure(source: NetSource, error?: unknown, kindOverride?: N
   s.failures++;
   s.lastFailure = now;
   const state = circuitStateOf(s, now);
+  try {
+    return applyFailure(source, s, kind, state, now);
+  } finally {
+    notifyHealthChange();
+  }
+}
 
+function applyFailure(source: NetSource, s: SourceState, kind: NetErrorKind, state: CircuitState, now: number): boolean {
   if (!isCircuitFailure(kind) || getSourceNetConfig(source).circuitBreaker === false) {
     // The server answered (e.g. 404): if this was the half-open probe, it is reachable.
     if (state === 'half_open' && s.probeStartedAt > 0) {
@@ -211,6 +259,7 @@ export function markRateLimited(source: NetSource, retryAfterMs?: number): void 
   s.rateLimitedUntil = Date.now() + ms;
   // The server is reachable: a half-open probe answered with 429 closes the circuit.
   if (s.circuitOpen && circuitStateOf(s, Date.now()) === 'half_open' && closeCircuit(s)) persistCircuits();
+  notifyHealthChange();
 }
 
 /**
@@ -289,4 +338,5 @@ export function getSourceSnapshot(source: NetSource): SourceSnapshot {
 export function resetSourceHealth(): void {
   states.clear();
   hydratePromise = null;
+  notifyHealthChange();
 }

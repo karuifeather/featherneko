@@ -100,6 +100,9 @@ module.exports = {
           },
         },
       ],
+      // Opt-in crash reports (src/crash). Inert unless EXPO_PUBLIC_SENTRY_DSN is set and the user opts in.
+      // Source map upload is off until CI has SENTRY_AUTH_TOKEN / org / project (follow-up).
+      ["@sentry/react-native", { disableAutoUpload: true }],
       "./plugins/withAndroidTransitionFix.js",
       "./plugins/withAsyncStorageSize.js",
       "./plugins/withImmersiveMode.js",

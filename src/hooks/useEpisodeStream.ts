@@ -28,7 +28,8 @@ import {
   setCachedStreamResult,
 } from '@/utils/streamCache';
 import { MAX_PLAYBACK_ATTEMPTS, recordProviderPlayback } from '@/utils/providerHealth';
-import { forgetDirectShowMatch } from '@/utils/direct/race';
+import { forgetDirectShowMatch, triedProvidersOf } from '@/utils/direct/race';
+import { describeTriedProviders } from '@/hooks/useSourceHealth';
 import { planPlaybackFailure } from '@/utils/direct/playbackRecovery';
 import {
   buildLastWorkingKey,
@@ -414,7 +415,11 @@ export function useEpisodeStream({ anime, episode, onEpisodePoster }: UseEpisode
         setStreamError(message);
         if (torrentResults.length > 0) setSourceDrawerVisible(true);
       } else {
-        setStreamError(message);
+        // Direct: name the providers this attempt went through and which are down right now.
+        const tried =
+          activeEngine === 'direct' ? [...new Set([...triedProvidersRef.current, ...triedProvidersOf(error)])] : [];
+        const detail = tried.length ? describeTriedProviders(tried) : null;
+        setStreamError(detail ? `${message} ${detail}` : message);
       }
     },
     [activeEngine, streamingApi, debridProvider, torrentResults.length]
@@ -928,7 +933,9 @@ export function useEpisodeStream({ anime, episode, onEpisodePoster }: UseEpisode
       const deadEnd = (message: string) => {
         autoSwitchFromRef.current = null;
         showFallbackNote(null);
-        setPlaybackHint(message);
+        const tried = activeEngine === 'direct' ? [...new Set([...triedProvidersRef.current, ...(pid ? [pid] : [])])] : [];
+        const detail = tried.length ? describeTriedProviders(tried) : null;
+        setPlaybackHint(detail ? `${message} ${detail}` : message);
         return false;
       };
       if (action.kind === 'dead-end' && attemptsRef.current >= MAX_PLAYBACK_ATTEMPTS) return deadEnd(action.message);

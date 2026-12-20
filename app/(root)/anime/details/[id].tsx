@@ -37,6 +37,8 @@ import { ACCENT } from '@/constants/colors';
 import { subscribe } from '@/cache/query/subscribe';
 import { STABLE_NS, VOLATILE_NS, stableKey, volatileKey } from '@/cache/query/batchVolatile';
 import { detailsFromLegacy, loadDetails, readCachedDetails } from '@/metadata';
+import type { MetadataProviderId } from '@/metadata/types';
+import { defaultSourceLabel } from '@/cache/source/sourceHealthView';
 import { titleFields } from '@/utils/displayTitle';
 import { useDisplayTitle } from '@/hooks/useDisplayTitle';
 import { buildAnimeShare } from '@/utils/shareLinks';
@@ -93,6 +95,8 @@ export default function AnimeDetailsScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [rateLimited, setRateLimited] = useState(false);
+  /** Metadata provider of the record on screen (AniList, or a Jikan / Kitsu fallback). */
+  const [detailsProvider, setDetailsProvider] = useState<MetadataProviderId | null>(null);
   const [cooldownSecondsLeft, setCooldownSecondsLeft] = useState<number | null>(null);
   const [selectedTab, setSelectedTab] = useState<
     'Details' | 'Episodes' | 'Characters' | 'Recommendations' | 'Reviews'
@@ -145,6 +149,7 @@ export default function AnimeDetailsScreen() {
         },
       });
       if (result) {
+        setDetailsProvider(result.provider);
         setSelectedAnime(result.legacy);
         setLoading(false);
         // A fallback record is on screen: quietly retry AniList for the full record.
@@ -277,7 +282,12 @@ export default function AnimeDetailsScreen() {
   const renderTabContent = (tab: string) => {
     switch (tab) {
       case 'Details':
-        return <AnimeDetails scrollProps={scrollProps} />;
+        return (
+          <AnimeDetails
+            scrollProps={scrollProps}
+            fallbackProvider={detailsProvider && detailsProvider !== 'anilist' ? defaultSourceLabel(detailsProvider) : null}
+          />
+        );
       case 'Episodes':
         return <EpisodesList scrollProps={scrollProps} />;
       case 'Characters':

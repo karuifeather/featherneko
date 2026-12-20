@@ -8,6 +8,8 @@ import AnimeRow from '@/components/anime-row';
 import CarouselHeroSection from '@/components/carasoul-hero';
 import ContinueWatchingRow from '@/components/continue-watching-row';
 import ErrorMessage from '@/components/error-message';
+import SourceHealthBanner from '@/components/source-health-banner';
+import { defaultSourceLabel } from '@/cache/source/sourceHealthView';
 import { HeroSkeleton, ShelfRowSkeleton } from '@/components/ui/skeleton';
 import { EdgeToEdgeScreen } from '@/components/screen-container';
 import { OverlayHeader } from '@/components/overlay-header';
@@ -116,6 +118,10 @@ export default function HomeScreen() {
           trendingAnime={
             discoveryRecs.length > 0 ? discoveryRecs : nextSeasonAnime
           }
+        />
+        <SourceHealthBanner
+          fallbackProvider={home.provider && home.provider !== 'anilist' ? defaultSourceLabel(home.provider) : null}
+          style={{ marginHorizontal: 16, marginTop: 8 }}
         />
         <AnimeRow title="Trending" data={trendingAnime} />
         <AnimeRow title="This Season" data={seasonAnime} />

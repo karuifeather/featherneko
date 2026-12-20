@@ -9,6 +9,8 @@ import store, { persistor } from '@/state/store';
 import { Stack } from 'expo-router';
 import EpisodeAlertsSync from '@/components/episode-alerts-sync';
 import UpdatePrompt from '@/components/update-prompt';
+import CrashReportingSync from '@/components/crash-reporting-sync';
+import { AppErrorBoundary } from '@/components/app-error-boundary';
 import HomeWidgetSync from '@/components/home-widget-sync';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
@@ -35,30 +37,33 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <Provider store={store}>
-        <PersistGate loading={null} persistor={persistor}>
-          <SafeAreaProvider>
-            <EpisodeAlertsSync />
-            <HomeWidgetSync />
-            <UpdatePrompt />
-            <ThemeAwareBackground>
-              <ThemeAwareSystemBars />
-              <Stack
-                screenOptions={{
-                  // No route here uses the default header. Without this, the index redirect and
-                  // oauth/[provider] get one, which flashed an "index" bar as the splash faded.
-                  headerShown: false,
-                  freezeOnBlur: true,
-                  contentStyle: { backgroundColor: 'transparent' },
-                }}
-              >
-                <Stack.Screen name="(root)" />
-                <Stack.Screen name="onboarding" />
-              </Stack>
-            </ThemeAwareBackground>
-          </SafeAreaProvider>
-        </PersistGate>
-      </Provider>
+      <AppErrorBoundary>
+        <Provider store={store}>
+          <PersistGate loading={null} persistor={persistor}>
+            <SafeAreaProvider>
+              <CrashReportingSync />
+              <EpisodeAlertsSync />
+              <HomeWidgetSync />
+              <UpdatePrompt />
+              <ThemeAwareBackground>
+                <ThemeAwareSystemBars />
+                <Stack
+                  screenOptions={{
+                    // No route here uses the default header. Without this, the index redirect and
+                    // oauth/[provider] get one, which flashed an "index" bar as the splash faded.
+                    headerShown: false,
+                    freezeOnBlur: true,
+                    contentStyle: { backgroundColor: 'transparent' },
+                  }}
+                >
+                  <Stack.Screen name="(root)" />
+                  <Stack.Screen name="onboarding" />
+                </Stack>
+              </ThemeAwareBackground>
+            </SafeAreaProvider>
+          </PersistGate>
+        </Provider>
+      </AppErrorBoundary>
     </GestureHandlerRootView>
   );
 }

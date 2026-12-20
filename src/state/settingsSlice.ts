@@ -77,6 +77,8 @@ interface SettingsState {
   vaultEnabled: boolean;
   /** Which title to show everywhere: English (romaji fallback) or Romaji (English fallback). */
   titleLanguage: TitleLanguage;
+  /** Opt-in crash reports (src/crash). Off by default; device-local, never part of backups. */
+  crashReportsEnabled: boolean;
   /** Opt-in "Auto-download next episode" (see src/downloads/autoDownload). */
   autoDownload: AutoDownloadPrefs;
   /** Per-show playback overrides (key: malId); see src/utils/showPlaybackPrefs. */
@@ -121,6 +123,7 @@ const initialState: SettingsState = {
   matureContent: false,
   vaultEnabled: false,
   titleLanguage: 'english',
+  crashReportsEnabled: false,
   autoDownload: { ...DEFAULT_AUTO_DOWNLOAD_PREFS, shows: {} },
   showPlayback: {},
 };
@@ -246,6 +249,9 @@ const settingsSlice = createSlice({
     setTitleLanguage: (state, action: PayloadAction<TitleLanguage>) => {
       state.titleLanguage = normalizeTitleLanguage(action.payload);
     },
+    setCrashReportsEnabled: (state, action: PayloadAction<boolean>) => {
+      state.crashReportsEnabled = action.payload;
+    },
     setKuhiApiUrl: (state, action: PayloadAction<string>) => {
       state.kuhiApiUrl = action.payload;
     },
@@ -298,6 +304,7 @@ const settingsSlice = createSlice({
       state.newEpisodeAlerts = persisted.newEpisodeAlerts ?? false;
       state.alarmStyleAlerts = persisted.alarmStyleAlerts ?? false;
       state.reminders = persisted.reminders ?? {};
+      state.crashReportsEnabled = persisted.crashReportsEnabled ?? false;
       state.autoDownload = mergeAutoDownloadPrefs(persisted.autoDownload);
       state.showPlayback = cleanShowPlaybackMap(persisted.showPlayback);
     });
@@ -327,6 +334,7 @@ export const {
   setAlarmStyleAlerts,
   setReminder,
   removeReminder,
+  setCrashReportsEnabled,
 } = settingsSlice.actions;
 export default settingsSlice.reducer;
 
