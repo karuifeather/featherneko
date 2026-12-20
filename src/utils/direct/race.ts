@@ -175,6 +175,21 @@ async function watchOne(
   }
 }
 
+/** No provider returned a playable stream. `tried` lists the providers attempted in this race. */
+export class DirectRaceError extends Error {
+  readonly tried: DirectProviderId[];
+  constructor(message: string, tried: DirectProviderId[]) {
+    super(message);
+    this.name = 'DirectRaceError';
+    this.tried = tried;
+  }
+}
+
+/** Providers a failed direct race attempted (empty for other errors). */
+export function triedProvidersOf(err: unknown): DirectProviderId[] {
+  return err instanceof DirectRaceError ? err.tried : [];
+}
+
 export interface RaceDirectWatchOptions {
   context: DirectContext;
   episode: number;
@@ -209,10 +224,11 @@ export async function raceDirectWatch(options: RaceDirectWatchOptions): Promise<
     .filter((m) => !options.excludeProviders?.includes(m.id));
 
   if (!mods.length) {
-    throw new Error(
+    throw new DirectRaceError(
       options.excludeProviders?.length
         ? 'No more sources to try for this episode.'
-        : 'No direct streaming providers enabled.'
+        : 'No direct streaming providers enabled.',
+      []
     );
   }
 
@@ -243,7 +259,10 @@ export async function raceDirectWatch(options: RaceDirectWatchOptions): Promise<
   }
 
   if (!mods.length) {
-    throw new Error(`Preferred provider "${preferred}" failed and no fallback providers remain.`);
+    throw new DirectRaceError(
+      `Preferred provider "${preferred}" failed and no fallback providers remain.`,
+      Object.keys(timings) as DirectProviderId[]
+    );
   }
 
   // Rank by recorded playback health: proven first, known-failing last.
@@ -302,8 +321,9 @@ export async function raceDirectWatch(options: RaceDirectWatchOptions): Promise<
         } else if (inFlight === 0) {
           settled = true;
           reject(
-            new Error(
-              `No direct providers returned a playable ${audio} stream for episode ${options.episode}.`
+            new DirectRaceError(
+              `No direct providers returned a playable ${audio} stream for episode ${options.episode}.`,
+              Object.keys(timings) as DirectProviderId[]
             )
           );
         }

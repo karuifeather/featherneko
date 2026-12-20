@@ -96,6 +96,8 @@ interface VideoPlayerControlsProps {
   onOpenSources?: () => void;
   /** Shown instead of the raw decoder error once automatic recovery is exhausted ("try another source"). */
   errorHint?: string | null;
+  /** Retry while errorHint is showing: re-run the source search instead of replaying the dead stream. */
+  onRetryHint?: () => void;
   initialSeekToSeconds?: number;
   /**
    * Periodic / final progress. `durationSeconds` is this player's own duration (0 if unknown),
@@ -227,6 +229,7 @@ const VideoPlayerControls = ({
   onPlayStarted,
   onOpenSources,
   errorHint,
+  onRetryHint,
   initialSeekToSeconds,
   onProgress,
   isFullscreen: isFullscreenProp,
@@ -1243,6 +1246,10 @@ const VideoPlayerControls = ({
         errorMessage={errorHint ?? streamError}
         onRetry={() => {
           setStreamError(null);
+          if (errorHint && onRetryHint) {
+            onRetryHint();
+            return;
+          }
           if (useWebHLS && webHlsRef.current) {
             webHlsRef.current.play();
           } else if (player && expoVideoSource) {

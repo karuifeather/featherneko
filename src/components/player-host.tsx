@@ -1106,6 +1106,7 @@ const PlayerHostInner = () => {
               autoPlay
               onOpenSources={() => setSourceDrawerVisible(true)}
               errorHint={playbackHint}
+              onRetryHint={retryCurrent}
               initialSeekToSeconds={initialSeek}
               onProgress={scopedPlayerCallbacks?.onProgress}
               onDuration={scopedPlayerCallbacks?.onDuration}
