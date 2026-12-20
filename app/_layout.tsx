@@ -43,12 +43,15 @@ export default function RootLayout() {
               <ThemeAwareSystemBars />
               <Stack
                 screenOptions={{
+                  // No route here uses the default header. Without this, the index redirect and
+                  // oauth/[provider] get one, which flashed an "index" bar as the splash faded.
+                  headerShown: false,
                   freezeOnBlur: true,
                   contentStyle: { backgroundColor: 'transparent' },
                 }}
               >
-                <Stack.Screen name="(root)" options={{ headerShown: false }} />
-                <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+                <Stack.Screen name="(root)" />
+                <Stack.Screen name="onboarding" />
               </Stack>
             </ThemeAwareBackground>
           </SafeAreaProvider>
