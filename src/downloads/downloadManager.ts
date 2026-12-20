@@ -17,6 +17,7 @@ import type { StreamResult } from '@/utils/streamingApi';
 import { buildStreamingApi, resolveActiveEngine } from '@/utils/streamingSetup';
 import { getDebridToken, getKuhiApiBaseUrl } from '@/utils/streamingEnv';
 import { mergePlaybackPrefs } from '@/utils/playbackPrefs';
+import { effectivePreferSub } from '@/utils/showPlaybackPrefs';
 import { searchTorrentsForEpisode } from '@/utils/torrent/search';
 import type { TorrentSearchPrefs } from '@/utils/torrent/types';
 import { buildLastWorkingKey, getLastWorking } from '@/utils/lastWorkingStream';
@@ -137,6 +138,21 @@ export interface EnqueueInput {
   episodeTitle?: string | null;
   /** Debrid: the torrent currently playing for this episode, when known. */
   torrent?: { hash: string; magnet: string } | null;
+  /** Queued by auto-download (see src/downloads/autoDownload). */
+  auto?: boolean;
+}
+
+function engineFor(snap: ReturnType<typeof settingsSnapshot>) {
+  return resolveActiveEngine({
+    streamingMode: snap.settings?.streamingMode,
+    effectiveDebridToken: snap.debridToken,
+    hasUserKuhiUrl: snap.hasUserKuhiUrl,
+  });
+}
+
+/** Engine a new download would use right now (from Settings). */
+export function currentDownloadEngine() {
+  return engineFor(settingsSnapshot());
 }
 
 export type EnqueueResult = { ok: true } | { ok: false; message: string };
@@ -147,11 +163,7 @@ export function enqueueDownload(input: EnqueueInput): EnqueueResult {
   if (!malId || !input.episodeNumber) return { ok: false, message: 'Episode details are missing.' };
 
   const snap = settingsSnapshot();
-  const engine = resolveActiveEngine({
-    streamingMode: snap.settings?.streamingMode,
-    effectiveDebridToken: snap.debridToken,
-    hasUserKuhiUrl: snap.hasUserKuhiUrl,
-  });
+  const engine = engineFor(snap);
   if (engine === 'torrent' && !nativeTorrentBridge.isAvailable()) {
     return { ok: false, message: P2P_UNSUPPORTED_MESSAGE };
   }
@@ -163,8 +175,11 @@ export function enqueueDownload(input: EnqueueInput): EnqueueResult {
   const existing = getRecord(id);
   if (existing && existing.status !== 'failed') return { ok: true };
 
-  const { preferredQuality } = mergePlaybackPrefs(snap.settings?.playback);
   const s = snap.settings;
+  // Per-show audio / quality (remembered in the player) win over the global defaults.
+  const showPrefs = s?.showPlayback?.[String(malId)];
+  const globalQuality = mergePlaybackPrefs(s?.playback).preferredQuality;
+  const preferredQuality = typeof showPrefs?.quality === 'number' ? showPrefs.quality : globalQuality;
   const directPref = s?.directPrefs?.preferredProvider;
   const resolve: DownloadResolveInfo = {
     malId,
@@ -174,7 +189,7 @@ export function enqueueDownload(input: EnqueueInput): EnqueueResult {
     debridProvider: engine === 'debrid' ? snap.debridProvider : undefined,
     provider: engine === 'direct' && directPref && directPref !== 'auto' ? directPref : undefined,
     quality: preferredQuality > 0 ? `${preferredQuality}p` : undefined,
-    dub: !(s?.torrentPrefs?.preferSub ?? true),
+    dub: !effectivePreferSub(s?.torrentPrefs?.preferSub ?? true, showPrefs),
     torrentHash: input.torrent?.hash,
     magnet: input.torrent?.magnet,
     titleRomaji: input.anime.title?.romaji ?? undefined,
@@ -203,6 +218,7 @@ export function enqueueDownload(input: EnqueueInput): EnqueueResult {
       bytesWritten: 0,
       totalBytes: 0,
       progress: 0,
+      ...(input.auto ? { auto: true as const } : {}),
       createdAt: now,
       updatedAt: now,
     })

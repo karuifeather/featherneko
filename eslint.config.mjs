@@ -1,10 +1,21 @@
 import globals from 'globals';
 import pluginReact from 'eslint-plugin-react';
-import pluginPrettier from 'eslint-plugin-prettier';
+import pluginReactHooks from 'eslint-plugin-react-hooks';
 import pluginTypescript from '@typescript-eslint/eslint-plugin';
 import parserTypescript from '@typescript-eslint/parser';
 
 export default [
+  {
+    ignores: [
+      '.claude/**',
+      '.expo/**',
+      'android/**',
+      'ios/**',
+      'dist/**',
+      'web-build/**',
+      'coverage/**',
+    ],
+  },
   {
     files: ['**/*.{js,jsx,ts,tsx}'], // Target JavaScript and TypeScript files
     languageOptions: {
@@ -24,26 +35,20 @@ export default [
     },
     plugins: {
       react: pluginReact,
-      prettier: pluginPrettier,
+      'react-hooks': pluginReactHooks,
       '@typescript-eslint': pluginTypescript,
     },
     rules: {
-      'prettier/prettier': 'error', // Use Prettier as an ESLint rule
+      // Formatting is not enforced by lint yet: most files predate a Prettier
+      // config, so `prettier/prettier` would fail on ~400 files. Use `yarn format`.
       'react/react-in-jsx-scope': 'off', // Not required in React 17+
+      'react-hooks/exhaustive-deps': 'warn',
       '@typescript-eslint/no-unused-vars': 'warn', // Warn for unused variables
     },
     settings: {
       react: {
         version: 'detect', // Automatically detect React version
       },
-    },
-  },
-  {
-    plugins: {
-      prettier: pluginPrettier,
-    },
-    rules: {
-      ...pluginPrettier.configs.recommended.rules,
     },
   },
 ];

@@ -23,6 +23,7 @@ import { formatScore10 } from '@/utils/animeUi';
 import { ACCENT } from '@/constants/colors';
 import { TYPOGRAPHY, RADIUS, SPACING } from '@/constants/designTokens';
 import { useDisplayTitle } from '@/hooks/useDisplayTitle';
+import { gridCellStyle, gridColumns, useLayoutBreakpoint } from '@/hooks/useLayoutBreakpoint';
 
 type SortOption =
   | 'POPULARITY_DESC'
@@ -103,6 +104,9 @@ export default function GenreScreen() {
   const insets = useSafeAreaInsets();
   const { bg, text, textSecondary, hex } = useThemeColors();
   const dt = useDisplayTitle();
+  const bp = useLayoutBreakpoint();
+  // 2 on phones; wide screens fit ~200dp cells.
+  const columns = gridColumns(bp, 2, 200);
 
   const decodedGenre = genre ? decodeURIComponent(String(genre)) : '';
   const [items, setItems] = useState<MediaItem[]>([]);
@@ -429,9 +433,10 @@ export default function GenreScreen() {
         <FlatList
           data={items}
           keyExtractor={(item) => String(item.idMal ?? item.id)}
-          numColumns={2}
+          key={`cols-${columns}`}
+          numColumns={columns}
           columnWrapperStyle={{
-            justifyContent: 'space-between',
+            justifyContent: bp.isWide ? 'flex-start' : 'space-between',
             paddingHorizontal: SPACING.base,
             marginBottom: SPACING.base,
           }}
@@ -445,7 +450,7 @@ export default function GenreScreen() {
               </View>
             ) : undefined
           }
-          renderItem={({ item }) => {
+          renderItem={({ item, index }) => {
             const title = dt(item.title, 'Untitled');
             return (
               <TouchableOpacity
@@ -454,7 +459,7 @@ export default function GenreScreen() {
                   router.push(`/(root)/anime/details/${item.idMal}`);
                 }}
                 activeOpacity={0.85}
-                style={{ width: '48%' }}
+                style={bp.isWide ? gridCellStyle(index, columns) : { width: '48%' }}
                 accessibilityLabel={`${title}. Double tap to open.`}
                 accessibilityRole="button"
               >

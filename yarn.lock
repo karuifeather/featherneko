@@ -7303,6 +7303,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"expo-background-task@npm:~58.0.15":
+  version: 58.0.15
+  resolution: "expo-background-task@npm:58.0.15"
+  dependencies:
+    expo-task-manager: "npm:~58.0.16"
+  peerDependencies:
+    expo: "*"
+  checksum: 10c0/48e282f75af38b519b768173d49bf64b7983d53f3bd4661095b8bf70d1e5414d6e15ae79ebfb9c86d454621989bce4bbbc1a50f85ca8d81d3abd27784878f6da
+  languageName: node
+  linkType: hard
+
 "expo-blur@npm:~58.0.6":
   version: 58.0.6
   resolution: "expo-blur@npm:58.0.6"
@@ -7580,6 +7591,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"expo-network@npm:~58.0.6":
+  version: 58.0.6
+  resolution: "expo-network@npm:58.0.6"
+  peerDependencies:
+    expo: "*"
+    react: "*"
+  checksum: 10c0/2060691dc907cf04df35877b457d4717c9afd14bc3e23536732da68049659a924b68e3fdaa4a66b3edfe8ebbf6024d3a7fba55e7517957b3ba1617b8f2af4650
+  languageName: node
+  linkType: hard
+
 "expo-notifications@npm:~58.1.12":
   version: 58.1.12
   resolution: "expo-notifications@npm:58.1.12"
@@ -7768,6 +7789,18 @@ __metadata:
     react-native-web:
       optional: true
   checksum: 10c0/d09de8e33c5c7324199316edf486de9fede527281e28f82435cf288a3b8252deeea9b5b79c563d155791b87b644c3715279444bd605b6f385863e344ac7e003e
+  languageName: node
+  linkType: hard
+
+"expo-task-manager@npm:~58.0.16":
+  version: 58.0.16
+  resolution: "expo-task-manager@npm:58.0.16"
+  dependencies:
+    unimodules-app-loader: "npm:~58.0.2"
+  peerDependencies:
+    expo: "*"
+    react-native: "*"
+  checksum: 10c0/e0c1dde4eeb0a94343537b065ccc538df8578e6f0ecd13f6aa5256741908f3da9ab7cd9e6eecd729d47b0eb43cf20990088fca101da129e7baed8f7502493887
   languageName: node
   linkType: hard
 
@@ -8004,7 +8037,9 @@ __metadata:
     eslint-config-prettier: "npm:^9.1.0"
     eslint-plugin-prettier: "npm:^5.2.1"
     eslint-plugin-react: "npm:^7.37.2"
+    eslint-plugin-react-hooks: "npm:^7.0.0"
     expo: "npm:~58.1.3"
+    expo-background-task: "npm:~58.0.15"
     expo-blur: "npm:~58.0.6"
     expo-brightness: "npm:~58.0.3"
     expo-build-properties: "npm:~58.0.12"
@@ -8021,6 +8056,7 @@ __metadata:
     expo-linking: "npm:~58.0.17"
     expo-local-authentication: "npm:~58.0.3"
     expo-navigation-bar: "npm:~58.0.4"
+    expo-network: "npm:~58.0.6"
     expo-notifications: "npm:~58.1.12"
     expo-router: "npm:~58.1.0"
     expo-screen-capture: "npm:~58.0.6"
@@ -8031,6 +8067,7 @@ __metadata:
     expo-status-bar: "npm:~58.0.6"
     expo-symbols: "npm:~58.0.5"
     expo-system-ui: "npm:~58.0.7"
+    expo-task-manager: "npm:~58.0.16"
     expo-video: "npm:~58.0.14"
     expo-web-browser: "npm:~58.1.0"
     globals: "npm:^15.14.0"
@@ -14163,6 +14200,13 @@ __metadata:
   version: 2.2.0
   resolution: "unicode-property-aliases-ecmascript@npm:2.2.0"
   checksum: 10c0/b338529831c988ac696f2bdbcd4579d1c5cc844b24eda7269973c457fa81989bdb49a366af37a448eb1a60f1dae89559ea2a5854db2797e972a0162eee0778c6
+  languageName: node
+  linkType: hard
+
+"unimodules-app-loader@npm:~58.0.2":
+  version: 58.0.2
+  resolution: "unimodules-app-loader@npm:58.0.2"
+  checksum: 10c0/3cb5da429be1a5d182000831f2a2aacea3244c9913cf829e153cbf03b54d0f857d206bd12e837470881f1bdf62889d0f21f9d78e754d82929ad831a5b70d9e91
   languageName: node
   linkType: hard
 

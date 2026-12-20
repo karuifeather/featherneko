@@ -42,3 +42,9 @@ export const selectWatchedEpisodeIdsForAnime = createSelector(
   [selectWatchHistoryByAnime, selectAnimeMalId],
   (byAnime, animeMalId) => byAnime[animeMalId] ?? []
 );
+
+/** malIds the user hid (private) on the watchlist; custom lists hide them too until revealed. */
+export const selectHiddenMalIds = createSelector(
+  [selectWatchlistItems],
+  (items) => new Set((items ?? []).filter((i) => i.hidden).map((i) => i.malId))
+);

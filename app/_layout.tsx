@@ -11,6 +11,7 @@ import EpisodeAlertsSync from '@/components/episode-alerts-sync';
 import UpdatePrompt from '@/components/update-prompt';
 import CrashReportingSync from '@/components/crash-reporting-sync';
 import { AppErrorBoundary } from '@/components/app-error-boundary';
+import HomeWidgetSync from '@/components/home-widget-sync';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import ThemeAwareSystemBars, {
@@ -42,6 +43,7 @@ export default function RootLayout() {
             <SafeAreaProvider>
               <CrashReportingSync />
               <EpisodeAlertsSync />
+              <HomeWidgetSync />
               <UpdatePrompt />
               <ThemeAwareBackground>
                 <ThemeAwareSystemBars />

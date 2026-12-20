@@ -22,7 +22,7 @@ import {
 } from '@/entities/kitsuEpisodePages';
 import { Episode } from '@/types';
 import { selectWatchedEpisodeIdsForAnime } from '@/state/selectors';
-import { markEpisodeWatched, clearHistoryForAnime } from '@/state/watchHistorySlice';
+import { markEpisodeWatched, unmarkEpisodeWatched } from '@/state/watchHistorySlice';
 import { useResumeInfo, useEpisodeProgressInfo } from '@/hooks/useResumeInfo';
 import { selectResumeInfo, type ProgressSelectorState } from '@/state/episodeProgressSlice';
 import {
@@ -100,7 +100,7 @@ interface EpisodesListProps {
 import { isEpisodeReleased, type ReleaseAnimeInfo } from '@/utils/episodeRelease';
 import { useFillerKinds } from '@/hooks/useFillerGuide';
 import { countFiller, isFillerEpisode, kindAt, peekFillerGuide, type FillerAnimeInput } from '@/utils/fillerList';
-import { selectPlaybackPrefs } from '@/state/settingsSlice';
+import { selectAutoDownloadPrefs, selectPlaybackPrefs, setAutoDownloadShow } from '@/state/settingsSlice';
 
 const EpisodeList = ({ scrollProps, variant = 'details' }: EpisodesListProps) => {
   const { selectedAnime } = useSelectedAnime();
@@ -481,10 +481,7 @@ const EpisodeList = ({ scrollProps, variant = 'details' }: EpisodesListProps) =>
   };
 
   const markUnwatched = (n: number) => {
-    // watchHistorySlice has no per-episode removal; rebuild the set without n.
-    const keep = Array.from(watchedSet).filter((x) => x !== n);
-    dispatch(clearHistoryForAnime(malId));
-    keep.forEach((x) => dispatch(markEpisodeWatched({ malId, episodeNumber: x })));
+    dispatch(unmarkEpisodeWatched({ malId, episodeNumber: n }));
   };
 
   const renderEpisodeRow = ({ item: episode }: { item: Episode }) => {
@@ -560,6 +557,17 @@ const EpisodeList = ({ scrollProps, variant = 'details' }: EpisodesListProps) =>
                 { label: 'Cancel download', onPress: () => deleteDownload(menuDownload.id) },
               ]
             : [{ label: 'Cancel download', onPress: () => deleteDownload(menuDownload.id) }];
+  const autoDownload = useSelector(selectAutoDownloadPrefs);
+  const autoShowOn = autoDownload.shows[String(malId)] === true;
+  const autoDownloadMenuItems: { label: string; onPress: () => void }[] =
+    menuEpisode && downloadsOn && autoDownload.enabled && autoDownload.scope === 'selected' && malId
+      ? [
+          {
+            label: autoShowOn ? 'Stop auto-downloading this show' : 'Auto-download next episodes of this show',
+            onPress: () => dispatch(setAutoDownloadShow({ malId, enabled: !autoShowOn })),
+          },
+        ]
+      : [];
   const menuItems: { label: string; onPress: () => void }[] = menuEpisode
     ? [
         ...(menuWatched
@@ -578,6 +586,7 @@ const EpisodeList = ({ scrollProps, variant = 'details' }: EpisodesListProps) =>
             ]
           : []),
         ...downloadMenuItems,
+        ...autoDownloadMenuItems,
       ]
     : [];
 

@@ -21,6 +21,7 @@ import * as Haptics from 'expo-haptics';
 import ErrorMessage from '@/components/error-message';
 import { useEdgeToEdgeInsets } from '@/hooks/useEdgeToEdgeInsets';
 import { useThemeColors } from '@/hooks/useThemeColors';
+import { gridCellStyle, gridColumns, useLayoutBreakpoint } from '@/hooks/useLayoutBreakpoint';
 import { SmartTitle } from '@/components/smart-title';
 import { ImageWithFallback } from '@/components/ui/image-with-fallback';
 import { SearchResultSkeleton } from '@/components/ui/skeleton';
@@ -104,6 +105,8 @@ export default function SearchResultsScreen() {
   const insets = useSafeAreaInsets();
   const { bg, text, textSecondary, hex } = useThemeColors();
   const dt = useDisplayTitle();
+  // One row per line on phones; wide screens lay rows out in ~380dp columns.
+  const columns = gridColumns(useLayoutBreakpoint(), 1, 380);
   const recent = useSelector((s: RootState) => s.searchHistory?.recent ?? EMPTY_RECENT);
   // Ecchi is not adult on AniList (isAdult:false), so it plays through the normal providers; it is
   // only offered as a genre when Mature content is on.
@@ -575,6 +578,9 @@ export default function SearchResultsScreen() {
             data={sortedResults}
             keyboardShouldPersistTaps="handled"
             keyExtractor={(item) => `search-${item.mal_id}`}
+            key={`cols-${columns}`}
+            numColumns={columns}
+            columnWrapperStyle={columns > 1 ? { justifyContent: 'flex-start' } : undefined}
             contentContainerStyle={{ padding: 16, paddingBottom: tabBarHeight + 32, flexGrow: 1 }}
             ListHeaderComponent={
               sortedResults.length > 0 ? (
@@ -628,7 +634,7 @@ export default function SearchResultsScreen() {
                 </Text>
               </View>
             }
-            renderItem={({ item }) => {
+            renderItem={({ item, index }) => {
               const meta = [
                 item.year ? String(item.year) : null,
                 formatLabel(item.format),
@@ -651,6 +657,7 @@ export default function SearchResultsScreen() {
                     borderRadius: RADIUS.card,
                     marginBottom: 8,
                     overflow: 'hidden',
+                    ...(columns > 1 ? gridCellStyle(index, columns) : null),
                   }}
                   accessibilityLabel={`${dt(item)}. Double tap to open.`}
                   accessibilityRole="button"

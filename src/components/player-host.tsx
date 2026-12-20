@@ -15,6 +15,7 @@ import {
   Animated,
   PanResponder,
   useWindowDimensions,
+  Share,
 } from 'react-native';
 import { Image } from 'expo-image';
 import * as ScreenOrientation from 'expo-screen-orientation';
@@ -41,6 +42,7 @@ import {
   faThLarge,
   faAngleDown,
   faCircleExclamation,
+  faShareNodes,
 } from '@fortawesome/free-solid-svg-icons';
 import * as Haptics from 'expo-haptics';
 import AnimeDetails from '@/components/anime-details';
@@ -61,6 +63,8 @@ import AnimeRecommendation from '@/components/recom-grid';
 import { autoTrackWatching, needsAutoTrack } from '@/state/watchlistSlice';
 import { upsertContinueWatching, advanceContinueWatching } from '@/state/continueWatchingSlice';
 import { markEpisodeWatched } from '@/state/watchHistorySlice';
+import { runAutoDownloadAfterCompletion } from '@/downloads/autoDownloadRunner';
+import type { EnqueueAnime } from '@/downloads/downloadManager';
 import {
   setEpisodeProgress,
   setEpisodeDuration,
@@ -71,7 +75,13 @@ import {
   meetsWatchThreshold,
 } from '@/state/episodeProgressSlice';
 import { fetchSkipSegments, type SkipSegment } from '@/utils/aniskip';
-import { setTorrentPrefs, selectPlaybackPrefs } from '@/state/settingsSlice';
+import {
+  selectPlaybackPrefs,
+  selectShowPlaybackOverride,
+  setShowPlaybackPref,
+  resetShowPlaybackPrefs,
+} from '@/state/settingsSlice';
+import { resolveShowPlayback } from '@/utils/showPlaybackPrefs';
 import { useFillerKinds } from '@/hooks/useFillerGuide';
 import { countFiller, nextNonFillerEpisode, type FillerAnimeInput } from '@/utils/fillerList';
 import { RootState } from '@/state/store';
@@ -92,6 +102,7 @@ import {
 import { buildWatchHref, WATCH_ROUTE } from '@/components/player/watchNavigation';
 import { titleFields, type TitleSource } from '@/utils/displayTitle';
 import { useDisplayTitle } from '@/hooks/useDisplayTitle';
+import { buildAnimeShare } from '@/utils/shareLinks';
 
 /** Frozen identity of the episode a player instance was created for. */
 type DrawerId = 'comments' | 'discussion' | 'more' | 'about';
@@ -171,6 +182,20 @@ const PlayerHostInner = () => {
   const selectedEpisodeWatchedRef = useRef(false);
   selectedEpisodeWatchedRef.current = selectedEpisodeWatched;
   const playbackPrefs = useSelector(selectPlaybackPrefs);
+  // Per-show playback overrides (speed, subtitles, quality, audio, auto-skip) for this anime.
+  const showMalId = (selectedAnime?.idMal as number | undefined) ?? null;
+  const showOverride = useSelector((state: RootState) => selectShowPlaybackOverride(state, showMalId));
+  const globalPreferSub = useSelector((state: RootState) => state.settings?.torrentPrefs?.preferSub ?? true);
+  const showPlayback = useMemo(
+    () => resolveShowPlayback(playbackPrefs, globalPreferSub, showOverride),
+    [playbackPrefs, globalPreferSub, showOverride]
+  );
+  const saveShowPref = useCallback(
+    (patch: Parameters<typeof setShowPlaybackPref>[0]['patch']) => {
+      if (showMalId) dispatch(setShowPlaybackPref({ malId: showMalId, patch }));
+    },
+    [showMalId, dispatch]
+  );
   const preferredDirectProvider = useSelector(
     (state: RootState) => state.settings?.directPrefs?.preferredProvider
   );
@@ -626,7 +651,7 @@ const PlayerHostInner = () => {
     (scope: EpisodeScope) => {
       if (completedKeyRef.current === scope.key) return;
       completedKeyRef.current = scope.key;
-      dispatch(markEpisodeWatched({ malId: scope.malId, episodeNumber: scope.episodeNumber }));
+      dispatch(markEpisodeWatched({ malId: scope.malId, episodeNumber: scope.episodeNumber, at: Date.now() }));
       // nextEpisode / total describe the *selected* episode; only advance for that one.
       if (currentScopeKeyRef.current !== scope.key) return;
       const total = selectedAnime?.episodes as number | null | undefined;
@@ -637,11 +662,23 @@ const PlayerHostInner = () => {
             next: { episodeNumber: nextEpisode.attributes.number, episodeId: nextEpisode.id },
           })
         );
+        // Opt-in: queue the next episode for offline viewing (nextEpisode is only set once aired).
+        if (selectedAnime && (selectedAnime.idMal as number | undefined) === scope.malId) {
+          void runAutoDownloadAfterCompletion({
+            anime: selectedAnime as EnqueueAnime,
+            finished: { malId: scope.malId, episodeNumber: scope.episodeNumber },
+            next: {
+              episodeNumber: nextEpisode.attributes.number,
+              aired: true,
+              title: nextEpisode.attributes.canonicalTitle,
+            },
+          });
+        }
       } else if (total && scope.episodeNumber >= total) {
         dispatch(advanceContinueWatching({ malId: scope.malId, next: null }));
       }
     },
-    [selectedAnime?.episodes, nextEpisode, dispatch]
+    [selectedAnime, nextEpisode, dispatch]
   );
 
   const saveProgress = useCallback(
@@ -1138,15 +1175,20 @@ const PlayerHostInner = () => {
               streamOptions={availableStreams}
               activeStreamIndex={selectedStreamIndex}
               onSelectStream={selectDirectSourceIndex}
-              audioPreference={torrentPrefs.preferSub ? 'sub' : 'dub'}
-              onChangeAudio={
-                audioSelectable
-                  ? (audio) => dispatch(setTorrentPrefs({ preferSub: audio === 'sub' }))
-                  : undefined
+              audioPreference={showPlayback.audio}
+              onChangeAudio={audioSelectable ? (audio) => saveShowPref({ audio }) : undefined}
+              autoSkipSegments={showPlayback.autoSkipIntro}
+              defaultPlaybackRate={showPlayback.speed}
+              subtitlesDefault={showPlayback.subtitlesDefault}
+              preferredSubtitle={showPlayback.subtitle}
+              preferredQuality={showPlayback.preferredQuality}
+              onUserChangeRate={(speed) => saveShowPref({ speed })}
+              onUserChangeSubtitle={(subtitle) => saveShowPref({ subtitle })}
+              onUserChangeQuality={(quality) => saveShowPref({ quality })}
+              onChangeAutoSkip={showMalId ? (autoSkipIntro) => saveShowPref({ autoSkipIntro }) : undefined}
+              onResetShowPrefs={
+                showMalId && showOverride ? () => dispatch(resetShowPlaybackPrefs(showMalId)) : undefined
               }
-              autoSkipSegments={playbackPrefs.autoSkipIntro}
-              defaultPlaybackRate={playbackPrefs.defaultSpeed}
-              subtitlesDefault={playbackPrefs.subtitlesDefault}
               onPlaybackError={reportPlaybackError}
               onPictureInPictureChange={setPictureInPictureActive}
               controlsVisible={
@@ -1366,6 +1408,28 @@ const PlayerHostInner = () => {
             ? `Episode ${selectedEpisode.attributes.number}: ${selectedEpisode.attributes.canonicalTitle}`
             : `Episode ${selectedEpisode?.attributes?.number ?? '—'}`}
         </Text>
+        {selectedAnime?.idMal && selectedEpisode?.attributes?.number != null ? (
+          <TouchableOpacity
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              // Links to the series details (a cold-started player overlay is not a safe target).
+              Share.share(
+                buildAnimeShare({
+                  title: dt(selectedAnime.title, 'Untitled'),
+                  malId: selectedAnime.idMal as number,
+                  anilistId: selectedAnime.id as number | undefined,
+                  episodeNumber: Number(selectedEpisode.attributes.number),
+                })
+              ).catch(() => {});
+            }}
+            hitSlop={8}
+            className="px-2 py-1.5"
+            accessibilityLabel="Share episode"
+            accessibilityRole="button"
+          >
+            <FontAwesomeIcon icon={faShareNodes} size={15} color={hex.textTertiary} />
+          </TouchableOpacity>
+        ) : null}
         <TouchableOpacity
           onPress={() => setSourceDrawerVisible(true)}
           className={`px-3 py-1.5 rounded-full ${elevated}`}
