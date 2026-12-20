@@ -8,10 +8,10 @@
  * data. Details fallbacks are flagged `partial` so the screen keeps retrying AniList quietly.
  */
 
-import { cachedQuery } from '@/cache/query';
-import { classifyNetError } from '@/cache/net/netErrors';
-import { normalizeSearchKey } from '@/cache/utils/discoveryKeys';
-import { getLocalAnime } from '@/utils/localDb';
+import { cachedQuery } from "@/cache/query";
+import { classifyNetError } from "@/cache/net/netErrors";
+import { normalizeSearchKey } from "@/cache/utils/discoveryKeys";
+import { getLocalAnime } from "@/utils/localDb";
 import {
   fromAnilistDetails,
   loadAnilistDetails,
@@ -19,23 +19,30 @@ import {
   readCachedAnilistDetails,
   searchAnilist,
   type AnilistDetailsResult,
-} from './anilistAdapter';
-import { jikanAnimeDetails, jikanHomeFeed, jikanSearch } from './jikanAdapter';
-import { kitsuAnimeDetails, kitsuSearch } from './kitsuAdapter';
-import type { HomeFeed, MediaDetails, MediaSummary, MetadataResult, SearchFilters } from './types';
+} from "./anilistAdapter";
+import { jikanAnimeDetails, jikanHomeFeed, jikanSearch } from "./jikanAdapter";
+import { kitsuAnimeDetails, kitsuSearch } from "./kitsuAdapter";
+import type {
+  HomeFeed,
+  MediaDetails,
+  MediaSummary,
+  MetadataResult,
+  SearchFilters,
+} from "./types";
 
-export const FALLBACK_NS = 'METADATA_FALLBACK';
+export const FALLBACK_NS = "METADATA_FALLBACK";
+export const FALLBACK_HOME_KEY = "home:jikan";
 
 /** Any failure except a cancellation is worth a fallback attempt. */
 export function shouldFallback(err: unknown): boolean {
-  return classifyNetError(err).kind !== 'canceled';
+  return classifyNetError(err).kind !== "canceled";
 }
 
 /** First provider that yields a non-null value; rethrows `primaryError` if none does. */
 async function firstOf<T>(
   primaryError: unknown,
   attempts: (() => Promise<T | null>)[],
-  usable: (v: T) => boolean = () => true
+  usable: (v: T) => boolean = () => true,
 ): Promise<T> {
   for (const attempt of attempts) {
     try {
@@ -67,9 +74,13 @@ export function toLegacyMedia(m: MediaSummary | MediaDetails): LegacyMedia {
   return {
     id: m.anilistId ?? undefined,
     idMal: m.malId,
-    title: { english: m.title.english, romaji: m.title.romaji, native: m.title.native },
+    title: {
+      english: m.title.english,
+      romaji: m.title.romaji,
+      native: m.title.native,
+    },
     synonyms: m.synonyms,
-    coverImage: { large: m.coverImage ?? '' },
+    coverImage: { large: m.coverImage ?? "" },
     bannerImage: m.bannerImage,
     description: m.description,
     averageScore: m.score,
@@ -80,8 +91,12 @@ export function toLegacyMedia(m: MediaSummary | MediaDetails): LegacyMedia {
     seasonYear: m.seasonYear,
     genres: m.genres,
     nextAiringEpisode: m.nextAiring,
-    ...(d.startDate !== undefined ? { startDate: d.startDate, endDate: d.endDate ?? null } : {}),
-    ...(d.reviewCount != null ? { reviews: { pageInfo: { total: d.reviewCount } } } : {}),
+    ...(d.startDate !== undefined
+      ? { startDate: d.startDate, endDate: d.endDate ?? null }
+      : {}),
+    ...(d.reviewCount != null
+      ? { reviews: { pageInfo: { total: d.reviewCount } } }
+      : {}),
     ...(d.recommendationCount != null
       ? { recommendations: { pageInfo: { total: d.recommendationCount } } }
       : {}),
@@ -95,26 +110,34 @@ export function toLegacyMedia(m: MediaSummary | MediaDetails): LegacyMedia {
 
 export async function searchAnime(
   query: string,
-  filters: SearchFilters = {}
+  filters: SearchFilters = {},
 ): Promise<MetadataResult<MediaSummary[]>> {
   try {
-    return { data: await searchAnilist(query, filters), provider: 'anilist' };
+    return { data: await searchAnilist(query, filters), provider: "anilist" };
   } catch (err) {
     if (!shouldFallback(err)) throw err;
     const key = `search:${normalizeSearchKey(query, filters)}`;
-    const hasFilters = Object.values(filters).some((v) => v != null && v !== '');
+    const hasFilters = Object.values(filters).some(
+      (v) => v != null && v !== "",
+    );
     const data = await firstOf<MetadataResult<MediaSummary[]>>(err, [
       async () => {
-        const r = await cachedQuery<MediaSummary[]>(FALLBACK_NS, `${key}:jikan`, () =>
-          jikanSearch(query, filters)
+        const r = await cachedQuery<MediaSummary[]>(
+          FALLBACK_NS,
+          `${key}:jikan`,
+          () => jikanSearch(query, filters),
         );
-        return r ? { data: r, provider: 'jikan' } : null;
+        return r ? { data: r, provider: "jikan" } : null;
       },
       // Kitsu text search can't apply the filters: only for plain queries.
       async () => {
         if (hasFilters || !query.trim()) return null;
-        const r = await cachedQuery<MediaSummary[]>(FALLBACK_NS, `${key}:kitsu`, () => kitsuSearch(query));
-        return r ? { data: r, provider: 'kitsu' } : null;
+        const r = await cachedQuery<MediaSummary[]>(
+          FALLBACK_NS,
+          `${key}:kitsu`,
+          () => kitsuSearch(query),
+        );
+        return r ? { data: r, provider: "kitsu" } : null;
       },
     ]);
     return data;
@@ -133,23 +156,31 @@ export interface DetailsResult extends MetadataResult<MediaDetails> {
 const fromAnilist = (r: AnilistDetailsResult): DetailsResult => ({
   data: r.details,
   legacy: r.legacy,
-  provider: 'anilist',
+  provider: "anilist",
 });
 
 async function fallbackDetails(malId: number): Promise<MediaDetails | null> {
   return firstOf<MediaDetails | null>(null, [
     () =>
-      cachedQuery<MediaDetails>(FALLBACK_NS, `details:${malId}:jikan`, async () => {
-        const d = await jikanAnimeDetails(malId);
-        if (!d) throw new Error('No Jikan record');
-        return d;
-      }),
+      cachedQuery<MediaDetails>(
+        FALLBACK_NS,
+        `details:${malId}:jikan`,
+        async () => {
+          const d = await jikanAnimeDetails(malId);
+          if (!d) throw new Error("No Jikan record");
+          return d;
+        },
+      ),
     () =>
-      cachedQuery<MediaDetails>(FALLBACK_NS, `details:${malId}:kitsu`, async () => {
-        const d = await kitsuAnimeDetails(malId);
-        if (!d) throw new Error('No Kitsu record');
-        return d;
-      }),
+      cachedQuery<MediaDetails>(
+        FALLBACK_NS,
+        `details:${malId}:kitsu`,
+        async () => {
+          const d = await kitsuAnimeDetails(malId);
+          if (!d) throw new Error("No Kitsu record");
+          return d;
+        },
+      ),
   ]).catch(() => null);
 }
 
@@ -159,7 +190,7 @@ async function fallbackDetails(malId: number): Promise<MediaDetails | null> {
  */
 export async function loadDetails(
   malId: number,
-  opts: { onPartial?: (r: DetailsResult) => void } = {}
+  opts: { onPartial?: (r: DetailsResult) => void } = {},
 ): Promise<DetailsResult | null> {
   let partialShown = false;
   try {
@@ -172,7 +203,7 @@ export async function loadDetails(
         : undefined,
     });
     if (r) return fromAnilist(r);
-    throw new Error('No anime data');
+    throw new Error("No anime data");
   } catch (err) {
     // A cached AniList record (from Home / Discover) is already on screen: keep it, the caller
     // retries the details-only fields. Fallbacks are for when there is nothing to show.
@@ -181,8 +212,15 @@ export async function loadDetails(
     if (!d) throw err;
     // Direct streaming resolves by AniList id: reuse one we learned earlier, if any.
     const local = await getLocalAnime(malId).catch(() => null);
-    const details: MediaDetails = { ...d, anilistId: d.anilistId ?? local?.anilistId ?? null };
-    return { data: details, legacy: toLegacyMedia(details), provider: details.provider };
+    const details: MediaDetails = {
+      ...d,
+      anilistId: d.anilistId ?? local?.anilistId ?? null,
+    };
+    return {
+      data: details,
+      legacy: toLegacyMedia(details),
+      provider: details.provider,
+    };
   }
 }
 
@@ -194,12 +232,17 @@ export async function loadDetails(
 export function detailsFromLegacy(legacy: unknown): MediaDetails | null {
   const d = fromAnilistDetails(legacy as AnilistMediaLike);
   if (!d) return null;
-  const provider = (legacy as { metadataProvider?: MediaDetails['provider'] }).metadataProvider;
-  return provider && provider !== 'anilist' ? { ...d, provider, partial: true } : d;
+  const provider = (legacy as { metadataProvider?: MediaDetails["provider"] })
+    .metadataProvider;
+  return provider && provider !== "anilist"
+    ? { ...d, provider, partial: true }
+    : d;
 }
 
 /** Cached AniList details only, no request (e.g. focus re-sync, subscription reloads). */
-export async function readCachedDetails(malId: number): Promise<DetailsResult | null> {
+export async function readCachedDetails(
+  malId: number,
+): Promise<DetailsResult | null> {
   const r = await readCachedAnilistDetails(malId);
   return r ? fromAnilist(r) : null;
 }
@@ -210,5 +253,5 @@ export async function readCachedDetails(malId: number): Promise<DetailsResult | 
 
 /** Reduced Home feed from MAL lists while AniList is unavailable (memory cached, short). */
 export async function loadFallbackHomeFeed(): Promise<HomeFeed | null> {
-  return cachedQuery<HomeFeed>(FALLBACK_NS, 'home:jikan', jikanHomeFeed);
+  return cachedQuery<HomeFeed>(FALLBACK_NS, FALLBACK_HOME_KEY, jikanHomeFeed);
 }
