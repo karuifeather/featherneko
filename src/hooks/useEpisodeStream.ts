@@ -922,11 +922,14 @@ export function useEpisodeStream({ anime, episode, onEpisodePoster }: UseEpisode
       }
 
       // Every stream of this provider failed: it is not a working source for this episode.
+      let forgotten: Promise<boolean> = Promise.resolve(false);
       if (pid) {
         recordProviderPlayback(pid, false).catch(() => {});
         // A stale show match is a common cause: re-resolve it on next use instead of replaying it.
         const anilistId = Number(anime?.id ?? 0);
-        if (activeEngine === 'direct' && anilistId > 0) forgetDirectShowMatch(pid, anilistId).catch(() => {});
+        if (activeEngine === 'direct' && anilistId > 0) {
+          forgotten = forgetDirectShowMatch(pid, anilistId).catch(() => false);
+        }
       }
       if (currentCacheKeyRef.current) deleteCachedStreamResult(currentCacheKeyRef.current);
       if (lastWorkingKeyRef.current) clearLastWorking(lastWorkingKeyRef.current).catch(() => {});
@@ -938,7 +941,8 @@ export function useEpisodeStream({ anime, episode, onEpisodePoster }: UseEpisode
         // The re-resolved stream may come back with the same URL: let its failure be handled too.
         lastHandledErrorUrlRef.current = null;
         showFallbackNote('Refreshing source…');
-        fetchDirectOrKuhi(true, false);
+        // Only after the persisted match is gone, or the retry would just reuse the stale slug.
+        void forgotten.then(() => fetchDirectOrKuhi(true, false));
         return true;
       }
       if (pid) triedProvidersRef.current.add(pid);
