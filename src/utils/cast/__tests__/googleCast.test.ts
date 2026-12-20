@@ -1,6 +1,7 @@
 import { NativeModules } from 'react-native';
 
 const mockShowCastDialog = jest.fn(async () => true);
+const mockCastButton = () => null;
 const mockEndCurrentSession = jest.fn(async (stop?: boolean) => stop);
 
 jest.mock('react-native-google-cast', () => ({
@@ -16,6 +17,7 @@ jest.mock('react-native-google-cast', () => ({
   useCastDevice: () => null,
   useMediaStatus: () => null,
   useStreamPosition: () => null,
+  CastButton: mockCastButton,
 }));
 
 describe('googleCast loader', () => {
@@ -43,6 +45,7 @@ describe('googleCast loader', () => {
     await expect(gc.showCastDialog()).resolves.toBe(false);
     await expect(gc.endCastSession()).resolves.toBeUndefined();
     expect(gc.useCastState()).toMatchObject({ supported: false, devicesAvailable: false, client: null });
+    expect(gc.getNativeCastButton()).toBeNull();
     expect(mockShowCastDialog).not.toHaveBeenCalled();
   });
 
@@ -55,6 +58,7 @@ describe('googleCast loader', () => {
     NativeModules.RNGCCastContext = {};
     const gc = load();
     expect(gc.isCastSupported()).toBe(true);
+    expect(gc.getNativeCastButton()).toBe(mockCastButton);
     await expect(gc.showCastDialog()).resolves.toBe(true);
     await gc.endCastSession();
     expect(mockEndCurrentSession).toHaveBeenCalledWith(true);

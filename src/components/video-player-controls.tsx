@@ -1211,7 +1211,8 @@ const VideoPlayerControls = ({
     onSubtitlesPress: openSettings,
     onCast: cast.buttonVisible ? cast.onCastPress : undefined,
     castActive: cast.casting,
-    castDisabled: !cast.castable.ok,
+    // Connected to a TV this source can't use: keep the native button so the user can disconnect.
+    castDisabled: !cast.castable.ok && !cast.connected,
   });
 
   const nextLabel = nextEpisodeLabel || 'Next episode';

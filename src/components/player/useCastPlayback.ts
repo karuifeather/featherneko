@@ -41,6 +41,8 @@ export interface CastPlayback {
   /** Show the Cast button: native module present and a receiver (or session) exists. */
   buttonVisible: boolean;
   castable: CastUrlResult;
+  /** A Cast session is connected (even if this source could not be loaded on it). */
+  connected: boolean;
   /** This player's media is (being) played on the receiver; local playback stays paused. */
   casting: boolean;
   castingRef: { current: boolean };
@@ -229,6 +231,7 @@ export function useCastPlayback(opts: CastPlaybackOptions): CastPlayback {
   return {
     buttonVisible: cast.supported && (cast.devicesAvailable || !!client),
     castable,
+    connected: !!client,
     casting,
     castingRef,
     deviceName: cast.device?.friendlyName ?? null,

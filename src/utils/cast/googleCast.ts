@@ -38,6 +38,15 @@ export function isCastSupported(): boolean {
   return loadGoogleCast() != null;
 }
 
+/**
+ * The library's native Cast button, or null when casting is unavailable. Render it for the
+ * connect flow: on Android showCastDialog() only works while one is mounted, and on iOS 14+ the
+ * first connect (local network permission) must come from a tap on it.
+ */
+export function getNativeCastButton(): GoogleCastModule['CastButton'] | null {
+  return loadGoogleCast()?.CastButton ?? null;
+}
+
 /** Opens the system device picker. Resolves false when casting is unavailable. */
 export async function showCastDialog(): Promise<boolean> {
   const mod = loadGoogleCast();
