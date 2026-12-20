@@ -32,6 +32,11 @@ export interface PlayerSettingsSheetProps {
   /** Sub/Dub preference; section hidden when onChangeAudio is not provided. */
   audioPreference?: 'sub' | 'dub';
   onChangeAudio?: (audio: 'sub' | 'dub') => void;
+  /** Auto-skip intro toggle; section hidden when onChangeAutoSkip is not provided. */
+  autoSkipIntro?: boolean;
+  onChangeAutoSkip?: (enabled: boolean) => void;
+  /** "Reset playback preferences for this show"; hidden when not provided. */
+  onResetShowPrefs?: () => void;
   onOpenSources?: () => void;
 }
 
@@ -53,6 +58,9 @@ function Content(props: PlayerSettingsSheetProps) {
     onChangeQuality,
     audioPreference,
     onChangeAudio,
+    autoSkipIntro,
+    onChangeAutoSkip,
+    onResetShowPrefs,
     onOpenSources,
   } = props;
   const showQuality = !!qualityOptions && qualityOptions.length > 1 && !!onChangeQuality;
@@ -141,7 +149,45 @@ function Content(props: PlayerSettingsSheetProps) {
                 </TouchableOpacity>
               ))}
             </View>
-            <Text style={styles.hint}>Saved as your default and reloads the episode.</Text>
+            <Text style={styles.hint}>Saved for this show and reloads the episode.</Text>
+          </>
+        ) : null}
+
+        {onChangeAutoSkip ? (
+          <>
+            <Text style={styles.section}>Auto-skip intro</Text>
+            <View style={styles.chips}>
+              {([
+                [true, 'On'],
+                [false, 'Off'],
+              ] as const).map(([v, label]) => (
+                <TouchableOpacity
+                  key={label}
+                  onPress={() => {
+                    if (v !== !!autoSkipIntro) onChangeAutoSkip(v);
+                  }}
+                  style={[styles.chip, !!autoSkipIntro === v && styles.chipActive]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: !!autoSkipIntro === v }}
+                  accessibilityLabel={`Auto-skip intro ${label}`}
+                >
+                  <Text style={styles.chipText}>{label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </>
+        ) : null}
+
+        {onResetShowPrefs ? (
+          <>
+            <Text style={styles.hint}>Speed, subtitles, quality and audio you pick here are remembered for this show.</Text>
+            <TouchableOpacity
+              onPress={onResetShowPrefs}
+              style={[styles.sourceRow, { marginTop: 10 }]}
+              accessibilityRole="button"
+            >
+              <Text style={styles.chipText}>Reset playback preferences for this show</Text>
+            </TouchableOpacity>
           </>
         ) : null}
 

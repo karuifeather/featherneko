@@ -139,3 +139,48 @@ describe('planRestore', () => {
     expect(next.watchlist.items).toHaveLength(2);
   });
 });
+
+describe('per-show playback prefs in backups', () => {
+  const withShow = {
+    ...state,
+    settings: { ...state.settings, showPlayback: { '1': { speed: 1.5, audio: 'dub' }, junk: { speed: 2 } } },
+  };
+
+  it('round-trips the optional showPlayback map (invalid keys dropped)', () => {
+    const res = parseBackup(serializeBackup(buildBackup(withShow, { now: 1 })));
+    expect(res.ok).toBe(true);
+    if (res.ok) expect(res.backup.data.settings.showPlayback).toEqual({ '1': { speed: 1.5, audio: 'dub' } });
+  });
+
+  it('omits the field when there are no per-show prefs, and old backups parse without it', () => {
+    const file = buildBackup(state, { now: 1 });
+    expect(file.data.settings.showPlayback).toBeUndefined();
+    const res = parseBackup(serializeBackup(file));
+    expect(res.ok && res.backup.data.settings.showPlayback).toBeUndefined();
+  });
+
+  it('drops junk entries from a hand-edited file', () => {
+    const file = buildBackup(state, { now: 1 }) as unknown as { data: { settings: Record<string, unknown> } };
+    file.data.settings.showPlayback = { '5': { speed: 'x' }, '6': { quality: 480 }, nope: 1 };
+    const res = parseBackup(JSON.stringify(file));
+    expect(res.ok && res.backup.data.settings.showPlayback).toEqual({ '6': { quality: 480 } });
+  });
+
+  it('merge keeps local per-show prefs and adds new shows; replace takes the backup', () => {
+    const res = parseBackup(
+      serializeBackup(
+        buildBackup(
+          { ...state, settings: { ...state.settings, showPlayback: { '1': { speed: 2 }, '2': { audio: 'sub' } } } },
+          { now: 1 }
+        )
+      )
+    );
+    if (!res.ok) throw new Error('parse failed');
+    const merged = planRestore(withShow, res.backup, 'merge');
+    expect(merged.settings.showPlayback).toEqual({ '1': { speed: 1.5, audio: 'dub' }, '2': { audio: 'sub' } });
+    const applied = applyRestoreToState(withShow as unknown as Record<string, unknown>, merged);
+    expect((applied.settings as Record<string, unknown>).showPlayback).toEqual(merged.settings.showPlayback);
+    const replaced = planRestore(withShow, res.backup, 'replace');
+    expect(replaced.settings.showPlayback).toEqual({ '1': { speed: 2 }, '2': { audio: 'sub' } });
+  });
+});

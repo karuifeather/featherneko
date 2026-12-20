@@ -7,6 +7,7 @@ import type { ContinueWatchingEntry } from '@/state/continueWatchingSlice';
 import type { InboxItem } from '@/state/notificationsSlice';
 import type { DebridTokenMap } from '@/state/settingsSlice';
 import { mergePlaybackPrefs, type PlaybackPrefs } from '@/utils/playbackPrefs';
+import { cleanShowPlaybackMap, type ShowPlaybackMap } from '@/utils/showPlaybackPrefs';
 
 export const BACKUP_APP_ID = 'featherneko';
 export const BACKUP_KIND = 'backup';
@@ -24,6 +25,8 @@ export interface BackupSettings {
   titleLanguage?: 'english' | 'romaji';
   newEpisodeAlerts?: boolean;
   alarmStyleAlerts?: boolean;
+  /** Optional (added later): per-show playback overrides keyed by malId. */
+  showPlayback?: ShowPlaybackMap;
 }
 
 export interface BackupSecrets {
@@ -97,6 +100,8 @@ export function buildBackup(
       alarmStyleAlerts: s.alarmStyleAlerts as boolean | undefined,
     },
   };
+  const showPlayback = cleanShowPlaybackMap(s.showPlayback);
+  if (Object.keys(showPlayback).length) data.settings.showPlayback = showPlayback;
   if (opts.includeSecrets) {
     const tokens = {} as DebridTokenMap;
     for (const id of DEBRID_IDS) {
@@ -243,6 +248,10 @@ function cleanSettings(raw: unknown): BackupSettings {
   if (raw.titleLanguage === 'english' || raw.titleLanguage === 'romaji') out.titleLanguage = raw.titleLanguage;
   if (typeof raw.newEpisodeAlerts === 'boolean') out.newEpisodeAlerts = raw.newEpisodeAlerts;
   if (typeof raw.alarmStyleAlerts === 'boolean') out.alarmStyleAlerts = raw.alarmStyleAlerts;
+  if (isObj(raw.showPlayback)) {
+    const showPlayback = cleanShowPlaybackMap(raw.showPlayback);
+    if (Object.keys(showPlayback).length) out.showPlayback = showPlayback;
+  }
   return out;
 }
 

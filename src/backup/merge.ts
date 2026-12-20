@@ -1,6 +1,7 @@
 /** Pure restore planning: preview counts + merged/replaced slice states. */
 import type { BackupData, BackupFile, BackupSourceState } from './format';
 import type { ContinueWatchingEntry } from '@/state/continueWatchingSlice';
+import { cleanShowPlaybackMap, mergeShowPlaybackMaps } from '@/utils/showPlaybackPrefs';
 
 export type RestoreMode = 'merge' | 'replace';
 
@@ -79,7 +80,16 @@ export function planRestore(
       settings.debridTokens = { ...d.secrets.debridTokens };
       settings.realDebridApiToken = d.secrets.debridTokens.realdebrid;
     }
-  } else if (d.secrets) {
+  } else {
+    // Per-show playback prefs: add shows this device doesn't know yet (local wins per show).
+    if (d.settings.showPlayback) {
+      settings.showPlayback = mergeShowPlaybackMaps(
+        cleanShowPlaybackMap(state.settings?.showPlayback),
+        d.settings.showPlayback
+      );
+    }
+  }
+  if (!replace && d.secrets) {
     // Fill only tokens that are empty locally.
     const local = ((state.settings?.debridTokens ?? {}) as Record<string, string>);
     const merged = { ...d.secrets.debridTokens } as Record<string, string>;

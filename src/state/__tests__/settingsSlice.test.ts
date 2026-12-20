@@ -21,6 +21,9 @@ jest.mock('@reduxjs/toolkit', () => ({
 
 import { REHYDRATE } from 'redux-persist';
 import reducer, {
+  resetShowPlaybackPrefs,
+  selectShowPlaybackOverride,
+  setShowPlaybackPref,
   selectAutoDownloadPrefs,
   setAutoDownloadPrefs,
   setAutoDownloadShow,
@@ -56,5 +59,24 @@ describe('settings.autoDownload', () => {
 
   it('selector fills defaults for missing state', () => {
     expect(selectAutoDownloadPrefs({})).toEqual(DEFAULT_AUTO_DOWNLOAD_PREFS);
+  });
+});
+
+describe('settings.showPlayback', () => {
+  it('saves, clears and resets per-show overrides', () => {
+    let s = reducer(init(), setShowPlaybackPref({ malId: 5, patch: { speed: 1.5 } }));
+    s = reducer(s, setShowPlaybackPref({ malId: 5, patch: { subtitle: { off: true } } }));
+    expect(s.showPlayback).toEqual({ '5': { speed: 1.5, subtitle: { off: true } } });
+    expect(selectShowPlaybackOverride({ settings: s }, 5)).toEqual({ speed: 1.5, subtitle: { off: true } });
+    expect(selectShowPlaybackOverride({ settings: s }, 6)).toBeUndefined();
+    s = reducer(s, resetShowPlaybackPrefs(5));
+    expect(s.showPlayback).toEqual({});
+  });
+
+  it('ignores invalid ids and survives rehydration (junk dropped)', () => {
+    expect(reducer(init(), setShowPlaybackPref({ malId: 0, patch: { speed: 2 } })).showPlayback).toEqual({});
+    const persisted = { showPlayback: { '9': { audio: 'dub' }, x: { speed: 2 } } };
+    const s = reducer(init(), { type: REHYDRATE, key: 'root', payload: { settings: persisted } } as never);
+    expect(s.showPlayback).toEqual({ '9': { audio: 'dub' } });
   });
 });
