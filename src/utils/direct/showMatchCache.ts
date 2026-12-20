@@ -117,3 +117,17 @@ export async function invalidateShowMatchOnce(key: string, now: number = Date.no
   await invalidateShowMatch(key);
   return true;
 }
+
+/**
+ * After a stream from this identity failed to PLAY: drop it so the next use re-resolves, whether or
+ * not it was served from cache (playback happens after the served flag was consumed). Shares the
+ * INVALIDATE_GUARD_MS window with invalidateShowMatchOnce so a flaky stream can't force a re-resolve
+ * on every play. Returns true if dropped.
+ */
+export async function invalidateShowMatchAfterPlaybackFailure(key: string, now: number = Date.now()): Promise<boolean> {
+  const last = lastInvalidatedAt.get(key);
+  if (last != null && now - last < INVALIDATE_GUARD_MS) return false;
+  lastInvalidatedAt.set(key, now);
+  await invalidateShowMatch(key);
+  return true;
+}

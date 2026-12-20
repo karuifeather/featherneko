@@ -290,6 +290,7 @@ const PlayerHostInner = () => {
     loadingMessage,
     activeSourceLabel,
     fallbackNote,
+    playbackHint,
     reloadNonce,
     setPictureInPictureActive,
     reportPlaybackError,
@@ -1096,6 +1097,7 @@ const PlayerHostInner = () => {
               posterUri={posterUri}
               autoPlay
               onOpenSources={() => setSourceDrawerVisible(true)}
+              errorHint={playbackHint}
               initialSeekToSeconds={initialSeek}
               onProgress={scopedPlayerCallbacks?.onProgress}
               onDuration={scopedPlayerCallbacks?.onDuration}

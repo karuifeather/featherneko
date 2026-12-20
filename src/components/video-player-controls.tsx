@@ -93,6 +93,8 @@ interface VideoPlayerControlsProps {
   autoPlay?: boolean;
   onPlayStarted?: () => void;
   onOpenSources?: () => void;
+  /** Shown instead of the raw decoder error once automatic recovery is exhausted ("try another source"). */
+  errorHint?: string | null;
   initialSeekToSeconds?: number;
   /**
    * Periodic / final progress. `durationSeconds` is this player's own duration (0 if unknown),
@@ -219,6 +221,7 @@ const VideoPlayerControls = ({
   autoPlay = false,
   onPlayStarted,
   onOpenSources,
+  errorHint,
   initialSeekToSeconds,
   onProgress,
   isFullscreen: isFullscreenProp,
@@ -1228,7 +1231,7 @@ const VideoPlayerControls = ({
       )}
       <PlayerStateOverlay
         variant="error"
-        errorMessage={streamError}
+        errorMessage={errorHint ?? streamError}
         onRetry={() => {
           setStreamError(null);
           if (useWebHLS && webHlsRef.current) {

@@ -9,7 +9,11 @@ import {
   DIRECT_PROVIDER_CATALOG,
   getDirectProvider,
 } from '@/utils/direct/providers';
-import { clearServedFlag, invalidateShowMatchOnce } from '@/utils/direct/showMatchCache';
+import {
+  clearServedFlag,
+  invalidateShowMatchAfterPlaybackFailure,
+  invalidateShowMatchOnce,
+} from '@/utils/direct/showMatchCache';
 import { classifyNetError } from '@/cache/net/netErrors';
 import { loadProviderHealth, orderProviders } from '@/utils/providerHealth';
 import type {
@@ -31,6 +35,17 @@ const watchCache = new Map<string, { expiresAt: number; streams: DirectStream[] 
 
 export function clearDirectWatchCache(): void {
   watchCache.clear();
+}
+
+/**
+ * A stream from `providerId` failed to play for this show: forget its short-lived watch results and
+ * (guarded) its persisted show match, so the next attempt re-resolves instead of replaying it.
+ * Returns true if the show match was dropped.
+ */
+export async function forgetDirectShowMatch(providerId: DirectProviderId, anilistId: number): Promise<boolean> {
+  const prefix = `${providerId}:${anilistId}:`;
+  for (const k of [...watchCache.keys()]) if (k.startsWith(prefix)) watchCache.delete(k);
+  return invalidateShowMatchAfterPlaybackFailure(`np:${providerId}:${anilistId}`);
 }
 
 export function clearDirectProviderStats(): void {
