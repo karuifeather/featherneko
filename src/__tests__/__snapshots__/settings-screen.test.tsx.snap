@@ -1,0 +1,6033 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`SettingsScreen snapshot renders collapsed, then expanded with the streaming cache dialog: collapsed 1`] = `
+<View
+  className="flex-1 bg-[#0a0a0b]"
+>
+  <RCTScrollView
+    className="flex-1 bg-[#0a0a0b]"
+    contentContainerStyle={
+      {
+        "padding": 20,
+        "paddingBottom": 96,
+        "paddingTop": 80,
+      }
+    }
+  >
+    <View>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 0,
+            "textTransform": "uppercase",
+          }
+        }
+      >
+        Playback
+      </Text>
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "overflow": "hidden",
+            "paddingHorizontal": 12,
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "borderBottomColor": "#2d2f33",
+              "borderBottomWidth": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Autoplay next episode
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Continue to the next episode automatically
+              </Text>
+            </View>
+            <RCTSwitch
+              accessibilityLabel="Autoplay next episode"
+              accessibilityRole="switch"
+              onChange={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              onTintColor="#4a7c7c"
+              style={
+                {
+                  "alignSelf": "flex-start",
+                }
+              }
+              tintColor="#1c1e21"
+              value={true}
+            />
+          </View>
+        </View>
+        <View
+          style={
+            {
+              "borderBottomColor": "#2d2f33",
+              "borderBottomWidth": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Auto-skip intro/outro
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Skips openings and endings when available
+              </Text>
+            </View>
+            <RCTSwitch
+              accessibilityLabel="Auto-skip intro/outro"
+              accessibilityRole="switch"
+              onChange={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              onTintColor="#4a7c7c"
+              style={
+                {
+                  "alignSelf": "flex-start",
+                }
+              }
+              tintColor="#1c1e21"
+              value={false}
+            />
+          </View>
+        </View>
+        <View
+          style={
+            {
+              "borderBottomColor": "#2d2f33",
+              "borderBottomWidth": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Skip filler episodes
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Next episode and autoplay jump past filler on long series (data from animefillerlist.com)
+              </Text>
+            </View>
+            <RCTSwitch
+              accessibilityLabel="Skip filler episodes"
+              accessibilityRole="switch"
+              onChange={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              onTintColor="#4a7c7c"
+              style={
+                {
+                  "alignSelf": "flex-start",
+                }
+              }
+              tintColor="#1c1e21"
+              value={false}
+            />
+          </View>
+        </View>
+        <View
+          style={
+            {
+              "borderBottomColor": "#2d2f33",
+              "borderBottomWidth": 1,
+              "paddingVertical": 12,
+            }
+          }
+        >
+          <Text
+            style={
+              {
+                "color": "#f4f4f5",
+                "fontSize": 16,
+                "fontWeight": "600",
+              }
+            }
+          >
+            Default playback speed
+          </Text>
+          <View
+            style={
+              {
+                "flexDirection": "row",
+                "gap": 8,
+                "marginTop": 10,
+              }
+            }
+          >
+            <View
+              accessibilityLabel="Default speed 0.75x"
+              accessibilityRole="button"
+              accessibilityState={
+                {
+                  "busy": undefined,
+                  "checked": undefined,
+                  "disabled": undefined,
+                  "expanded": undefined,
+                  "selected": undefined,
+                }
+              }
+              accessibilityValue={
+                {
+                  "max": undefined,
+                  "min": undefined,
+                  "now": undefined,
+                  "text": undefined,
+                }
+              }
+              accessible={true}
+              collapsable={false}
+              focusable={true}
+              onClick={[Function]}
+              onResponderGrant={[Function]}
+              onResponderMove={[Function]}
+              onResponderRelease={[Function]}
+              onResponderTerminate={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              style={
+                {
+                  "alignItems": "center",
+                  "backgroundColor": "#1c1e21",
+                  "borderRadius": 12,
+                  "flex": 1,
+                  "opacity": 1,
+                  "paddingVertical": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 13,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                0.75
+                x
+              </Text>
+            </View>
+            <View
+              accessibilityLabel="Default speed 1x"
+              accessibilityRole="button"
+              accessibilityState={
+                {
+                  "busy": undefined,
+                  "checked": undefined,
+                  "disabled": undefined,
+                  "expanded": undefined,
+                  "selected": undefined,
+                }
+              }
+              accessibilityValue={
+                {
+                  "max": undefined,
+                  "min": undefined,
+                  "now": undefined,
+                  "text": undefined,
+                }
+              }
+              accessible={true}
+              collapsable={false}
+              focusable={true}
+              onClick={[Function]}
+              onResponderGrant={[Function]}
+              onResponderMove={[Function]}
+              onResponderRelease={[Function]}
+              onResponderTerminate={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              style={
+                {
+                  "alignItems": "center",
+                  "backgroundColor": "#4a7c7c",
+                  "borderRadius": 12,
+                  "flex": 1,
+                  "opacity": 1,
+                  "paddingVertical": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f0f9ff",
+                    "fontSize": 13,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                1
+                x
+              </Text>
+            </View>
+            <View
+              accessibilityLabel="Default speed 1.25x"
+              accessibilityRole="button"
+              accessibilityState={
+                {
+                  "busy": undefined,
+                  "checked": undefined,
+                  "disabled": undefined,
+                  "expanded": undefined,
+                  "selected": undefined,
+                }
+              }
+              accessibilityValue={
+                {
+                  "max": undefined,
+                  "min": undefined,
+                  "now": undefined,
+                  "text": undefined,
+                }
+              }
+              accessible={true}
+              collapsable={false}
+              focusable={true}
+              onClick={[Function]}
+              onResponderGrant={[Function]}
+              onResponderMove={[Function]}
+              onResponderRelease={[Function]}
+              onResponderTerminate={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              style={
+                {
+                  "alignItems": "center",
+                  "backgroundColor": "#1c1e21",
+                  "borderRadius": 12,
+                  "flex": 1,
+                  "opacity": 1,
+                  "paddingVertical": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 13,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                1.25
+                x
+              </Text>
+            </View>
+            <View
+              accessibilityLabel="Default speed 1.5x"
+              accessibilityRole="button"
+              accessibilityState={
+                {
+                  "busy": undefined,
+                  "checked": undefined,
+                  "disabled": undefined,
+                  "expanded": undefined,
+                  "selected": undefined,
+                }
+              }
+              accessibilityValue={
+                {
+                  "max": undefined,
+                  "min": undefined,
+                  "now": undefined,
+                  "text": undefined,
+                }
+              }
+              accessible={true}
+              collapsable={false}
+              focusable={true}
+              onClick={[Function]}
+              onResponderGrant={[Function]}
+              onResponderMove={[Function]}
+              onResponderRelease={[Function]}
+              onResponderTerminate={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              style={
+                {
+                  "alignItems": "center",
+                  "backgroundColor": "#1c1e21",
+                  "borderRadius": 12,
+                  "flex": 1,
+                  "opacity": 1,
+                  "paddingVertical": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 13,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                1.5
+                x
+              </Text>
+            </View>
+            <View
+              accessibilityLabel="Default speed 2x"
+              accessibilityRole="button"
+              accessibilityState={
+                {
+                  "busy": undefined,
+                  "checked": undefined,
+                  "disabled": undefined,
+                  "expanded": undefined,
+                  "selected": undefined,
+                }
+              }
+              accessibilityValue={
+                {
+                  "max": undefined,
+                  "min": undefined,
+                  "now": undefined,
+                  "text": undefined,
+                }
+              }
+              accessible={true}
+              collapsable={false}
+              focusable={true}
+              onClick={[Function]}
+              onResponderGrant={[Function]}
+              onResponderMove={[Function]}
+              onResponderRelease={[Function]}
+              onResponderTerminate={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              style={
+                {
+                  "alignItems": "center",
+                  "backgroundColor": "#1c1e21",
+                  "borderRadius": 12,
+                  "flex": 1,
+                  "opacity": 1,
+                  "paddingVertical": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 13,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                2
+                x
+              </Text>
+            </View>
+          </View>
+        </View>
+        <View
+          style={
+            {
+              "borderBottomColor": "#2d2f33",
+              "borderBottomWidth": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Subtitles on by default
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Turn captions on when a subtitle track exists
+              </Text>
+            </View>
+            <RCTSwitch
+              accessibilityLabel="Subtitles on by default"
+              accessibilityRole="switch"
+              onChange={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              onTintColor="#4a7c7c"
+              style={
+                {
+                  "alignSelf": "flex-start",
+                }
+              }
+              tintColor="#1c1e21"
+              value={true}
+            />
+          </View>
+        </View>
+        <View>
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Data saver
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Prefer lower quality to use less data
+              </Text>
+            </View>
+            <RCTSwitch
+              accessibilityLabel="Data saver"
+              accessibilityRole="switch"
+              onChange={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              onTintColor="#4a7c7c"
+              style={
+                {
+                  "alignSelf": "flex-start",
+                }
+              }
+              tintColor="#1c1e21"
+              value={false}
+            />
+          </View>
+        </View>
+      </View>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 20,
+            "textTransform": "uppercase",
+          }
+        }
+      >
+        Appearance
+      </Text>
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "overflow": "hidden",
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "paddingBottom": 4,
+              "paddingHorizontal": 16,
+              "paddingTop": 12,
+            }
+          }
+        >
+          <Text
+            style={
+              {
+                "color": "#f4f4f5",
+                "fontSize": 16,
+                "fontWeight": "600",
+              }
+            }
+          >
+            Title language
+          </Text>
+          <Text
+            style={
+              {
+                "color": "#a1a1aa",
+                "fontSize": 12,
+                "marginTop": 2,
+              }
+            }
+          >
+            How anime titles are shown everywhere. Falls back to the other language when missing.
+          </Text>
+          <View
+            style={
+              {
+                "flexDirection": "row",
+                "gap": 8,
+                "marginTop": 10,
+              }
+            }
+          >
+            <View
+              accessibilityLabel="Title language: English"
+              accessibilityRole="button"
+              accessibilityState={
+                {
+                  "busy": undefined,
+                  "checked": undefined,
+                  "disabled": undefined,
+                  "expanded": undefined,
+                  "selected": true,
+                }
+              }
+              accessibilityValue={
+                {
+                  "max": undefined,
+                  "min": undefined,
+                  "now": undefined,
+                  "text": undefined,
+                }
+              }
+              accessible={true}
+              collapsable={false}
+              focusable={true}
+              onClick={[Function]}
+              onResponderGrant={[Function]}
+              onResponderMove={[Function]}
+              onResponderRelease={[Function]}
+              onResponderTerminate={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              style={
+                {
+                  "alignItems": "center",
+                  "backgroundColor": "#4a7c7c",
+                  "borderRadius": 12,
+                  "flex": 1,
+                  "opacity": 1,
+                  "paddingVertical": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f0f9ff",
+                    "fontSize": 13,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                English
+              </Text>
+            </View>
+            <View
+              accessibilityLabel="Title language: Romaji (Japanese)"
+              accessibilityRole="button"
+              accessibilityState={
+                {
+                  "busy": undefined,
+                  "checked": undefined,
+                  "disabled": undefined,
+                  "expanded": undefined,
+                  "selected": false,
+                }
+              }
+              accessibilityValue={
+                {
+                  "max": undefined,
+                  "min": undefined,
+                  "now": undefined,
+                  "text": undefined,
+                }
+              }
+              accessible={true}
+              collapsable={false}
+              focusable={true}
+              onClick={[Function]}
+              onResponderGrant={[Function]}
+              onResponderMove={[Function]}
+              onResponderRelease={[Function]}
+              onResponderTerminate={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              style={
+                {
+                  "alignItems": "center",
+                  "backgroundColor": "#1c1e21",
+                  "borderRadius": 12,
+                  "flex": 1,
+                  "opacity": 1,
+                  "paddingVertical": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 13,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Romaji (Japanese)
+              </Text>
+            </View>
+          </View>
+        </View>
+        <View
+          className="flex-row gap-2"
+          style={
+            {
+              "padding": 16,
+            }
+          }
+        >
+          <View
+            accessibilityLabel="Theme: dark"
+            accessibilityRole="button"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": undefined,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onClick={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "alignItems": "center",
+                "backgroundColor": "#4a7c7c",
+                "borderRadius": 12,
+                "flex": 1,
+                "flexDirection": "row",
+                "justifyContent": "center",
+                "opacity": 1,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <FontAwesomeIcon
+              color="#f0f9ff"
+              icon="moon"
+              size={16}
+            />
+            <Text
+              style={
+                {
+                  "color": "#f0f9ff",
+                  "fontSize": 14,
+                  "fontWeight": "600",
+                  "marginLeft": 8,
+                }
+              }
+            >
+              Dark
+            </Text>
+          </View>
+          <View
+            accessibilityLabel="Theme: light"
+            accessibilityRole="button"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": undefined,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onClick={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "alignItems": "center",
+                "backgroundColor": "#1c1e21",
+                "borderRadius": 12,
+                "flex": 1,
+                "flexDirection": "row",
+                "justifyContent": "center",
+                "opacity": 1,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <FontAwesomeIcon
+              color="#71717a"
+              icon="sun"
+              size={16}
+            />
+            <Text
+              style={
+                {
+                  "color": "#a1a1aa",
+                  "fontSize": 14,
+                  "fontWeight": "600",
+                  "marginLeft": 8,
+                }
+              }
+            >
+              Light
+            </Text>
+          </View>
+          <View
+            accessibilityLabel="Theme: system"
+            accessibilityRole="button"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": undefined,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onClick={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "alignItems": "center",
+                "backgroundColor": "#1c1e21",
+                "borderRadius": 12,
+                "flex": 1,
+                "flexDirection": "row",
+                "justifyContent": "center",
+                "opacity": 1,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <FontAwesomeIcon
+              color="#71717a"
+              icon="mobile"
+              size={16}
+            />
+            <Text
+              style={
+                {
+                  "color": "#a1a1aa",
+                  "fontSize": 14,
+                  "fontWeight": "600",
+                  "marginLeft": 8,
+                }
+              }
+            >
+              System
+            </Text>
+          </View>
+        </View>
+      </View>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 20,
+            "textTransform": "uppercase",
+          }
+        }
+      >
+        Notifications
+      </Text>
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "overflow": "hidden",
+            "paddingHorizontal": 12,
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "borderBottomColor": "#2d2f33",
+              "borderBottomWidth": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                New episode alerts
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Get notified when episodes of anime you're watching or plan to watch air
+              </Text>
+            </View>
+            <RCTSwitch
+              accessibilityLabel="New episode alerts"
+              accessibilityRole="switch"
+              onChange={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              onTintColor="#4a7c7c"
+              style={
+                {
+                  "alignSelf": "flex-start",
+                }
+              }
+              tintColor="#1c1e21"
+              value={false}
+            />
+          </View>
+        </View>
+        <View>
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Alarm-style alerts
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Loud alert with sound and vibration, shown on the lock screen (Android). Applies to episode alerts and calendar reminders.
+              </Text>
+            </View>
+            <RCTSwitch
+              accessibilityLabel="Alarm-style alerts"
+              accessibilityRole="switch"
+              onChange={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              onTintColor="#4a7c7c"
+              style={
+                {
+                  "alignSelf": "flex-start",
+                }
+              }
+              tintColor="#1c1e21"
+              value={false}
+            />
+          </View>
+        </View>
+      </View>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 20,
+            "textTransform": "uppercase",
+          }
+        }
+      >
+        Discover
+      </Text>
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "overflow": "hidden",
+            "paddingHorizontal": 12,
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "borderBottomColor": "#2d2f33",
+              "borderBottomWidth": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Mature content (NSFW)
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Show the Ecchi genre in Search and allow Ecchi titles in Discover. Hide individual titles from your watchlist for privacy.
+              </Text>
+            </View>
+            <RCTSwitch
+              accessibilityLabel="Mature content (NSFW)"
+              accessibilityRole="switch"
+              onChange={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              onTintColor="#4a7c7c"
+              style={
+                {
+                  "alignSelf": "flex-start",
+                }
+              }
+              tintColor="#1c1e21"
+              value={false}
+            />
+          </View>
+        </View>
+        <View
+          accessibilityLabel="Your taste profile"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "opacity": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Your taste profile
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                See the genres and themes Discover recommends from, and edit your picks.
+              </Text>
+            </View>
+          </View>
+        </View>
+        <View
+          accessibilityLabel="Reset Discover taste"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "opacity": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#EF4444",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Reset Discover taste
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "rgba(239,68,68,0.8)",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Forget what Discover has learned. Your watchlist and history are kept.
+              </Text>
+            </View>
+          </View>
+        </View>
+      </View>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 20,
+            "textTransform": "uppercase",
+          }
+        }
+      >
+        Archive
+      </Text>
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "overflow": "hidden",
+            "paddingHorizontal": 12,
+          }
+        }
+      >
+        <View>
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Archive
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                A separate, locked space with its own library.
+              </Text>
+            </View>
+            <RCTSwitch
+              accessibilityLabel="Archive"
+              accessibilityRole="switch"
+              onChange={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              onTintColor="#4a7c7c"
+              style={
+                {
+                  "alignSelf": "flex-start",
+                }
+              }
+              tintColor="#1c1e21"
+              value={false}
+            />
+          </View>
+        </View>
+      </View>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 20,
+            "textTransform": "uppercase",
+          }
+        }
+      >
+        Cache & Data
+      </Text>
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "overflow": "hidden",
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "borderBottomColor": "#2d2f33",
+              "borderBottomWidth": 1,
+            }
+          }
+        >
+          <View
+            accessibilityLabel="Clear API cache"
+            accessibilityRole="button"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": undefined,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onClick={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "opacity": 1,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "gap": 12,
+                  "paddingHorizontal": 4,
+                  "paddingVertical": 12,
+                }
+              }
+            >
+              <View
+                style={
+                  {
+                    "alignItems": "center",
+                    "width": 24,
+                  }
+                }
+              >
+                <FontAwesomeIcon
+                  color="#71717a"
+                  icon="trash-can"
+                  size={18}
+                />
+              </View>
+              <View
+                style={
+                  {
+                    "flex": 1,
+                    "minWidth": 0,
+                  }
+                }
+              >
+                <Text
+                  style={
+                    {
+                      "color": "#f4f4f5",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                    }
+                  }
+                >
+                  Clear API cache
+                </Text>
+                <Text
+                  style={
+                    {
+                      "color": "#a1a1aa",
+                      "fontSize": 12,
+                      "lineHeight": 18,
+                      "marginTop": 2,
+                    }
+                  }
+                >
+                  Anime data and responses. 7 cached entries in 2 groups.
+                </Text>
+              </View>
+            </View>
+          </View>
+        </View>
+        <View
+          style={
+            {
+              "borderBottomColor": "#2d2f33",
+              "borderBottomWidth": 1,
+            }
+          }
+        >
+          <View
+            accessibilityLabel="Clear discovery cache"
+            accessibilityRole="button"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": undefined,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onClick={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "opacity": 1,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "gap": 12,
+                  "paddingHorizontal": 4,
+                  "paddingVertical": 12,
+                }
+              }
+            >
+              <View
+                style={
+                  {
+                    "alignItems": "center",
+                    "width": 24,
+                  }
+                }
+              >
+                <FontAwesomeIcon
+                  color="#71717a"
+                  icon="trash-can"
+                  size={18}
+                />
+              </View>
+              <View
+                style={
+                  {
+                    "flex": 1,
+                    "minWidth": 0,
+                  }
+                }
+              >
+                <Text
+                  style={
+                    {
+                      "color": "#f4f4f5",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                    }
+                  }
+                >
+                  Clear discovery cache
+                </Text>
+                <Text
+                  style={
+                    {
+                      "color": "#a1a1aa",
+                      "fontSize": 12,
+                      "lineHeight": 18,
+                      "marginTop": 2,
+                    }
+                  }
+                >
+                  Home feed and trending data only.
+                </Text>
+              </View>
+            </View>
+          </View>
+        </View>
+        <View
+          style={
+            {
+              "borderBottomColor": "#2d2f33",
+              "borderBottomWidth": 1,
+            }
+          }
+        >
+          <View
+            accessibilityLabel="Clear streaming cache"
+            accessibilityRole="button"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": undefined,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onClick={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "opacity": 1,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "gap": 12,
+                  "paddingHorizontal": 4,
+                  "paddingVertical": 12,
+                }
+              }
+            >
+              <View
+                style={
+                  {
+                    "alignItems": "center",
+                    "width": 24,
+                  }
+                }
+              >
+                <FontAwesomeIcon
+                  color="#71717a"
+                  icon="trash-can"
+                  size={18}
+                />
+              </View>
+              <View
+                style={
+                  {
+                    "flex": 1,
+                    "minWidth": 0,
+                  }
+                }
+              >
+                <Text
+                  style={
+                    {
+                      "color": "#f4f4f5",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                    }
+                  }
+                >
+                  Clear streaming cache
+                </Text>
+                <Text
+                  style={
+                    {
+                      "color": "#a1a1aa",
+                      "fontSize": 12,
+                      "lineHeight": 18,
+                      "marginTop": 2,
+                    }
+                  }
+                >
+                  Stream links, P2P torrent cache, and provider/ID mappings.
+                </Text>
+              </View>
+            </View>
+          </View>
+        </View>
+        <View
+          style={
+            {
+              "borderBottomColor": "#2d2f33",
+              "borderBottomWidth": 1,
+            }
+          }
+        >
+          <View
+            accessibilityLabel="Reset source health"
+            accessibilityRole="button"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": undefined,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onClick={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "opacity": 1,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "gap": 12,
+                  "paddingHorizontal": 4,
+                  "paddingVertical": 12,
+                }
+              }
+            >
+              <View
+                style={
+                  {
+                    "alignItems": "center",
+                    "width": 24,
+                  }
+                }
+              >
+                <FontAwesomeIcon
+                  color="#71717a"
+                  icon="trash-can"
+                  size={18}
+                />
+              </View>
+              <View
+                style={
+                  {
+                    "flex": 1,
+                    "minWidth": 0,
+                  }
+                }
+              >
+                <Text
+                  style={
+                    {
+                      "color": "#f4f4f5",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                    }
+                  }
+                >
+                  Reset source health
+                </Text>
+                <Text
+                  style={
+                    {
+                      "color": "#a1a1aa",
+                      "fontSize": 12,
+                      "lineHeight": 18,
+                      "marginTop": 2,
+                    }
+                  }
+                >
+                  Close tripped circuit breakers and clear request budgets.
+                </Text>
+              </View>
+            </View>
+          </View>
+        </View>
+        <View
+          accessibilityLabel="Clear all cached data"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "opacity": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "width": 24,
+                }
+              }
+            >
+              <FontAwesomeIcon
+                color="#EF4444"
+                icon="trash-can"
+                size={18}
+              />
+            </View>
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Clear all cached data
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Everything above plus saved stream picks. Keeps watch history and watchlist.
+              </Text>
+            </View>
+          </View>
+        </View>
+      </View>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 20,
+            "textTransform": "uppercase",
+          }
+        }
+      >
+        History
+      </Text>
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "overflow": "hidden",
+          }
+        }
+      >
+        <View
+          accessibilityLabel="Clear watch history"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "opacity": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "width": 24,
+                }
+              }
+            >
+              <FontAwesomeIcon
+                color="#71717a"
+                icon="trash-can"
+                size={18}
+              />
+            </View>
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Clear watch history & continue watching
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Does not remove your watchlist or API cache.
+              </Text>
+            </View>
+          </View>
+        </View>
+        <View
+          accessibilityLabel="Downloads"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "opacity": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "width": 24,
+                }
+              }
+            >
+              <FontAwesomeIcon
+                color="#4a7c7c"
+                icon="circle-down"
+                size={18}
+              />
+            </View>
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Downloads
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Episodes saved for offline viewing
+              </Text>
+            </View>
+          </View>
+        </View>
+        <View
+          accessibilityLabel="Backup and restore"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "opacity": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "width": 24,
+                }
+              }
+            >
+              <FontAwesomeIcon
+                color="#4a7c7c"
+                icon="floppy-disk"
+                size={18}
+              />
+            </View>
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Backup & restore
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Export or import your watchlist, history and settings
+              </Text>
+            </View>
+          </View>
+        </View>
+        <View
+          accessibilityLabel="Accounts and sync"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "opacity": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "width": 24,
+                }
+              }
+            >
+              <FontAwesomeIcon
+                color="#4a7c7c"
+                icon="arrows-rotate"
+                size={18}
+              />
+            </View>
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Accounts & sync
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Sync your watchlist and progress with AniList or MyAnimeList
+              </Text>
+            </View>
+          </View>
+        </View>
+      </View>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 20,
+            "textTransform": "uppercase",
+          }
+        }
+      >
+        Advanced
+      </Text>
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "overflow": "hidden",
+          }
+        }
+      >
+        <View
+          accessibilityLabel="Streaming and sources, collapsed"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "opacity": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "width": 24,
+                }
+              }
+            >
+              <FontAwesomeIcon
+                color="#4a7c7c"
+                icon="sliders"
+                size={18}
+              />
+            </View>
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Streaming & sources
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Engine, Debrid, torrents, direct providers
+              </Text>
+            </View>
+            <FontAwesomeIcon
+              color="#71717a"
+              icon="chevron-right"
+              size={12}
+            />
+          </View>
+        </View>
+      </View>
+      <View
+        style={
+          {
+            "height": 12,
+          }
+        }
+      />
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "overflow": "hidden",
+          }
+        }
+      >
+        <View
+          accessibilityLabel="Open advanced settings"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "opacity": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "width": 24,
+                }
+              }
+            >
+              <FontAwesomeIcon
+                color="#4a7c7c"
+                icon="server"
+                size={18}
+              />
+            </View>
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Advanced
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Server, cache insights
+              </Text>
+            </View>
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "gap": 6,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "fontWeight": "500",
+                  }
+                }
+              >
+                42% hit · 1.2k avoided
+              </Text>
+              <FontAwesomeIcon
+                color="#71717a"
+                icon="chevron-right"
+                size={12}
+              />
+            </View>
+          </View>
+        </View>
+      </View>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 20,
+            "textTransform": "uppercase",
+          }
+        }
+      >
+        App updates
+      </Text>
+      <Text>
+        APP_UPDATE_BLOCK
+      </Text>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 20,
+            "textTransform": "uppercase",
+          }
+        }
+      >
+        About
+      </Text>
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "padding": 14,
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "alignItems": "flex-start",
+              "flexDirection": "row",
+              "gap": 12,
+            }
+          }
+        >
+          <FontAwesomeIcon
+            color="#4a7c7c"
+            icon="circle-info"
+            size={18}
+          />
+          <View
+            style={
+              {
+                "flex": 1,
+              }
+            }
+          >
+            <Text
+              style={
+                {
+                  "color": "#f4f4f5",
+                  "fontSize": 16,
+                  "fontWeight": "600",
+                }
+              }
+            >
+              FeatherNeko
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#a1a1aa",
+                  "fontSize": 13,
+                  "lineHeight": 19,
+                  "marginTop": 6,
+                }
+              }
+            >
+              Discover anime, track your watchlist, and stream episodes. Data from AniList, MyAnimeList, and Kitsu.
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#71717a",
+                  "fontSize": 11,
+                  "marginTop": 10,
+                }
+              }
+            >
+              Version 
+              9.9.9
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#71717a",
+                  "fontSize": 11,
+                  "marginTop": 4,
+                }
+              }
+            >
+              Created by karuifeather.com
+            </Text>
+          </View>
+        </View>
+      </View>
+    </View>
+  </RCTScrollView>
+</View>
+`;
+
+exports[`SettingsScreen snapshot renders collapsed, then expanded with the streaming cache dialog: expanded-dialog 1`] = `
+<View
+  className="flex-1 bg-[#0a0a0b]"
+>
+  <RCTScrollView
+    className="flex-1 bg-[#0a0a0b]"
+    contentContainerStyle={
+      {
+        "padding": 20,
+        "paddingBottom": 96,
+        "paddingTop": 80,
+      }
+    }
+  >
+    <View>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 0,
+            "textTransform": "uppercase",
+          }
+        }
+      >
+        Playback
+      </Text>
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "overflow": "hidden",
+            "paddingHorizontal": 12,
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "borderBottomColor": "#2d2f33",
+              "borderBottomWidth": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Autoplay next episode
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Continue to the next episode automatically
+              </Text>
+            </View>
+            <RCTSwitch
+              accessibilityLabel="Autoplay next episode"
+              accessibilityRole="switch"
+              onChange={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              onTintColor="#4a7c7c"
+              style={
+                {
+                  "alignSelf": "flex-start",
+                }
+              }
+              tintColor="#1c1e21"
+              value={true}
+            />
+          </View>
+        </View>
+        <View
+          style={
+            {
+              "borderBottomColor": "#2d2f33",
+              "borderBottomWidth": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Auto-skip intro/outro
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Skips openings and endings when available
+              </Text>
+            </View>
+            <RCTSwitch
+              accessibilityLabel="Auto-skip intro/outro"
+              accessibilityRole="switch"
+              onChange={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              onTintColor="#4a7c7c"
+              style={
+                {
+                  "alignSelf": "flex-start",
+                }
+              }
+              tintColor="#1c1e21"
+              value={false}
+            />
+          </View>
+        </View>
+        <View
+          style={
+            {
+              "borderBottomColor": "#2d2f33",
+              "borderBottomWidth": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Skip filler episodes
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Next episode and autoplay jump past filler on long series (data from animefillerlist.com)
+              </Text>
+            </View>
+            <RCTSwitch
+              accessibilityLabel="Skip filler episodes"
+              accessibilityRole="switch"
+              onChange={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              onTintColor="#4a7c7c"
+              style={
+                {
+                  "alignSelf": "flex-start",
+                }
+              }
+              tintColor="#1c1e21"
+              value={false}
+            />
+          </View>
+        </View>
+        <View
+          style={
+            {
+              "borderBottomColor": "#2d2f33",
+              "borderBottomWidth": 1,
+              "paddingVertical": 12,
+            }
+          }
+        >
+          <Text
+            style={
+              {
+                "color": "#f4f4f5",
+                "fontSize": 16,
+                "fontWeight": "600",
+              }
+            }
+          >
+            Default playback speed
+          </Text>
+          <View
+            style={
+              {
+                "flexDirection": "row",
+                "gap": 8,
+                "marginTop": 10,
+              }
+            }
+          >
+            <View
+              accessibilityLabel="Default speed 0.75x"
+              accessibilityRole="button"
+              accessibilityState={
+                {
+                  "busy": undefined,
+                  "checked": undefined,
+                  "disabled": undefined,
+                  "expanded": undefined,
+                  "selected": undefined,
+                }
+              }
+              accessibilityValue={
+                {
+                  "max": undefined,
+                  "min": undefined,
+                  "now": undefined,
+                  "text": undefined,
+                }
+              }
+              accessible={true}
+              collapsable={false}
+              focusable={true}
+              onClick={[Function]}
+              onResponderGrant={[Function]}
+              onResponderMove={[Function]}
+              onResponderRelease={[Function]}
+              onResponderTerminate={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              style={
+                {
+                  "alignItems": "center",
+                  "backgroundColor": "#1c1e21",
+                  "borderRadius": 12,
+                  "flex": 1,
+                  "opacity": 1,
+                  "paddingVertical": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 13,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                0.75
+                x
+              </Text>
+            </View>
+            <View
+              accessibilityLabel="Default speed 1x"
+              accessibilityRole="button"
+              accessibilityState={
+                {
+                  "busy": undefined,
+                  "checked": undefined,
+                  "disabled": undefined,
+                  "expanded": undefined,
+                  "selected": undefined,
+                }
+              }
+              accessibilityValue={
+                {
+                  "max": undefined,
+                  "min": undefined,
+                  "now": undefined,
+                  "text": undefined,
+                }
+              }
+              accessible={true}
+              collapsable={false}
+              focusable={true}
+              onClick={[Function]}
+              onResponderGrant={[Function]}
+              onResponderMove={[Function]}
+              onResponderRelease={[Function]}
+              onResponderTerminate={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              style={
+                {
+                  "alignItems": "center",
+                  "backgroundColor": "#4a7c7c",
+                  "borderRadius": 12,
+                  "flex": 1,
+                  "opacity": 1,
+                  "paddingVertical": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f0f9ff",
+                    "fontSize": 13,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                1
+                x
+              </Text>
+            </View>
+            <View
+              accessibilityLabel="Default speed 1.25x"
+              accessibilityRole="button"
+              accessibilityState={
+                {
+                  "busy": undefined,
+                  "checked": undefined,
+                  "disabled": undefined,
+                  "expanded": undefined,
+                  "selected": undefined,
+                }
+              }
+              accessibilityValue={
+                {
+                  "max": undefined,
+                  "min": undefined,
+                  "now": undefined,
+                  "text": undefined,
+                }
+              }
+              accessible={true}
+              collapsable={false}
+              focusable={true}
+              onClick={[Function]}
+              onResponderGrant={[Function]}
+              onResponderMove={[Function]}
+              onResponderRelease={[Function]}
+              onResponderTerminate={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              style={
+                {
+                  "alignItems": "center",
+                  "backgroundColor": "#1c1e21",
+                  "borderRadius": 12,
+                  "flex": 1,
+                  "opacity": 1,
+                  "paddingVertical": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 13,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                1.25
+                x
+              </Text>
+            </View>
+            <View
+              accessibilityLabel="Default speed 1.5x"
+              accessibilityRole="button"
+              accessibilityState={
+                {
+                  "busy": undefined,
+                  "checked": undefined,
+                  "disabled": undefined,
+                  "expanded": undefined,
+                  "selected": undefined,
+                }
+              }
+              accessibilityValue={
+                {
+                  "max": undefined,
+                  "min": undefined,
+                  "now": undefined,
+                  "text": undefined,
+                }
+              }
+              accessible={true}
+              collapsable={false}
+              focusable={true}
+              onClick={[Function]}
+              onResponderGrant={[Function]}
+              onResponderMove={[Function]}
+              onResponderRelease={[Function]}
+              onResponderTerminate={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              style={
+                {
+                  "alignItems": "center",
+                  "backgroundColor": "#1c1e21",
+                  "borderRadius": 12,
+                  "flex": 1,
+                  "opacity": 1,
+                  "paddingVertical": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 13,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                1.5
+                x
+              </Text>
+            </View>
+            <View
+              accessibilityLabel="Default speed 2x"
+              accessibilityRole="button"
+              accessibilityState={
+                {
+                  "busy": undefined,
+                  "checked": undefined,
+                  "disabled": undefined,
+                  "expanded": undefined,
+                  "selected": undefined,
+                }
+              }
+              accessibilityValue={
+                {
+                  "max": undefined,
+                  "min": undefined,
+                  "now": undefined,
+                  "text": undefined,
+                }
+              }
+              accessible={true}
+              collapsable={false}
+              focusable={true}
+              onClick={[Function]}
+              onResponderGrant={[Function]}
+              onResponderMove={[Function]}
+              onResponderRelease={[Function]}
+              onResponderTerminate={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              style={
+                {
+                  "alignItems": "center",
+                  "backgroundColor": "#1c1e21",
+                  "borderRadius": 12,
+                  "flex": 1,
+                  "opacity": 1,
+                  "paddingVertical": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 13,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                2
+                x
+              </Text>
+            </View>
+          </View>
+        </View>
+        <View
+          style={
+            {
+              "borderBottomColor": "#2d2f33",
+              "borderBottomWidth": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Subtitles on by default
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Turn captions on when a subtitle track exists
+              </Text>
+            </View>
+            <RCTSwitch
+              accessibilityLabel="Subtitles on by default"
+              accessibilityRole="switch"
+              onChange={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              onTintColor="#4a7c7c"
+              style={
+                {
+                  "alignSelf": "flex-start",
+                }
+              }
+              tintColor="#1c1e21"
+              value={true}
+            />
+          </View>
+        </View>
+        <View>
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Data saver
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Prefer lower quality to use less data
+              </Text>
+            </View>
+            <RCTSwitch
+              accessibilityLabel="Data saver"
+              accessibilityRole="switch"
+              onChange={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              onTintColor="#4a7c7c"
+              style={
+                {
+                  "alignSelf": "flex-start",
+                }
+              }
+              tintColor="#1c1e21"
+              value={false}
+            />
+          </View>
+        </View>
+      </View>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 20,
+            "textTransform": "uppercase",
+          }
+        }
+      >
+        Appearance
+      </Text>
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "overflow": "hidden",
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "paddingBottom": 4,
+              "paddingHorizontal": 16,
+              "paddingTop": 12,
+            }
+          }
+        >
+          <Text
+            style={
+              {
+                "color": "#f4f4f5",
+                "fontSize": 16,
+                "fontWeight": "600",
+              }
+            }
+          >
+            Title language
+          </Text>
+          <Text
+            style={
+              {
+                "color": "#a1a1aa",
+                "fontSize": 12,
+                "marginTop": 2,
+              }
+            }
+          >
+            How anime titles are shown everywhere. Falls back to the other language when missing.
+          </Text>
+          <View
+            style={
+              {
+                "flexDirection": "row",
+                "gap": 8,
+                "marginTop": 10,
+              }
+            }
+          >
+            <View
+              accessibilityLabel="Title language: English"
+              accessibilityRole="button"
+              accessibilityState={
+                {
+                  "busy": undefined,
+                  "checked": undefined,
+                  "disabled": undefined,
+                  "expanded": undefined,
+                  "selected": true,
+                }
+              }
+              accessibilityValue={
+                {
+                  "max": undefined,
+                  "min": undefined,
+                  "now": undefined,
+                  "text": undefined,
+                }
+              }
+              accessible={true}
+              collapsable={false}
+              focusable={true}
+              onClick={[Function]}
+              onResponderGrant={[Function]}
+              onResponderMove={[Function]}
+              onResponderRelease={[Function]}
+              onResponderTerminate={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              style={
+                {
+                  "alignItems": "center",
+                  "backgroundColor": "#4a7c7c",
+                  "borderRadius": 12,
+                  "flex": 1,
+                  "opacity": 1,
+                  "paddingVertical": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f0f9ff",
+                    "fontSize": 13,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                English
+              </Text>
+            </View>
+            <View
+              accessibilityLabel="Title language: Romaji (Japanese)"
+              accessibilityRole="button"
+              accessibilityState={
+                {
+                  "busy": undefined,
+                  "checked": undefined,
+                  "disabled": undefined,
+                  "expanded": undefined,
+                  "selected": false,
+                }
+              }
+              accessibilityValue={
+                {
+                  "max": undefined,
+                  "min": undefined,
+                  "now": undefined,
+                  "text": undefined,
+                }
+              }
+              accessible={true}
+              collapsable={false}
+              focusable={true}
+              onClick={[Function]}
+              onResponderGrant={[Function]}
+              onResponderMove={[Function]}
+              onResponderRelease={[Function]}
+              onResponderTerminate={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              style={
+                {
+                  "alignItems": "center",
+                  "backgroundColor": "#1c1e21",
+                  "borderRadius": 12,
+                  "flex": 1,
+                  "opacity": 1,
+                  "paddingVertical": 10,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 13,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Romaji (Japanese)
+              </Text>
+            </View>
+          </View>
+        </View>
+        <View
+          className="flex-row gap-2"
+          style={
+            {
+              "padding": 16,
+            }
+          }
+        >
+          <View
+            accessibilityLabel="Theme: dark"
+            accessibilityRole="button"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": undefined,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onClick={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "alignItems": "center",
+                "backgroundColor": "#4a7c7c",
+                "borderRadius": 12,
+                "flex": 1,
+                "flexDirection": "row",
+                "justifyContent": "center",
+                "opacity": 1,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <FontAwesomeIcon
+              color="#f0f9ff"
+              icon="moon"
+              size={16}
+            />
+            <Text
+              style={
+                {
+                  "color": "#f0f9ff",
+                  "fontSize": 14,
+                  "fontWeight": "600",
+                  "marginLeft": 8,
+                }
+              }
+            >
+              Dark
+            </Text>
+          </View>
+          <View
+            accessibilityLabel="Theme: light"
+            accessibilityRole="button"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": undefined,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onClick={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "alignItems": "center",
+                "backgroundColor": "#1c1e21",
+                "borderRadius": 12,
+                "flex": 1,
+                "flexDirection": "row",
+                "justifyContent": "center",
+                "opacity": 1,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <FontAwesomeIcon
+              color="#71717a"
+              icon="sun"
+              size={16}
+            />
+            <Text
+              style={
+                {
+                  "color": "#a1a1aa",
+                  "fontSize": 14,
+                  "fontWeight": "600",
+                  "marginLeft": 8,
+                }
+              }
+            >
+              Light
+            </Text>
+          </View>
+          <View
+            accessibilityLabel="Theme: system"
+            accessibilityRole="button"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": undefined,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onClick={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "alignItems": "center",
+                "backgroundColor": "#1c1e21",
+                "borderRadius": 12,
+                "flex": 1,
+                "flexDirection": "row",
+                "justifyContent": "center",
+                "opacity": 1,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <FontAwesomeIcon
+              color="#71717a"
+              icon="mobile"
+              size={16}
+            />
+            <Text
+              style={
+                {
+                  "color": "#a1a1aa",
+                  "fontSize": 14,
+                  "fontWeight": "600",
+                  "marginLeft": 8,
+                }
+              }
+            >
+              System
+            </Text>
+          </View>
+        </View>
+      </View>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 20,
+            "textTransform": "uppercase",
+          }
+        }
+      >
+        Notifications
+      </Text>
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "overflow": "hidden",
+            "paddingHorizontal": 12,
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "borderBottomColor": "#2d2f33",
+              "borderBottomWidth": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                New episode alerts
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Get notified when episodes of anime you're watching or plan to watch air
+              </Text>
+            </View>
+            <RCTSwitch
+              accessibilityLabel="New episode alerts"
+              accessibilityRole="switch"
+              onChange={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              onTintColor="#4a7c7c"
+              style={
+                {
+                  "alignSelf": "flex-start",
+                }
+              }
+              tintColor="#1c1e21"
+              value={false}
+            />
+          </View>
+        </View>
+        <View>
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Alarm-style alerts
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Loud alert with sound and vibration, shown on the lock screen (Android). Applies to episode alerts and calendar reminders.
+              </Text>
+            </View>
+            <RCTSwitch
+              accessibilityLabel="Alarm-style alerts"
+              accessibilityRole="switch"
+              onChange={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              onTintColor="#4a7c7c"
+              style={
+                {
+                  "alignSelf": "flex-start",
+                }
+              }
+              tintColor="#1c1e21"
+              value={false}
+            />
+          </View>
+        </View>
+      </View>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 20,
+            "textTransform": "uppercase",
+          }
+        }
+      >
+        Discover
+      </Text>
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "overflow": "hidden",
+            "paddingHorizontal": 12,
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "borderBottomColor": "#2d2f33",
+              "borderBottomWidth": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Mature content (NSFW)
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Show the Ecchi genre in Search and allow Ecchi titles in Discover. Hide individual titles from your watchlist for privacy.
+              </Text>
+            </View>
+            <RCTSwitch
+              accessibilityLabel="Mature content (NSFW)"
+              accessibilityRole="switch"
+              onChange={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              onTintColor="#4a7c7c"
+              style={
+                {
+                  "alignSelf": "flex-start",
+                }
+              }
+              tintColor="#1c1e21"
+              value={false}
+            />
+          </View>
+        </View>
+        <View
+          accessibilityLabel="Your taste profile"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "opacity": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Your taste profile
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                See the genres and themes Discover recommends from, and edit your picks.
+              </Text>
+            </View>
+          </View>
+        </View>
+        <View
+          accessibilityLabel="Reset Discover taste"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "opacity": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#EF4444",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Reset Discover taste
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "rgba(239,68,68,0.8)",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Forget what Discover has learned. Your watchlist and history are kept.
+              </Text>
+            </View>
+          </View>
+        </View>
+      </View>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 20,
+            "textTransform": "uppercase",
+          }
+        }
+      >
+        Archive
+      </Text>
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "overflow": "hidden",
+            "paddingHorizontal": 12,
+          }
+        }
+      >
+        <View>
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Archive
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                A separate, locked space with its own library.
+              </Text>
+            </View>
+            <RCTSwitch
+              accessibilityLabel="Archive"
+              accessibilityRole="switch"
+              onChange={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              onTintColor="#4a7c7c"
+              style={
+                {
+                  "alignSelf": "flex-start",
+                }
+              }
+              tintColor="#1c1e21"
+              value={false}
+            />
+          </View>
+        </View>
+      </View>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 20,
+            "textTransform": "uppercase",
+          }
+        }
+      >
+        Cache & Data
+      </Text>
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "overflow": "hidden",
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "borderBottomColor": "#2d2f33",
+              "borderBottomWidth": 1,
+            }
+          }
+        >
+          <View
+            accessibilityLabel="Clear API cache"
+            accessibilityRole="button"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": undefined,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onClick={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "opacity": 1,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "gap": 12,
+                  "paddingHorizontal": 4,
+                  "paddingVertical": 12,
+                }
+              }
+            >
+              <View
+                style={
+                  {
+                    "alignItems": "center",
+                    "width": 24,
+                  }
+                }
+              >
+                <FontAwesomeIcon
+                  color="#71717a"
+                  icon="trash-can"
+                  size={18}
+                />
+              </View>
+              <View
+                style={
+                  {
+                    "flex": 1,
+                    "minWidth": 0,
+                  }
+                }
+              >
+                <Text
+                  style={
+                    {
+                      "color": "#f4f4f5",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                    }
+                  }
+                >
+                  Clear API cache
+                </Text>
+                <Text
+                  style={
+                    {
+                      "color": "#a1a1aa",
+                      "fontSize": 12,
+                      "lineHeight": 18,
+                      "marginTop": 2,
+                    }
+                  }
+                >
+                  Anime data and responses. 7 cached entries in 2 groups.
+                </Text>
+              </View>
+            </View>
+          </View>
+        </View>
+        <View
+          style={
+            {
+              "borderBottomColor": "#2d2f33",
+              "borderBottomWidth": 1,
+            }
+          }
+        >
+          <View
+            accessibilityLabel="Clear discovery cache"
+            accessibilityRole="button"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": undefined,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onClick={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "opacity": 1,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "gap": 12,
+                  "paddingHorizontal": 4,
+                  "paddingVertical": 12,
+                }
+              }
+            >
+              <View
+                style={
+                  {
+                    "alignItems": "center",
+                    "width": 24,
+                  }
+                }
+              >
+                <FontAwesomeIcon
+                  color="#71717a"
+                  icon="trash-can"
+                  size={18}
+                />
+              </View>
+              <View
+                style={
+                  {
+                    "flex": 1,
+                    "minWidth": 0,
+                  }
+                }
+              >
+                <Text
+                  style={
+                    {
+                      "color": "#f4f4f5",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                    }
+                  }
+                >
+                  Clear discovery cache
+                </Text>
+                <Text
+                  style={
+                    {
+                      "color": "#a1a1aa",
+                      "fontSize": 12,
+                      "lineHeight": 18,
+                      "marginTop": 2,
+                    }
+                  }
+                >
+                  Home feed and trending data only.
+                </Text>
+              </View>
+            </View>
+          </View>
+        </View>
+        <View
+          style={
+            {
+              "borderBottomColor": "#2d2f33",
+              "borderBottomWidth": 1,
+            }
+          }
+        >
+          <View
+            accessibilityLabel="Clear streaming cache"
+            accessibilityRole="button"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": undefined,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onClick={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "opacity": 1,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "gap": 12,
+                  "paddingHorizontal": 4,
+                  "paddingVertical": 12,
+                }
+              }
+            >
+              <View
+                style={
+                  {
+                    "alignItems": "center",
+                    "width": 24,
+                  }
+                }
+              >
+                <FontAwesomeIcon
+                  color="#71717a"
+                  icon="trash-can"
+                  size={18}
+                />
+              </View>
+              <View
+                style={
+                  {
+                    "flex": 1,
+                    "minWidth": 0,
+                  }
+                }
+              >
+                <Text
+                  style={
+                    {
+                      "color": "#f4f4f5",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                    }
+                  }
+                >
+                  Clear streaming cache
+                </Text>
+                <Text
+                  style={
+                    {
+                      "color": "#a1a1aa",
+                      "fontSize": 12,
+                      "lineHeight": 18,
+                      "marginTop": 2,
+                    }
+                  }
+                >
+                  Stream links, P2P torrent cache, and provider/ID mappings.
+                </Text>
+              </View>
+            </View>
+          </View>
+        </View>
+        <View
+          style={
+            {
+              "borderBottomColor": "#2d2f33",
+              "borderBottomWidth": 1,
+            }
+          }
+        >
+          <View
+            accessibilityLabel="Reset source health"
+            accessibilityRole="button"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": undefined,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onClick={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "opacity": 1,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "gap": 12,
+                  "paddingHorizontal": 4,
+                  "paddingVertical": 12,
+                }
+              }
+            >
+              <View
+                style={
+                  {
+                    "alignItems": "center",
+                    "width": 24,
+                  }
+                }
+              >
+                <FontAwesomeIcon
+                  color="#71717a"
+                  icon="trash-can"
+                  size={18}
+                />
+              </View>
+              <View
+                style={
+                  {
+                    "flex": 1,
+                    "minWidth": 0,
+                  }
+                }
+              >
+                <Text
+                  style={
+                    {
+                      "color": "#f4f4f5",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                    }
+                  }
+                >
+                  Reset source health
+                </Text>
+                <Text
+                  style={
+                    {
+                      "color": "#a1a1aa",
+                      "fontSize": 12,
+                      "lineHeight": 18,
+                      "marginTop": 2,
+                    }
+                  }
+                >
+                  Close tripped circuit breakers and clear request budgets.
+                </Text>
+              </View>
+            </View>
+          </View>
+        </View>
+        <View
+          accessibilityLabel="Clear all cached data"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "opacity": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "width": 24,
+                }
+              }
+            >
+              <FontAwesomeIcon
+                color="#EF4444"
+                icon="trash-can"
+                size={18}
+              />
+            </View>
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Clear all cached data
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Everything above plus saved stream picks. Keeps watch history and watchlist.
+              </Text>
+            </View>
+          </View>
+        </View>
+      </View>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 20,
+            "textTransform": "uppercase",
+          }
+        }
+      >
+        History
+      </Text>
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "overflow": "hidden",
+          }
+        }
+      >
+        <View
+          accessibilityLabel="Clear watch history"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "opacity": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "width": 24,
+                }
+              }
+            >
+              <FontAwesomeIcon
+                color="#71717a"
+                icon="trash-can"
+                size={18}
+              />
+            </View>
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Clear watch history & continue watching
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Does not remove your watchlist or API cache.
+              </Text>
+            </View>
+          </View>
+        </View>
+        <View
+          accessibilityLabel="Downloads"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "opacity": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "width": 24,
+                }
+              }
+            >
+              <FontAwesomeIcon
+                color="#4a7c7c"
+                icon="circle-down"
+                size={18}
+              />
+            </View>
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Downloads
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Episodes saved for offline viewing
+              </Text>
+            </View>
+          </View>
+        </View>
+        <View
+          accessibilityLabel="Backup and restore"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "opacity": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "width": 24,
+                }
+              }
+            >
+              <FontAwesomeIcon
+                color="#4a7c7c"
+                icon="floppy-disk"
+                size={18}
+              />
+            </View>
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Backup & restore
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Export or import your watchlist, history and settings
+              </Text>
+            </View>
+          </View>
+        </View>
+        <View
+          accessibilityLabel="Accounts and sync"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "opacity": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "width": 24,
+                }
+              }
+            >
+              <FontAwesomeIcon
+                color="#4a7c7c"
+                icon="arrows-rotate"
+                size={18}
+              />
+            </View>
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Accounts & sync
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Sync your watchlist and progress with AniList or MyAnimeList
+              </Text>
+            </View>
+          </View>
+        </View>
+      </View>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 20,
+            "textTransform": "uppercase",
+          }
+        }
+      >
+        Advanced
+      </Text>
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "overflow": "hidden",
+          }
+        }
+      >
+        <View
+          accessibilityLabel="Streaming and sources, expanded"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "opacity": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "width": 24,
+                }
+              }
+            >
+              <FontAwesomeIcon
+                color="#4a7c7c"
+                icon="sliders"
+                size={18}
+              />
+            </View>
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Streaming & sources
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Engine, Debrid, torrents, direct providers
+              </Text>
+            </View>
+            <FontAwesomeIcon
+              color="#71717a"
+              icon="chevron-down"
+              size={12}
+            />
+          </View>
+        </View>
+      </View>
+      <View>
+        <Text
+          style={
+            {
+              "color": "#71717a",
+              "fontSize": 12,
+              "fontWeight": "600",
+              "letterSpacing": 0.8,
+              "marginBottom": 10,
+              "marginTop": 20,
+              "textTransform": "uppercase",
+            }
+          }
+        >
+          Streaming engine
+        </Text>
+        <View
+          style={
+            {
+              "backgroundColor": "#141416",
+              "borderRadius": 12,
+              "overflow": "hidden",
+            }
+          }
+        >
+          <Text>
+            STREAMING_MODE_BLOCK
+          </Text>
+        </View>
+        <Text
+          style={
+            {
+              "color": "#71717a",
+              "fontSize": 12,
+              "fontWeight": "600",
+              "letterSpacing": 0.8,
+              "marginBottom": 10,
+              "marginTop": 20,
+              "textTransform": "uppercase",
+            }
+          }
+        >
+          Debrid & Torrents
+        </Text>
+        <View
+          style={
+            {
+              "backgroundColor": "#141416",
+              "borderRadius": 12,
+              "overflow": "hidden",
+            }
+          }
+        >
+          <Text>
+            DEBRID_BLOCK
+          </Text>
+          <Text>
+            TORRENT_BLOCK
+          </Text>
+        </View>
+        <Text
+          style={
+            {
+              "color": "#71717a",
+              "fontSize": 12,
+              "fontWeight": "600",
+              "letterSpacing": 0.8,
+              "marginBottom": 10,
+              "marginTop": 20,
+              "textTransform": "uppercase",
+            }
+          }
+        >
+          Direct Streaming Providers
+        </Text>
+        <View
+          style={
+            {
+              "backgroundColor": "#141416",
+              "borderRadius": 12,
+              "overflow": "hidden",
+            }
+          }
+        >
+          <Text>
+            DIRECT_BLOCK
+          </Text>
+        </View>
+      </View>
+      <View
+        style={
+          {
+            "height": 12,
+          }
+        }
+      />
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "overflow": "hidden",
+          }
+        }
+      >
+        <View
+          accessibilityLabel="Open advanced settings"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onClick={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "opacity": 1,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "paddingHorizontal": 4,
+                "paddingVertical": 12,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "width": 24,
+                }
+              }
+            >
+              <FontAwesomeIcon
+                color="#4a7c7c"
+                icon="server"
+                size={18}
+              />
+            </View>
+            <View
+              style={
+                {
+                  "flex": 1,
+                  "minWidth": 0,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#f4f4f5",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Advanced
+              </Text>
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "lineHeight": 18,
+                    "marginTop": 2,
+                  }
+                }
+              >
+                Server, cache insights
+              </Text>
+            </View>
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "gap": 6,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#a1a1aa",
+                    "fontSize": 12,
+                    "fontWeight": "500",
+                  }
+                }
+              >
+                42% hit · 1.2k avoided
+              </Text>
+              <FontAwesomeIcon
+                color="#71717a"
+                icon="chevron-right"
+                size={12}
+              />
+            </View>
+          </View>
+        </View>
+      </View>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 20,
+            "textTransform": "uppercase",
+          }
+        }
+      >
+        App updates
+      </Text>
+      <Text>
+        APP_UPDATE_BLOCK
+      </Text>
+      <Text
+        style={
+          {
+            "color": "#71717a",
+            "fontSize": 12,
+            "fontWeight": "600",
+            "letterSpacing": 0.8,
+            "marginBottom": 10,
+            "marginTop": 20,
+            "textTransform": "uppercase",
+          }
+        }
+      >
+        About
+      </Text>
+      <View
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderRadius": 12,
+            "padding": 14,
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "alignItems": "flex-start",
+              "flexDirection": "row",
+              "gap": 12,
+            }
+          }
+        >
+          <FontAwesomeIcon
+            color="#4a7c7c"
+            icon="circle-info"
+            size={18}
+          />
+          <View
+            style={
+              {
+                "flex": 1,
+              }
+            }
+          >
+            <Text
+              style={
+                {
+                  "color": "#f4f4f5",
+                  "fontSize": 16,
+                  "fontWeight": "600",
+                }
+              }
+            >
+              FeatherNeko
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#a1a1aa",
+                  "fontSize": 13,
+                  "lineHeight": 19,
+                  "marginTop": 6,
+                }
+              }
+            >
+              Discover anime, track your watchlist, and stream episodes. Data from AniList, MyAnimeList, and Kitsu.
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#71717a",
+                  "fontSize": 11,
+                  "marginTop": 10,
+                }
+              }
+            >
+              Version 
+              9.9.9
+            </Text>
+            <Text
+              style={
+                {
+                  "color": "#71717a",
+                  "fontSize": 11,
+                  "marginTop": 4,
+                }
+              }
+            >
+              Created by karuifeather.com
+            </Text>
+          </View>
+        </View>
+      </View>
+    </View>
+  </RCTScrollView>
+  <Modal
+    animationType="fade"
+    onRequestClose={[Function]}
+    transparent={true}
+    visible={true}
+  >
+    <View
+      accessibilityState={
+        {
+          "busy": undefined,
+          "checked": undefined,
+          "disabled": undefined,
+          "expanded": undefined,
+          "selected": undefined,
+        }
+      }
+      accessibilityValue={
+        {
+          "max": undefined,
+          "min": undefined,
+          "now": undefined,
+          "text": undefined,
+        }
+      }
+      accessible={true}
+      collapsable={false}
+      focusable={true}
+      onBlur={[Function]}
+      onClick={[Function]}
+      onFocus={[Function]}
+      onResponderGrant={[Function]}
+      onResponderMove={[Function]}
+      onResponderRelease={[Function]}
+      onResponderTerminate={[Function]}
+      onResponderTerminationRequest={[Function]}
+      onStartShouldSetResponder={[Function]}
+      style={
+        {
+          "alignItems": "center",
+          "backgroundColor": "rgba(0,0,0,0.65)",
+          "flex": 1,
+          "justifyContent": "center",
+          "padding": 24,
+        }
+      }
+    >
+      <View
+        accessibilityState={
+          {
+            "busy": undefined,
+            "checked": undefined,
+            "disabled": undefined,
+            "expanded": undefined,
+            "selected": undefined,
+          }
+        }
+        accessibilityValue={
+          {
+            "max": undefined,
+            "min": undefined,
+            "now": undefined,
+            "text": undefined,
+          }
+        }
+        accessible={true}
+        collapsable={false}
+        focusable={true}
+        onBlur={[Function]}
+        onClick={[Function]}
+        onFocus={[Function]}
+        onResponderGrant={[Function]}
+        onResponderMove={[Function]}
+        onResponderRelease={[Function]}
+        onResponderTerminate={[Function]}
+        onResponderTerminationRequest={[Function]}
+        onStartShouldSetResponder={[Function]}
+        style={
+          {
+            "backgroundColor": "#141416",
+            "borderColor": "#2d2f33",
+            "borderRadius": 12,
+            "borderWidth": 1,
+            "maxWidth": 360,
+            "padding": 20,
+            "width": "100%",
+          }
+        }
+      >
+        <Text
+          style={
+            {
+              "color": "#f4f4f5",
+              "fontSize": 17,
+              "fontWeight": "700",
+            }
+          }
+        >
+          Clear streaming cache
+        </Text>
+        <Text
+          style={
+            {
+              "color": "#a1a1aa",
+              "fontSize": 14,
+              "lineHeight": 20,
+              "marginTop": 8,
+            }
+          }
+        >
+          Clear cached stream links, torrent results, and direct provider mappings?
+        </Text>
+        <View
+          style={
+            {
+              "flexDirection": "row",
+              "gap": 10,
+              "justifyContent": "flex-end",
+              "marginTop": 20,
+            }
+          }
+        >
+          <View
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": false,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onClick={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "backgroundColor": "#1c1e21",
+                "borderRadius": 12,
+                "opacity": 1,
+                "paddingHorizontal": 16,
+                "paddingVertical": 10,
+              }
+            }
+          >
+            <Text
+              style={
+                {
+                  "color": "#a1a1aa",
+                  "fontSize": 14,
+                  "fontWeight": "600",
+                }
+              }
+            >
+              Cancel
+            </Text>
+          </View>
+          <View
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": false,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onClick={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "backgroundColor": "#4a7c7c",
+                "borderRadius": 12,
+                "opacity": 1,
+                "paddingHorizontal": 18,
+                "paddingVertical": 10,
+              }
+            }
+          >
+            <Text
+              style={
+                {
+                  "color": "#fff",
+                  "fontSize": 14,
+                  "fontWeight": "600",
+                }
+              }
+            >
+              Clear
+            </Text>
+          </View>
+        </View>
+      </View>
+    </View>
+  </Modal>
+</View>
+`;
