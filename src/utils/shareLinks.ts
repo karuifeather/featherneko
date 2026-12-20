@@ -20,11 +20,11 @@ export function animeWebLink(ids: { malId?: number | null; anilistId?: number | 
   return null;
 }
 
+/** For React Native's Share.share. Links live in `message` only: Android ignores `url`, and
+ * setting it on iOS as well shows the link twice in some share targets. */
 export interface ShareContent {
   title: string;
   message: string;
-  /** iOS only (Android ignores it, so everything is also in `message`). */
-  url?: string;
 }
 
 export function buildAnimeShare(input: {
@@ -41,7 +41,7 @@ export function buildAnimeShare(input: {
   const lines = [heading];
   if (web) lines.push(web);
   lines.push(`Open in FeatherNeko: ${animeDeepLink(input.malId)}`);
-  return { title: heading, message: lines.join('\n'), ...(web ? { url: web } : {}) };
+  return { title: heading, message: lines.join('\n') };
 }
 
 /**

@@ -24,7 +24,6 @@ describe('buildAnimeShare', () => {
   it('puts title and both links in the message', () => {
     const s = buildAnimeShare({ title: 'Frieren', malId: 52991, anilistId: 154587 });
     expect(s.title).toBe('Frieren');
-    expect(s.url).toBe('https://anilist.co/anime/154587');
     expect(s.message).toBe(
       'Frieren\nhttps://anilist.co/anime/154587\nOpen in FeatherNeko: featherneko://anime/details/52991'
     );
@@ -33,7 +32,6 @@ describe('buildAnimeShare', () => {
   it('uses the MAL page for MAL-only entries', () => {
     const s = buildAnimeShare({ title: 'X', malId: 7 });
     expect(s.message).toContain('https://myanimelist.net/anime/7');
-    expect(s.url).toBe('https://myanimelist.net/anime/7');
   });
 
   it('prefixes the episode', () => {
