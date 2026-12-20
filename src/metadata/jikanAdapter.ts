@@ -31,7 +31,9 @@ export interface JikanAnime {
   type?: string | null;
   status?: string | null;
   year?: number | null;
+  season?: string | null;
   genres?: { name?: string | null }[] | null;
+  themes?: { name?: string | null }[] | null;
   aired?: {
     prop?: {
       from?: {
@@ -63,6 +65,71 @@ const STATUS: Record<string, string> = {
   "currently airing": "RELEASING",
   "not yet aired": "NOT_YET_RELEASED",
 };
+
+const SEASONS = ["WINTER", "SPRING", "SUMMER", "FALL"] as const;
+/** First month of each season (the app's convention: WINTER = Jan-Mar, see getSeasonsDynamic). */
+const SEASON_START_MONTH: Record<string, number> = {
+  WINTER: 1,
+  SPRING: 4,
+  SUMMER: 7,
+  FALL: 10,
+};
+
+/** MAL renamed some genres; MAL "themes" that AniList lists as genres count as genres. */
+const GENRE_RENAME: Record<string, string> = { Suspense: "Thriller" };
+const THEMES_AS_GENRES = new Set([
+  "Mecha",
+  "Music",
+  "Psychological",
+  "Mahou Shoujo",
+]);
+
+/**
+ * AniList genre name -> Jikan (MAL) genre id for `/anime?genres=`. MAL files Mecha, Music,
+ * Psychological and Mahou Shoujo as themes; the genres parameter accepts their ids too.
+ */
+export const JIKAN_GENRE_IDS: Record<string, number> = {
+  Action: 1,
+  Adventure: 2,
+  Comedy: 4,
+  Drama: 8,
+  Ecchi: 9,
+  Fantasy: 10,
+  Horror: 14,
+  "Mahou Shoujo": 66,
+  Mecha: 18,
+  Music: 19,
+  Mystery: 7,
+  Psychological: 40,
+  Romance: 22,
+  "Sci-Fi": 24,
+  "Slice of Life": 36,
+  Sports: 30,
+  Supernatural: 37,
+  Thriller: 41,
+};
+
+function seasonOf(a: JikanAnime): string | null {
+  const named = a.season?.toUpperCase();
+  if (named && (SEASONS as readonly string[]).includes(named)) return named;
+  const month = a.aired?.prop?.from?.month;
+  return month != null && month >= 1 && month <= 12
+    ? SEASONS[Math.floor((month - 1) / 3)]
+    : null;
+}
+
+function genresOf(a: JikanAnime): string[] {
+  const out: string[] = [];
+  for (const g of a.genres ?? []) {
+    const name = g?.name ? (GENRE_RENAME[g.name] ?? g.name) : null;
+    if (name && !out.includes(name)) out.push(name);
+  }
+  for (const t of a.themes ?? []) {
+    if (t?.name && THEMES_AS_GENRES.has(t.name) && !out.includes(t.name))
+      out.push(t.name);
+  }
+  return out;
+}
 
 const toDate = (
   d:
@@ -101,9 +168,8 @@ export function fromJikanAnime(
       : null,
     status: a.status ? (STATUS[a.status.toLowerCase()] ?? null) : null,
     seasonYear: a.year ?? a.aired?.prop?.from?.year ?? null,
-    genres: (a.genres ?? [])
-      .map((g) => g?.name)
-      .filter((g): g is string => !!g),
+    season: seasonOf(a),
+    genres: genresOf(a),
     nextAiring: null,
     provider: "jikan",
   };
@@ -149,42 +215,101 @@ const SEARCH_STATUS: Record<string, string> = {
   FINISHED: "complete",
   NOT_YET_RELEASED: "upcoming",
 };
+/** TV_SHORT has no MAL type: searched as TV and not narrowed further. */
 const SEARCH_TYPE: Record<string, string> = {
   TV: "tv",
+  TV_SHORT: "tv",
   MOVIE: "movie",
   OVA: "ova",
   ONA: "ona",
   SPECIAL: "special",
+  MUSIC: "music",
 };
 
-/** Jikan search URL path. Season / genre filters have no direct Jikan equivalent and are dropped. */
-export function jikanSearchPath(query: string, filters: SearchFilters): string {
-  const p = new URLSearchParams({ sfw: "true", limit: "25" });
+export interface JikanSearchPlan {
+  path: string;
+  /** Filters Jikan can't express: applied to the normalized results (see matchesFilters). */
+  clientFilters: SearchFilters;
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/**
+ * How a search maps onto Jikan. A browse by season + year (no query, genre or status) uses
+ * /seasons/{year}/{season}; everything else uses /anime with type / status / genres params and a
+ * start_date lower bound (Jikan's end_date bounds the *end* of airing, which would drop shows
+ * still airing, so the upper bound and season are checked on the results instead).
+ */
+export function planJikanSearch(
+  query: string,
+  filters: SearchFilters,
+): JikanSearchPlan {
   const q = query.trim();
+  const season = filters.season ? filters.season.toUpperCase() : null;
+  const knownSeason = season && SEASON_START_MONTH[season] ? season : null;
+  const year = filters.year || null;
+  const type = filters.format ? SEARCH_TYPE[filters.format] : undefined;
+  const clientFilters: SearchFilters = {};
+
+  if (!q && year && knownSeason && !filters.genre && !filters.status) {
+    const p = new URLSearchParams({ sfw: "true", limit: "25" });
+    if (type) p.set("filter", type);
+    else if (filters.format) clientFilters.format = filters.format;
+    return {
+      path: `/seasons/${year}/${knownSeason.toLowerCase()}?${p.toString()}`,
+      clientFilters,
+    };
+  }
+
+  const p = new URLSearchParams({ sfw: "true", limit: "25" });
   if (q) p.set("q", q);
   else {
     p.set("order_by", "members");
     p.set("sort", "desc");
   }
-  if (filters.format && SEARCH_TYPE[filters.format])
-    p.set("type", SEARCH_TYPE[filters.format]);
-  if (filters.status && SEARCH_STATUS[filters.status])
-    p.set("status", SEARCH_STATUS[filters.status]);
-  if (filters.year) {
-    p.set("start_date", `${filters.year}-01-01`);
-    p.set("end_date", `${filters.year}-12-31`);
+  if (type) p.set("type", type);
+  else if (filters.format) clientFilters.format = filters.format;
+  if (filters.status) {
+    if (SEARCH_STATUS[filters.status])
+      p.set("status", SEARCH_STATUS[filters.status]);
+    else clientFilters.status = filters.status;
   }
-  return `/anime?${p.toString()}`;
+  if (filters.genre) {
+    const id = JIKAN_GENRE_IDS[filters.genre];
+    if (id) p.set("genres", String(id));
+    else clientFilters.genre = filters.genre;
+  }
+  if (year) {
+    const month = knownSeason ? SEASON_START_MONTH[knownSeason] : 1;
+    p.set("start_date", `${year}-${pad(month)}-01`);
+    clientFilters.year = year;
+  }
+  if (season) clientFilters.season = season;
+  return { path: `/anime?${p.toString()}`, clientFilters };
+}
+
+/** Jikan search URL path (see planJikanSearch). */
+export function jikanSearchPath(query: string, filters: SearchFilters): string {
+  return planJikanSearch(query, filters).path;
+}
+
+/** Does a normalized record satisfy the given filters? Unknown values never match. */
+export function matchesFilters(m: MediaSummary, f: SearchFilters): boolean {
+  if (f.year && m.seasonYear !== f.year) return false;
+  if (f.season && m.season !== f.season.toUpperCase()) return false;
+  if (f.format && m.format !== f.format) return false;
+  if (f.status && m.status !== f.status) return false;
+  if (f.genre && !m.genres.includes(f.genre)) return false;
+  return true;
 }
 
 export async function jikanSearch(
   query: string,
   filters: SearchFilters,
 ): Promise<MediaSummary[]> {
-  const body = await getJson<{ data?: JikanAnime[] }>(
-    jikanSearchPath(query, filters),
-  );
-  return mapList(body?.data);
+  const { path, clientFilters } = planJikanSearch(query, filters);
+  const body = await getJson<{ data?: JikanAnime[] }>(path);
+  return mapList(body?.data).filter((m) => matchesFilters(m, clientFilters));
 }
 
 /** A reduced Home feed from MAL lists (AniList's trending has no MAL equivalent: top airing). */

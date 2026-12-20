@@ -42,6 +42,8 @@ export interface MediaSummary {
   /** AniList vocabulary: FINISHED, RELEASING, NOT_YET_RELEASED, CANCELLED, HIATUS. */
   status: string | null;
   seasonYear: number | null;
+  /** AniList vocabulary: WINTER, SPRING, SUMMER, FALL. Optional: not every adapter knows it. */
+  season?: string | null;
   genres: string[];
   nextAiring: { episode: number; airingAt: number } | null;
   /** Which provider produced the record. */

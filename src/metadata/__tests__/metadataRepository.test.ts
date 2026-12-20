@@ -43,9 +43,13 @@ import {
   mapAnilistHomeFeed,
 } from "../anilistAdapter";
 import {
+  JIKAN_GENRE_IDS,
   fromJikanAnime,
   jikanHomeFeed,
+  jikanSearch,
   jikanSearchPath,
+  matchesFilters,
+  planJikanSearch,
 } from "../jikanAdapter";
 import { mapKitsuSearch } from "../kitsuAdapter";
 import {
@@ -171,6 +175,70 @@ describe("adapters", () => {
     expect(path).toContain("start_date=2023-01-01");
     expect(path).toContain("sfw=true");
     expect(jikanSearchPath("", {})).toContain("order_by=members");
+  });
+
+  it("maps season and genre filters onto Jikan params", () => {
+    const path = jikanSearchPath("mecha show", {
+      year: 2023,
+      season: "FALL",
+      genre: "Mecha",
+      format: "MUSIC",
+    });
+    const p = new URLSearchParams(path.split("?")[1]);
+    expect(path.startsWith("/anime?")).toBe(true);
+    expect(p.get("genres")).toBe(String(JIKAN_GENRE_IDS.Mecha));
+    expect(p.get("start_date")).toBe("2023-10-01");
+    // end_date bounds the end of airing on Jikan: never sent (would drop airing shows).
+    expect(p.has("end_date")).toBe(false);
+    expect(p.get("type")).toBe("music");
+    expect(
+      planJikanSearch("mecha show", { year: 2023, season: "FALL" })
+        .clientFilters,
+    ).toEqual({ year: 2023, season: "FALL" });
+    expect(JIKAN_GENRE_IDS.Thriller).toBe(41);
+  });
+
+  it("uses /seasons/{year}/{season} when only season filters apply", () => {
+    expect(
+      jikanSearchPath("", { year: 2024, season: "SPRING", format: "TV" }),
+    ).toBe("/seasons/2024/spring?sfw=true&limit=25&filter=tv");
+    const plan = planJikanSearch("", { year: 2024, season: "SPRING" });
+    expect(plan.path).toBe("/seasons/2024/spring?sfw=true&limit=25");
+    expect(plan.clientFilters).toEqual({});
+    // A query or a genre / status filter needs /anime.
+    expect(jikanSearchPath("x", { year: 2024, season: "SPRING" })).toMatch(
+      /^\/anime\?/,
+    );
+    expect(
+      jikanSearchPath("", { year: 2024, season: "SPRING", genre: "Action" }),
+    ).toMatch(/^\/anime\?.*genres=1/);
+  });
+
+  it("keeps filters Jikan can't express for the client side", () => {
+    expect(planJikanSearch("", { season: "WINTER" }).clientFilters).toEqual({
+      season: "WINTER",
+    });
+    expect(
+      planJikanSearch("", { status: "HIATUS", genre: "Isekai" }).clientFilters,
+    ).toEqual({ status: "HIATUS", genre: "Isekai" });
+  });
+
+  it("normalizes Jikan season and theme genres for client-side filtering", () => {
+    const m = fromJikanAnime({
+      mal_id: 1,
+      season: null,
+      aired: { prop: { from: { year: 2024, month: 11, day: 2 } } },
+      genres: [{ name: "Action" }, { name: "Suspense" }],
+      themes: [{ name: "Mecha" }, { name: "School" }],
+    })!;
+    expect(m.season).toBe("FALL");
+    expect(m.genres).toEqual(["Action", "Thriller", "Mecha"]);
+    expect(
+      matchesFilters(m, { season: "FALL", year: 2024, genre: "Mecha" }),
+    ).toBe(true);
+    expect(matchesFilters(m, { season: "SPRING" })).toBe(false);
+    expect(matchesFilters(m, { genre: "Romance" })).toBe(false);
+    expect(matchesFilters(m, { status: "HIATUS" })).toBe(false);
   });
 
   it("maps Kitsu search hits to MAL ids through included mappings", () => {
@@ -414,6 +482,20 @@ describe("loadDetails", () => {
     mockLoadAnimeDetails.mockRejectedValue(err);
     mockFetch.mockRejectedValue(new Error("down"));
     await expect(loadDetails(1)).rejects.toBe(err);
+  });
+});
+
+describe("jikanSearch", () => {
+  it("drops results that miss a client-side filter", async () => {
+    mockFetch.mockResolvedValue(
+      jikanBody([
+        { ...FRIEREN_JIKAN, mal_id: 1, season: "fall", year: 2023 },
+        { ...FRIEREN_JIKAN, mal_id: 2, season: "winter", year: 2023 },
+      ]),
+    );
+    const out = await jikanSearch("frieren", { year: 2023, season: "FALL" });
+    expect(out.map((m) => m.malId)).toEqual([1]);
+    expect(mockFetch.mock.calls[0][0]).toContain("start_date=2023-10-01");
   });
 });
 
