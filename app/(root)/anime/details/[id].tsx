@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
-import { View, Text, ActivityIndicator, Animated, BackHandler } from 'react-native';
+import { View, Text, ActivityIndicator, Animated, BackHandler, Share } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useStartWatching } from '@/context/player-session';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -36,6 +36,7 @@ import { STABLE_NS, VOLATILE_NS, stableKey, volatileKey } from '@/cache/query/ba
 import { detailsFromLegacy, loadDetails, readCachedDetails } from '@/metadata';
 import { titleFields } from '@/utils/displayTitle';
 import { useDisplayTitle } from '@/hooks/useDisplayTitle';
+import { buildAnimeShare } from '@/utils/shareLinks';
 
 const TAB_BAR_HEIGHT = 57;
 
@@ -356,6 +357,13 @@ export default function AnimeDetailsScreen() {
             genres={details?.genres ?? []}
             inWatchlist={inWatchlist}
             onBack={handleBack}
+            onShare={() => {
+              const malId = details?.malId;
+              if (!malId) return;
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              // Web without navigator.share rejects; nothing useful to show then.
+              Share.share(buildAnimeShare({ title, malId, anilistId: details?.anilistId })).catch(() => {});
+            }}
             watchLabel={notYetReleased ? (releaseDate ? `Releases ${releaseDate}` : 'Not yet released') : watchCta.label}
             watchDisabled={notYetReleased}
             watchLoading={!selectedIsCurrent}

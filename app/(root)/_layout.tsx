@@ -6,7 +6,13 @@ import { PlayerSessionProvider, usePlayerSession } from '@/context/player-sessio
 import { useThemeColors } from '@/hooks/useThemeColors';
 import { A11yFocusLayout } from '@/components/a11y-focus-layout';
 import PlayerHost from '@/components/player-host';
-import { Stack, useSegments } from 'expo-router';
+import { Redirect, Stack, useSegments } from 'expo-router';
+import { useSelector } from 'react-redux';
+import type { RootState } from '@/state/store';
+
+// A deep link (featherneko://anime/details/<id>) can open a nested screen on cold start; keep the
+// tabs underneath it so back lands on Home instead of closing the app.
+export const unstable_settings = { initialRouteName: '(tabs)' };
 
 /** Mini player card height (76) + its 8px gap above the bottom inset + a little air. */
 const MINI_PLAYER_RESERVE = 88;
@@ -40,6 +46,9 @@ function MiniPlayerSafeStack({ children }: { children: React.ReactNode }) {
 /** Root (main app) layout. No SafeAreaView here — content can render edge-to-edge;
  * individual screens/header/tab bar apply safe-area insets where needed. */
 export default function RootLayout() {
+  // Deep links skip app/index.tsx; send people who never finished onboarding there first.
+  const hasSeenOnboarding = useSelector((s: RootState) => s.user?.hasSeenOnboarding === true);
+  if (!hasSeenOnboarding) return <Redirect href="/onboarding" />;
   return (
     <SelectedAnimeProvider>
       <EpisodeProvider>
