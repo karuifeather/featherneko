@@ -7532,6 +7532,7 @@ __metadata:
     react-native-browser-polyfill: "npm:^0.1.2"
     react-native-dotenv: "npm:^3.4.11"
     react-native-gesture-handler: "npm:~3.3.0"
+    react-native-google-cast: "npm:^4.9.1"
     react-native-reanimated: "npm:4.7.1"
     react-native-safe-area-context: "npm:~5.11.1"
     react-native-screens: "npm:~4.31.0"
@@ -11749,6 +11750,16 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: 10c0/6a710722f59eca293e2ff30852cbaf8fb4705712068c9ebb4d1d9d737cda61f175b2b0b452c9fab322d9e14efae3b6d0ab7c884439125b7f5cfb57934f7a65f8
+  languageName: node
+  linkType: hard
+
+"react-native-google-cast@npm:^4.9.1":
+  version: 4.9.1
+  resolution: "react-native-google-cast@npm:4.9.1"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+  checksum: 10c0/252a95ae71ea7ca9140ecc9179cf27d5d1e29f24efed9d2508400abaa2a1d8eb72485cc268575d0ff96e2c5b192684c96afc9f35cbbd48415bf7b7ec3375ea3a
   languageName: node
   linkType: hard
 

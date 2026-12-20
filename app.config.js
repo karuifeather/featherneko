@@ -98,6 +98,13 @@ module.exports = {
           },
         },
       ],
+      [
+        "react-native-google-cast",
+        {
+          // Google's Default Media Receiver: plays HLS/MP4 URLs without a custom receiver app.
+          receiverAppId: "CC1AD845",
+        },
+      ],
       "./plugins/withAndroidTransitionFix.js",
       "./plugins/withAsyncStorageSize.js",
       "./plugins/withImmersiveMode.js",
