@@ -7075,6 +7075,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"expo-network@npm:~58.0.6":
+  version: 58.0.6
+  resolution: "expo-network@npm:58.0.6"
+  peerDependencies:
+    expo: "*"
+    react: "*"
+  checksum: 10c0/2060691dc907cf04df35877b457d4717c9afd14bc3e23536732da68049659a924b68e3fdaa4a66b3edfe8ebbf6024d3a7fba55e7517957b3ba1617b8f2af4650
+  languageName: node
+  linkType: hard
+
 "expo-notifications@npm:~58.1.12":
   version: 58.1.12
   resolution: "expo-notifications@npm:58.1.12"
@@ -7529,6 +7539,7 @@ __metadata:
     expo-linking: "npm:~58.0.17"
     expo-local-authentication: "npm:~58.0.3"
     expo-navigation-bar: "npm:~58.0.4"
+    expo-network: "npm:~58.0.6"
     expo-notifications: "npm:~58.1.12"
     expo-router: "npm:~58.1.0"
     expo-screen-capture: "npm:~58.0.6"

@@ -12,6 +12,19 @@ export { DEFAULT_PLAYBACK_PREFS, mergePlaybackPrefs };
 export type { PlaybackPrefs };
 
 import { normalizeTitleLanguage, type TitleLanguage } from '@/utils/displayTitle';
+import {
+  DEFAULT_AUTO_DOWNLOAD_PREFS,
+  mergeAutoDownloadPrefs,
+  type AutoDownloadPrefs,
+} from '@/downloads/autoDownload';
+export type { AutoDownloadPrefs };
+import {
+  cleanShowPlaybackMap,
+  patchShowPlaybackPrefs,
+  type ShowPlaybackMap,
+  type ShowPlaybackPrefs,
+} from '@/utils/showPlaybackPrefs';
+export type { ShowPlaybackPrefs };
 
 export type ThemeMode = 'dark' | 'light' | 'system';
 
@@ -64,6 +77,10 @@ interface SettingsState {
   vaultEnabled: boolean;
   /** Which title to show everywhere: English (romaji fallback) or Romaji (English fallback). */
   titleLanguage: TitleLanguage;
+  /** Opt-in "Auto-download next episode" (see src/downloads/autoDownload). */
+  autoDownload: AutoDownloadPrefs;
+  /** Per-show playback overrides (key: malId); see src/utils/showPlaybackPrefs. */
+  showPlayback: ShowPlaybackMap;
 }
 
 const initialDebridTokens: DebridTokenMap = {
@@ -104,6 +121,8 @@ const initialState: SettingsState = {
   matureContent: false,
   vaultEnabled: false,
   titleLanguage: 'english',
+  autoDownload: { ...DEFAULT_AUTO_DOWNLOAD_PREFS, shows: {} },
+  showPlayback: {},
 };
 
 function mergeTorrentPrefs(persisted?: Partial<TorrentPrefs>): TorrentPrefs {
@@ -230,6 +249,33 @@ const settingsSlice = createSlice({
     setKuhiApiUrl: (state, action: PayloadAction<string>) => {
       state.kuhiApiUrl = action.payload;
     },
+    setAutoDownloadPrefs: (state, action: PayloadAction<Partial<Omit<AutoDownloadPrefs, 'shows'>>>) => {
+      state.autoDownload = mergeAutoDownloadPrefs({ ...mergeAutoDownloadPrefs(state.autoDownload), ...action.payload });
+    },
+    /** Remember a playback choice for one show (`undefined` clears that field). */
+    setShowPlaybackPref: (
+      state,
+      action: PayloadAction<{ malId: number; patch: Partial<Record<keyof ShowPlaybackPrefs, unknown>> }>
+    ) => {
+      const { malId, patch } = action.payload;
+      if (!(malId > 0)) return;
+      if (!state.showPlayback) state.showPlayback = {};
+      const key = String(malId);
+      const next = patchShowPlaybackPrefs(state.showPlayback[key], patch);
+      if (next) state.showPlayback[key] = next;
+      else delete state.showPlayback[key];
+    },
+    resetShowPlaybackPrefs: (state, action: PayloadAction<number>) => {
+      if (state.showPlayback) delete state.showPlayback[String(action.payload)];
+    },
+    /** Opt a show in / out of auto-download (scope 'selected'). */
+    setAutoDownloadShow: (state, action: PayloadAction<{ malId: number; enabled: boolean }>) => {
+      const cur = mergeAutoDownloadPrefs(state.autoDownload);
+      const key = String(action.payload.malId);
+      if (action.payload.enabled) cur.shows[key] = true;
+      else delete cur.shows[key];
+      state.autoDownload = cur;
+    },
   },
   extraReducers: (builder) => {
     builder.addCase(REHYDRATE, (state, action) => {
@@ -252,6 +298,8 @@ const settingsSlice = createSlice({
       state.newEpisodeAlerts = persisted.newEpisodeAlerts ?? false;
       state.alarmStyleAlerts = persisted.alarmStyleAlerts ?? false;
       state.reminders = persisted.reminders ?? {};
+      state.autoDownload = mergeAutoDownloadPrefs(persisted.autoDownload);
+      state.showPlayback = cleanShowPlaybackMap(persisted.showPlayback);
     });
   },
 });
@@ -267,6 +315,10 @@ export const {
   setDirectPrefs,
   toggleDirectProvider,
   setKuhiApiUrl,
+  setAutoDownloadPrefs,
+  setAutoDownloadShow,
+  setShowPlaybackPref,
+  resetShowPlaybackPrefs,
   setMatureContent,
   setVaultEnabled,
   setTitleLanguage,
@@ -288,4 +340,27 @@ export function selectPlaybackPrefs(state: { settings?: { playback?: Partial<Pla
   lastPlaybackInput = input;
   lastPlaybackOutput = input ? mergePlaybackPrefs(input) : DEFAULT_PLAYBACK_PREFS;
   return lastPlaybackOutput;
+}
+
+let lastAutoInput: unknown;
+let lastAutoOutput: AutoDownloadPrefs = DEFAULT_AUTO_DOWNLOAD_PREFS;
+
+/** Auto-download prefs with defaults (referentially stable). */
+export function selectAutoDownloadPrefs(state: {
+  settings?: { autoDownload?: Partial<AutoDownloadPrefs> };
+}): AutoDownloadPrefs {
+  const input = state.settings?.autoDownload;
+  if (input === lastAutoInput) return lastAutoOutput;
+  lastAutoInput = input;
+  lastAutoOutput = mergeAutoDownloadPrefs(input);
+  return lastAutoOutput;
+}
+
+/** One show's raw overrides (stable reference from state; resolve with resolveShowPlayback). */
+export function selectShowPlaybackOverride(
+  state: { settings?: { showPlayback?: ShowPlaybackMap } },
+  malId: number | null | undefined
+): ShowPlaybackPrefs | undefined {
+  if (!malId) return undefined;
+  return state.settings?.showPlayback?.[String(malId)];
 }
