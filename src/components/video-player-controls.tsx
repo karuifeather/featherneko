@@ -31,6 +31,8 @@ import { directFetchText } from '@/utils/direct/http';
 import { findActiveSubtitleText, parseSubtitleText, type SubtitleCue } from '@/utils/subtitles';
 import { formatVideoPlaybackError } from '@/utils/playbackError';
 import type { NextEpisodeTrigger } from '@/components/player/episodeSession';
+import { CastOverlay } from '@/components/player/CastOverlay';
+import { useCastPlayback } from '@/components/player/useCastPlayback';
 import {
   PlayerTopBar,
   PlayerCenterControls,
@@ -358,6 +360,8 @@ const VideoPlayerControls = ({
   const seekFeedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const volumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isScrubbingRef = useRef(false);
+  /** True while a Cast session plays this episode: every local play() is undone. */
+  const castingRef = useRef(false);
   const initialSeekRef = useRef(initialSeekToSeconds);
   initialSeekRef.current = initialSeekToSeconds;
   const onEndedRef = useRef(onEnded);
@@ -610,6 +614,12 @@ const VideoPlayerControls = ({
         const next = playingStateFromNative(e.isPlaying, lastStatus);
         if (next != null) setIsPlaying(next);
       }
+      if (e.isPlaying && castingRef.current) {
+        // Autoplay / source swaps call play(); the TV owns playback while casting.
+        player.pause();
+        setIsPlaying(false);
+        return;
+      }
       if (e.isPlaying) {
         fireStarted();
         // Playing again after the end (replay) re-arms the end event.
@@ -743,10 +753,49 @@ const VideoPlayerControls = ({
     else if (player) player.playbackRate = effectiveRate;
   }, [useWebHLS, player, effectiveRate]);
 
+  const resumeLocalRef = useRef<(positionSeconds: number) => void>(() => {});
+  const cast = useCastPlayback({
+    url: firstSource?.url,
+    headers,
+    isM3U8: firstSource?.isM3U8,
+    streamType: firstSource?.streamType,
+    animeTitle,
+    episodeTitle,
+    episodeNumber,
+    posterUri,
+    subtitles,
+    activeSubId,
+    playbackRate,
+    currentTimeRef,
+    durationRef,
+    castingRef,
+    initialSeekToSeconds,
+    onPauseLocal: () => {
+      if (useWebHLS) webHlsRef.current?.pause();
+      else player?.pause();
+      setIsPlaying(false);
+      setBuffering(false);
+      setSeekPending(false);
+    },
+    onResumeLocal: (t) => resumeLocalRef.current(t),
+    onRemotePosition: (t, d) => {
+      currentTimeRef.current = t;
+      if (!isScrubbingRef.current) setCurrentTime(t);
+      if (d > 0 && !(durationRef.current > 0)) {
+        durationRef.current = d;
+        setDuration(d);
+      }
+    },
+    onProgress: (t, d) => onProgressRef.current?.(t, d),
+    onRemoteEnded: () => handleEnded(),
+  });
+
   const doSeekTo = useCallback(
     (seconds: number) => {
       const target = clampSeek(seconds, durationRef.current);
-      if (useWebHLS && webHlsRef.current) {
+      if (castingRef.current) {
+        cast.seekTo(target);
+      } else if (useWebHLS && webHlsRef.current) {
         webHlsRef.current.seekTo(target);
       } else if (player) {
         player.currentTime = target;
@@ -758,13 +807,22 @@ const VideoPlayerControls = ({
         endedFiredRef.current = false;
       }
     },
-    [useWebHLS, player]
+    [useWebHLS, player, cast.seekTo]
   );
+
+  // Session ended: continue on the phone from where the TV was.
+  resumeLocalRef.current = (t: number) => {
+    setHasStartedPlaying(true);
+    hasAppliedInitialSeekRef.current = true;
+    if (t > 0) doSeekTo(t);
+    if (useWebHLS) webHlsRef.current?.play();
+    else player?.play();
+  };
 
   const seekRelative = useCallback(
     (delta: number) => {
       const base =
-        !useWebHLS && player ? player.currentTime : currentTimeRef.current;
+        !useWebHLS && player && !castingRef.current ? player.currentTime : currentTimeRef.current;
       doSeekTo(base + delta);
     },
     [useWebHLS, player, doSeekTo]
@@ -1179,6 +1237,10 @@ const VideoPlayerControls = ({
     hasSubtitles: subtitleOptions.length > 0,
     subtitlesActive: activeSubId !== 'off',
     onSubtitlesPress: openSettings,
+    onCast: cast.buttonVisible ? cast.onCastPress : undefined,
+    castActive: cast.casting,
+    // Connected to a TV this source can't use: keep the native button so the user can disconnect.
+    castDisabled: !cast.castable.ok && !cast.connected,
   });
 
   const nextLabel = nextEpisodeLabel || 'Next episode';
@@ -1300,7 +1362,7 @@ const VideoPlayerControls = ({
         contentFit="contain"
         nativeControls={false}
         allowsPictureInPicture={pipSupported}
-        startsPictureInPictureAutomatically={pipSupported && isPlaying}
+        startsPictureInPictureAutomatically={pipSupported && isPlaying && !cast.casting}
         onPictureInPictureStart={() => {
           setInPip(true);
           onPictureInPictureChange?.(true);
@@ -1374,7 +1436,7 @@ const VideoPlayerControls = ({
       )}
       {miniMode ? null : (
         <>
-      {activeExternalSubtitle && subtitleBottom(fs) != null ? (
+      {activeExternalSubtitle && !cast.casting && subtitleBottom(fs) != null ? (
         <View
           style={[
             styles.subtitleBannerWrap,
@@ -1499,6 +1561,22 @@ const VideoPlayerControls = ({
         <PlayerStateOverlay variant="buffering" />
       )}
       {showError && renderErrorOverlay(fs)}
+      {cast.casting ? (
+        <CastOverlay
+          deviceName={cast.deviceName}
+          posterUri={posterUri}
+          isPlaying={cast.remotePlaying}
+          isBuffering={cast.remoteBuffering}
+          position={scrubTime ?? cast.remotePosition}
+          duration={cast.remoteDuration || duration}
+          compact={!fs}
+          topBar={backHandler ? <PlayerTopBar onBack={backHandler} {...topBarProps(fs)} onSettings={undefined} onPip={undefined} /> : null}
+          onPlay={cast.play}
+          onPause={cast.pause}
+          onSeekTo={doSeekTo}
+          onStop={cast.stop}
+        />
+      ) : null}
       {settingsSheet(fs)}
         </>
       )}

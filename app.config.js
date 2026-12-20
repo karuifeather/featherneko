@@ -100,6 +100,15 @@ module.exports = {
           },
         },
       ],
+      [
+        "react-native-google-cast",
+        {
+          // Google's Default Media Receiver: plays HLS/MP4 URLs without a custom receiver app.
+          receiverAppId: "CC1AD845",
+          // "+" resolves to 23.x, built with Kotlin 2.4 metadata: app:compileDebugKotlin fails on Kotlin 2.2.
+          androidPlayServicesCastFrameworkVersion: "22.3.1",
+        },
+      ],
       // Opt-in crash reports (src/crash). Inert unless EXPO_PUBLIC_SENTRY_DSN is set and the user opts in.
       // Source map upload is off until CI has SENTRY_AUTH_TOKEN / org / project (follow-up).
       ["@sentry/react-native", { disableAutoUpload: true }],
