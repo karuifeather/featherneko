@@ -332,6 +332,22 @@ export const POLICIES: Record<string, CachePolicy> = {
     priority: 'low',
   },
 
+  /**
+   * Degraded metadata (Jikan / Kitsu) served while AniList is unavailable: memory only and short,
+   * so AniList data takes over again as soon as it is reachable. Never written to AniList namespaces.
+   */
+  METADATA_FALLBACK: {
+    namespace: 'METADATA_FALLBACK',
+    storageTier: 'memory',
+    memoryEnabled: true,
+    source: 'jikan',
+    softTtlMs: 15 * MS.minute,
+    hardTtlMs: 1 * MS.hour,
+    revalidationMode: 'blocking',
+    allowStaleOnError: false,
+    priority: 'low',
+  },
+
   // ---- Forum (MAL / Jikan) ----
   /**
    * Forum topic LAST page (comments). Callers pass expiryFrom from activity (forumCache/ttl.ts:
