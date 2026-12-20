@@ -39,6 +39,7 @@ import {
   setMatureContent,
   setTitleLanguage,
   setVaultEnabled,
+  setCrashReportsEnabled,
   selectPlaybackPrefs,
   type ThemeMode,
 } from '@/state/settingsSlice';
@@ -68,6 +69,7 @@ import { TYPOGRAPHY, RADIUS } from '@/constants/designTokens';
 import { clearDiscoveryCachesOnly } from '@/cache';
 import { VAULT_LABEL, VAULT_SETTINGS_SUBTITLE, VAULT_AGE_CONFIRM, VAULT_DISABLE_CONFIRM } from '@/vault/label';
 import { disableVault } from '@/vault/actions';
+import { isCrashReportingAvailable } from '@/crash';
 import type { AppDispatch } from '@/state/store';
 import {
   clearResponseCaches,
@@ -112,6 +114,8 @@ export default function SettingsScreen() {
   const matureContent = useSelector((state: RootState) => state.settings?.matureContent ?? false);
   const titleLanguage = useTitleLanguage();
   const vaultEnabled = useSelector((state: RootState) => state.settings?.vaultEnabled ?? false);
+  const crashReportsEnabled = useSelector((state: RootState) => state.settings?.crashReportsEnabled ?? false);
+  const crashReportsAvailable = isCrashReportingAvailable();
   const newEpisodeAlerts = useSelector((state: RootState) => state.settings?.newEpisodeAlerts ?? false);
   const alarmStyleAlerts = useSelector((state: RootState) => state.settings?.alarmStyleAlerts ?? false);
   const { bg, surface, elevated, text, textSecondary, textOnPrimary } = useThemeColors();
@@ -510,6 +514,19 @@ export default function SettingsScreen() {
         {vaultEnabled ? (
           <SettingsRow title={`Open ${VAULT_LABEL}`} onPress={() => router.push('/(root)/vault')} />
         ) : null}
+      </View>
+
+      <SectionHeader label="Privacy" />
+      <View style={{ backgroundColor: hex.surface, borderRadius: RADIUS.card, overflow: 'hidden', paddingHorizontal: 12 }}>
+        {crashReportsAvailable
+          ? switchRow(
+              'Send crash reports',
+              'Share anonymous crash details (no account, tokens or vault data) to help fix bugs.',
+              crashReportsEnabled,
+              (v) => dispatch(setCrashReportsEnabled(v)),
+              true
+            )
+          : <SettingsRow title="Send crash reports" subtitle="Not available in this build." />}
       </View>
 
       <SectionHeader label="Cache & Data" />

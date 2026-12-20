@@ -25,3 +25,12 @@ declare module '@env' {
   /** Real-Debrid API CORS proxy for web dev (e.g. http://localhost:3333/realdebrid). */
   export const REALDEBRID_PROXY_URL: string | undefined;
 }
+
+declare namespace NodeJS {
+  interface ProcessEnv {
+    /** Optional Sentry DSN (inlined at build time). Empty = crash reporting unavailable. */
+    EXPO_PUBLIC_SENTRY_DSN?: string;
+    EXPO_PUBLIC_ANILIST_CLIENT_ID?: string;
+    EXPO_PUBLIC_MAL_CLIENT_ID?: string;
+  }
+}

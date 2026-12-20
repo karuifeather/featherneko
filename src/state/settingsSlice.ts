@@ -64,6 +64,8 @@ interface SettingsState {
   vaultEnabled: boolean;
   /** Which title to show everywhere: English (romaji fallback) or Romaji (English fallback). */
   titleLanguage: TitleLanguage;
+  /** Opt-in crash reports (src/crash). Off by default; device-local, never part of backups. */
+  crashReportsEnabled: boolean;
 }
 
 const initialDebridTokens: DebridTokenMap = {
@@ -104,6 +106,7 @@ const initialState: SettingsState = {
   matureContent: false,
   vaultEnabled: false,
   titleLanguage: 'english',
+  crashReportsEnabled: false,
 };
 
 function mergeTorrentPrefs(persisted?: Partial<TorrentPrefs>): TorrentPrefs {
@@ -227,6 +230,9 @@ const settingsSlice = createSlice({
     setTitleLanguage: (state, action: PayloadAction<TitleLanguage>) => {
       state.titleLanguage = normalizeTitleLanguage(action.payload);
     },
+    setCrashReportsEnabled: (state, action: PayloadAction<boolean>) => {
+      state.crashReportsEnabled = action.payload;
+    },
     setKuhiApiUrl: (state, action: PayloadAction<string>) => {
       state.kuhiApiUrl = action.payload;
     },
@@ -252,6 +258,7 @@ const settingsSlice = createSlice({
       state.newEpisodeAlerts = persisted.newEpisodeAlerts ?? false;
       state.alarmStyleAlerts = persisted.alarmStyleAlerts ?? false;
       state.reminders = persisted.reminders ?? {};
+      state.crashReportsEnabled = persisted.crashReportsEnabled ?? false;
     });
   },
 });
@@ -275,6 +282,7 @@ export const {
   setAlarmStyleAlerts,
   setReminder,
   removeReminder,
+  setCrashReportsEnabled,
 } = settingsSlice.actions;
 export default settingsSlice.reducer;
 
