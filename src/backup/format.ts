@@ -33,6 +33,8 @@ export interface BackupSecrets {
 export interface BackupData {
   watchlist: WatchlistItem[];
   watchHistory: Record<string, number[]>;
+  /** "malId-episodeNumber" -> first finished (ms). Optional: older backups have none. */
+  watchHistoryAt?: Record<string, number>;
   episodeProgress: { byKey: Record<string, number>; durationByKey: Record<string, number> };
   continueWatching: ContinueWatchingEntry[];
   notifications: { items: InboxItem[]; lastAired: Record<string, number> };
@@ -52,7 +54,7 @@ export interface BackupFile {
 /** Structural subset of the redux root state that is backed up. */
 export interface BackupSourceState {
   watchlist?: { items?: WatchlistItem[] };
-  watchHistory?: { byAnime?: Record<string, number[]> };
+  watchHistory?: { byAnime?: Record<string, number[]>; watchedAt?: Record<string, number> };
   episodeProgress?: { byKey?: Record<string, number>; durationByKey?: Record<string, number> };
   continueWatching?: { entries?: ContinueWatchingEntry[] };
   notifications?: { items?: InboxItem[]; lastAired?: Record<string, number> };
@@ -73,6 +75,7 @@ export function buildBackup(
   const data: BackupData = {
     watchlist: [...(state.watchlist?.items ?? [])],
     watchHistory: { ...(state.watchHistory?.byAnime ?? {}) },
+    watchHistoryAt: { ...(state.watchHistory?.watchedAt ?? {}) },
     episodeProgress: {
       byKey: { ...(state.episodeProgress?.byKey ?? {}) },
       durationByKey: { ...(state.episodeProgress?.durationByKey ?? {}) },
@@ -282,6 +285,7 @@ export function parseBackup(text: string): ParseResult {
   const data: BackupData = {
     watchlist: cleanWatchlist(d.watchlist),
     watchHistory: cleanHistory(d.watchHistory),
+    watchHistoryAt: cleanNumberMap(d.watchHistoryAt),
     episodeProgress: { byKey: cleanNumberMap(ep.byKey), durationByKey: cleanNumberMap(ep.durationByKey) },
     continueWatching: cleanContinue(d.continueWatching),
     notifications: { items: cleanInbox(n.items), lastAired: cleanNumberMap(n.lastAired, false) },

@@ -29,6 +29,7 @@ import {
   faCircleDown,
   faChevronDown,
   faArrowsRotate,
+  faChartColumn,
 } from '@fortawesome/free-solid-svg-icons';
 import { RootState } from '@/state/store';
 import {
@@ -561,6 +562,13 @@ export default function SettingsScreen() {
 
       <SectionHeader label="History" />
       <View style={{ backgroundColor: hex.surface, borderRadius: RADIUS.card, overflow: 'hidden' }}>
+        <SettingsRow
+          icon={<FontAwesomeIcon icon={faChartColumn} color={ACCENT.primary} size={18} />}
+          title="Your stats"
+          subtitle="Watch time, streaks, top genres and your year recap"
+          onPress={() => router.push('/(root)/stats')}
+          accessibilityLabel="Your stats"
+        />
         <SettingsRow
           icon={<FontAwesomeIcon icon={faTrashAlt} color={hex.textTertiary} size={18} />}
           title="Clear watch history & continue watching"
