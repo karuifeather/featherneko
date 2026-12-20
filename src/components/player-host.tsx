@@ -64,6 +64,7 @@ import { markEpisodeWatched } from '@/state/watchHistorySlice';
 import {
   setEpisodeProgress,
   setEpisodeDuration,
+  clearEpisodeProgress,
   selectEpisodeProgress,
   selectEpisodeDuration,
   isEpisodeCompleted,
@@ -78,19 +79,19 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemeColors } from '@/hooks/useThemeColors';
 import { ACCENT } from '@/constants/colors';
 import { isLikelyRdBlockedRelease } from '@/utils/torrentMatcher';
-import { shouldSkipResumeSeek } from '@/components/player/playerLogic';
+import {
+  bindScopedCallbacks,
+  buildEpisodeScope,
+  decideInitialSeek,
+  planProgressFlush,
+  playerInstanceKey,
+  type EpisodeScope,
+} from '@/components/player/episodeSession';
 import { buildWatchHref, WATCH_ROUTE } from '@/components/player/watchNavigation';
 import { titleFields, type TitleSource } from '@/utils/displayTitle';
 import { useDisplayTitle } from '@/hooks/useDisplayTitle';
 
 /** Frozen identity of the episode a player instance was created for. */
-interface EpisodeScope {
-  key: string;
-  malId: number;
-  episodeNumber: number;
-  episodeId: string;
-}
-
 type DrawerId = 'comments' | 'discussion' | 'more' | 'about';
 
 const DRAWERS: { id: DrawerId; label: string; icon: typeof faComment }[] = [
@@ -146,16 +147,27 @@ const PlayerHostInner = () => {
     }),
     [launch]
   );
+  // Resume position / duration are read under the same identity progress is written under
+  // (the episode's own series first; see buildEpisodeScope).
+  const progressMalId = (selectedEpisodeMalId ?? (selectedAnime?.idMal as number | undefined)) || null;
+  const selectedEpisodeNumber = selectedEpisode?.attributes?.number ?? null;
   const resumeSeconds = useSelector((state: RootState) =>
-    selectedAnime?.idMal != null && selectedEpisode?.attributes?.number != null
-      ? selectEpisodeProgress(state, selectedAnime.idMal as number, selectedEpisode.attributes.number)
+    progressMalId != null && selectedEpisodeNumber != null
+      ? selectEpisodeProgress(state, progressMalId, selectedEpisodeNumber)
       : 0
   );
   const storedDuration = useSelector((state: RootState) =>
-    selectedAnime?.idMal != null && selectedEpisode?.attributes?.number != null
-      ? selectEpisodeDuration(state, selectedAnime.idMal as number, selectedEpisode.attributes.number)
+    progressMalId != null && selectedEpisodeNumber != null
+      ? selectEpisodeDuration(state, progressMalId, selectedEpisodeNumber)
       : 0
   );
+  const selectedEpisodeWatched = useSelector((state: RootState) =>
+    progressMalId != null && selectedEpisodeNumber != null
+      ? (state.watchHistory?.byAnime?.[String(progressMalId)] ?? []).includes(selectedEpisodeNumber)
+      : false
+  );
+  const selectedEpisodeWatchedRef = useRef(false);
+  selectedEpisodeWatchedRef.current = selectedEpisodeWatched;
   const playbackPrefs = useSelector(selectPlaybackPrefs);
   const preferredDirectProvider = useSelector(
     (state: RootState) => state.settings?.directPrefs?.preferredProvider
@@ -587,15 +599,19 @@ const PlayerHostInner = () => {
 
   // Frozen per-episode scope. Each player instance (keyed by episode id) receives callbacks bound
   // to its own scope, so an outgoing player's late flush can never write into the new episode.
-  const episodeScope = useMemo<EpisodeScope | null>(() => {
-    // Use the episode's own anime, not selectedAnime: another details page can swap selectedAnime
-    // while this player is still mounted underneath, which used to file this episode's progress
-    // under the wrong series (and made unrelated shows show "Resume Ep 1").
-    const malId = (selectedEpisodeMalId ?? (selectedAnime?.idMal as number | undefined)) || undefined;
-    const episodeNumber = selectedEpisode?.attributes?.number;
-    if (!malId || episodeNumber == null || !selectedEpisode?.id) return null;
-    return { key: `${malId}-${episodeNumber}`, malId, episodeNumber, episodeId: selectedEpisode.id };
-  }, [selectedEpisodeMalId, selectedAnime?.idMal, selectedEpisode?.attributes?.number, selectedEpisode?.id]);
+  // Use the episode's own anime, not selectedAnime: another details page can swap selectedAnime
+  // while this player is still mounted underneath, which used to file this episode's progress
+  // under the wrong series (and made unrelated shows show "Resume Ep 1").
+  const episodeScope = useMemo<EpisodeScope | null>(
+    () =>
+      buildEpisodeScope({
+        episodeMalId: selectedEpisodeMalId,
+        animeMalId: selectedAnime?.idMal as number | undefined,
+        episodeNumber: selectedEpisode?.attributes?.number,
+        episodeId: selectedEpisode?.id,
+      }),
+    [selectedEpisodeMalId, selectedAnime?.idMal, selectedEpisode?.attributes?.number, selectedEpisode?.id]
+  );
   const currentScopeKeyRef = useRef<string | null>(null);
   currentScopeKeyRef.current = episodeScope?.key ?? null;
   const isCurrentScope = (scope: EpisodeScope) => currentScopeKeyRef.current === scope.key;
@@ -625,18 +641,21 @@ const PlayerHostInner = () => {
 
   const saveProgress = useCallback(
     (scope: EpisodeScope, currentTimeSeconds: number, playerDurationSeconds: number) => {
-      dispatch(
-        setEpisodeProgress({
-          malId: scope.malId,
-          episodeNumber: scope.episodeNumber,
-          seconds: currentTimeSeconds,
-        })
-      );
-      // A flush from a player whose episode is no longer selected only records its own position.
-      if (!isCurrentScope(scope) || !selectedAnime) return;
-      // selectedAnime may already be a different series (see above): don't use its metadata.
-      if ((selectedAnime.idMal as number) !== scope.malId) return;
-      const duration = playerDurationSeconds > 0 ? playerDurationSeconds : durationRef.current;
+      const duration =
+        playerDurationSeconds > 0 ? playerDurationSeconds : isCurrentScope(scope) ? durationRef.current : 0;
+      // The position always goes to the flushing player's own episode. A flush from a player whose
+      // episode is no longer selected (or whose series was swapped) records only that.
+      const plan = planProgressFlush({
+        scope,
+        currentScopeKey: currentScopeKeyRef.current,
+        contextAnimeMalId: (selectedAnime?.idMal as number | undefined) ?? null,
+        seconds: currentTimeSeconds,
+        duration,
+        isCompleted: isEpisodeCompleted,
+        meetsThreshold: meetsWatchThreshold,
+      });
+      dispatch(setEpisodeProgress(plan.progress));
+      if (plan.outcome === 'own-position-only' || !selectedAnime) return;
       const coverImage = (selectedAnime.coverImage as { large?: string })?.large ?? '';
       const titles = titleFields(selectedAnime.title);
       // Series watched past the threshold show up in the Watchlist as Watching (not if removed).
@@ -654,13 +673,13 @@ const PlayerHostInner = () => {
           })
         );
       }
-      if (isEpisodeCompleted(currentTimeSeconds, duration)) {
+      if (plan.outcome === 'complete') {
         // Completion owns the Continue Watching entry from here on.
         completeEpisode(scope);
         return;
       }
       // A few-second sample doesn't count for Continue Watching / history.
-      if (!meetsWatchThreshold(currentTimeSeconds, duration)) return;
+      if (plan.outcome === 'sample') return;
       dispatch(
         upsertContinueWatching({
           malId: scope.malId,
@@ -691,12 +710,11 @@ const PlayerHostInner = () => {
   // Callbacks bound to the frozen scope of the episode the current player was mounted for.
   const scopedPlayerCallbacks = useMemo(() => {
     if (!episodeScope) return null;
-    const scope = episodeScope;
-    return {
-      onProgress: (t: number, dur: number) => saveProgress(scope, t, dur),
-      onDuration: (seconds: number) => saveDuration(scope, seconds),
-      onEnded: () => completeEpisode(scope),
-    };
+    return bindScopedCallbacks(episodeScope, {
+      onProgress: saveProgress,
+      onDuration: saveDuration,
+      onEnded: completeEpisode,
+    });
   }, [episodeScope, saveProgress, saveDuration, completeEpisode]);
 
   const handleNextEpisode = useCallback(() => {
@@ -724,13 +742,25 @@ const PlayerHostInner = () => {
 
   // Resume position is frozen per (episode, stream) so live progress updates don't re-seek.
   const sourceUrlForSeek = sources?.[0]?.url;
-  const initialSeek = useMemo(() => {
-    const sec = resumeSecondsRef.current;
-    if (shouldSkipResumeSeek(sec, durationRef.current)) return undefined;
-    if (isEpisodeCompleted(sec, durationRef.current)) return undefined;
-    return sec;
+  const seekDecision = useMemo(
+    () =>
+      decideInitialSeek({
+        resumeSeconds: resumeSecondsRef.current,
+        storedDuration: durationRef.current,
+        watched: selectedEpisodeWatchedRef.current,
+      }),
     // reloadNonce: a same-stream reload (after a background error) resumes from the latest position.
-  }, [selectedEpisode?.id, sourceUrlForSeek, reloadNonce]);
+    [episodeScope?.key, selectedEpisode?.id, sourceUrlForSeek, reloadNonce]
+  );
+  const initialSeek = seekDecision.seekTo;
+  // A stored position at the very end of an unwatched episode is stale (older builds leaked the
+  // previous episode's end time into the next one): drop it so it can't poison later visits.
+  const clearStale = seekDecision.clearStalePosition;
+  useEffect(() => {
+    if (clearStale && episodeScope) {
+      dispatch(clearEpisodeProgress({ malId: episodeScope.malId, episodeNumber: episodeScope.episodeNumber }));
+    }
+  }, [clearStale, episodeScope, dispatch]);
 
   // On an episode switch, `sources` still holds the previous episode's stream for a render or two
   // (useEpisodeStream clears it in an effect). Don't mount the new episode's player on it.
@@ -1059,7 +1089,7 @@ const PlayerHostInner = () => {
             </View>
           ) : sources?.length ? (
             <VideoPlayerControls
-              key={`${selectedEpisode?.id ?? 'no-episode'}-${reloadNonce}`}
+              key={playerInstanceKey(episodeScope, reloadNonce)}
               sources={sources}
               headers={headers ?? null}
               subtitles={subtitles}

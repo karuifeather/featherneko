@@ -83,6 +83,11 @@ const episodeProgressSlice = createSlice({
       if (!state.durationByKey) state.durationByKey = {};
       state.durationByKey[progressKey(malId, episodeNumber)] = seconds;
     },
+    /** Drop one episode's resume position (e.g. a stale end-of-episode position). */
+    clearEpisodeProgress: (state, action: PayloadAction<{ malId: number; episodeNumber: number }>) => {
+      const { malId, episodeNumber } = action.payload;
+      if (state.byKey) delete state.byKey[progressKey(malId, episodeNumber)];
+    },
     clearProgressForAnime: (state, action: PayloadAction<number>) => {
       const malId = action.payload;
       Object.keys(state.byKey ?? {}).forEach((key) => {
@@ -95,7 +100,7 @@ const episodeProgressSlice = createSlice({
   },
 });
 
-export const { setEpisodeProgress, setEpisodeDuration, clearProgressForAnime } =
+export const { setEpisodeProgress, setEpisodeDuration, clearEpisodeProgress, clearProgressForAnime } =
   episodeProgressSlice.actions;
 
 /** Structural state shape so selectors don't import the store (avoids cycles). */
