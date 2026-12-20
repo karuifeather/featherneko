@@ -92,7 +92,16 @@ export function useCastPlayback(opts: CastPlaybackOptions): CastPlayback {
   // Session connected (or this player mounted into one): load our media on the receiver.
   useEffect(() => {
     if (!client) return;
+    // Source still resolving: wait for a URL instead of warning.
+    if (!optsRef.current.url) return;
     if (!castable.ok) {
+      if (castingRef.current) {
+        // Switched to a source the receiver can't play: stop the TV (keep the session) and continue here.
+        loadedUrlRef.current = null;
+        void client.stop().catch(() => {});
+        setCastingBoth(false);
+        optsRef.current.onResumeLocal(lastRemotePosRef.current ?? optsRef.current.currentTimeRef.current);
+      }
       if (!blockedWarnedRef.current) {
         blockedWarnedRef.current = true;
         Alert.alert("Can't cast this source", `${castable.reason}\n\nPlaying on this phone instead.`);

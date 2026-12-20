@@ -121,13 +121,9 @@ export function PlayerTopBar({
         )}
         {onCast && NativeCastButton && (castActive || !castDisabled) ? (
           // Native button: opens the system device picker itself (see getNativeCastButton).
-          <View
-            style={styles.fullscreenButton}
-            accessible
-            accessibilityLabel={castActive ? 'Cast (connected)' : 'Cast to a device'}
-            accessibilityRole="button"
-          >
+          <View style={styles.fullscreenButton}>
             <NativeCastButton
+              accessibilityLabel={castActive ? 'Cast (connected)' : 'Cast to a device'}
               style={styles.nativeCastButton}
               tintColor={castActive ? '#6ea8a8' : 'rgba(255,255,255,0.95)'}
             />
