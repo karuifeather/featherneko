@@ -88,3 +88,40 @@ export function pickBackupFileWeb(): Promise<string | null> {
     input.click();
   });
 }
+
+export interface PickedFile {
+  name: string;
+  text: string;
+}
+
+const isGzName = (name: string) => /\.gz$/i.test(name);
+
+/** Native: pick a MAL (.xml) / AniList (.json) list export. Gzip files are not read (see parseListImport). */
+export async function pickListExportNative(): Promise<PickedFile | null> {
+  const res = await DocumentPicker.getDocumentAsync({
+    type: ['text/xml', 'application/xml', 'application/json', 'application/gzip', 'text/plain', '*/*'],
+    copyToCacheDirectory: true,
+  });
+  if (res.canceled || !res.assets?.length) return null;
+  const asset = res.assets[0];
+  const name = asset.name ?? '';
+  return { name, text: isGzName(name) ? '' : await new File(asset.uri).text() };
+}
+
+/** Web: same as pickListExportNative via <input type=file>. */
+export function pickListExportWeb(): Promise<PickedFile | null> {
+  return new Promise((resolve, reject) => {
+    if (typeof document === 'undefined') return resolve(null);
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.xml,.json,.gz,application/xml,text/xml,application/json';
+    input.onchange = () => {
+      const file = input.files?.[0];
+      if (!file) return resolve(null);
+      if (isGzName(file.name)) return resolve({ name: file.name, text: '' });
+      file.text().then((text) => resolve({ name: file.name, text }), reject);
+    };
+    input.oncancel = () => resolve(null);
+    input.click();
+  });
+}

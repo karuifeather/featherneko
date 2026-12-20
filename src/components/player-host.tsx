@@ -626,7 +626,7 @@ const PlayerHostInner = () => {
     (scope: EpisodeScope) => {
       if (completedKeyRef.current === scope.key) return;
       completedKeyRef.current = scope.key;
-      dispatch(markEpisodeWatched({ malId: scope.malId, episodeNumber: scope.episodeNumber }));
+      dispatch(markEpisodeWatched({ malId: scope.malId, episodeNumber: scope.episodeNumber, at: Date.now() }));
       // nextEpisode / total describe the *selected* episode; only advance for that one.
       if (currentScopeKeyRef.current !== scope.key) return;
       const total = selectedAnime?.episodes as number | null | undefined;
