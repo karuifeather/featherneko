@@ -6921,6 +6921,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"expo-intent-launcher@npm:~58.0.3":
+  version: 58.0.3
+  resolution: "expo-intent-launcher@npm:58.0.3"
+  peerDependencies:
+    expo: "*"
+  checksum: 10c0/78655fa9a4c1e123f7dba3e834f90ac3dfb0d87e472e57cdcdbd6e7f8802ac3918e21c7db6a7e17fb9dd83a3653661932f03db747d1b2b08391aa7eeaf8b4597
+  languageName: node
+  linkType: hard
+
 "expo-keep-awake@npm:~58.0.4":
   version: 58.0.4
   resolution: "expo-keep-awake@npm:58.0.4"
@@ -7490,6 +7499,7 @@ __metadata:
     expo-font: "npm:~58.0.12"
     expo-haptics: "npm:~58.0.8"
     expo-image: "npm:~58.0.19"
+    expo-intent-launcher: "npm:~58.0.3"
     expo-linear-gradient: "npm:~58.0.4"
     expo-linking: "npm:~58.0.17"
     expo-local-authentication: "npm:~58.0.3"

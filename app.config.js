@@ -29,6 +29,8 @@ module.exports = {
       package: "com.karuifeather.featherneko",
       versionCode: toVersionCode(version),
       softwareKeyboardLayoutMode: "resize",
+      // In-app updates: lets FeatherNeko hand a downloaded release APK to the system installer.
+      permissions: ["android.permission.REQUEST_INSTALL_PACKAGES"],
       adaptiveIcon: {
         foregroundImage: "./assets/images/android-icon-foreground.png",
         monochromeImage: "./assets/images/android-icon-monochrome.png",
