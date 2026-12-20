@@ -484,7 +484,7 @@ const VideoPlayerControls = ({
       return;
     }
     let cancelled = false;
-    directFetchText(selected.external.url, selected.external.headers)
+    directFetchText(selected.external.url, selected.external.headers, undefined, { source: null })
       .then((text) => {
         if (cancelled) return;
         setExternalCues(parseSubtitleText(text, selected.external?.format));
@@ -645,7 +645,7 @@ const VideoPlayerControls = ({
     let cancelled = false;
     const hdrs: Record<string, string> = {};
     for (const [k, v] of Object.entries(headers ?? {})) if (typeof v === 'string') hdrs[k] = v;
-    directFetchText(firstSource.url, hdrs, 8000)
+    directFetchText(firstSource.url, hdrs, 8000, { source: null })
       .then((text) => {
         if (cancelled) return;
         const vs = parseMasterPlaylist(text, firstSource.url);

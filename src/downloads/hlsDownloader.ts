@@ -63,7 +63,7 @@ function abortError(): Error {
 
 export async function downloadHls(opts: HlsDownloadOptions): Promise<HlsDownloadResult> {
   const { url, headers, dirName, signal, onProgress } = opts;
-  const fetchText = opts.fetchText ?? ((u: string, h: Record<string, string>) => directFetchText(u, h, 20000));
+  const fetchText = opts.fetchText ?? ((u: string, h: Record<string, string>) => directFetchText(u, h, 20000, { source: null }));
 
   const first = await fetchText(url, headers);
   let mediaUrl = url;

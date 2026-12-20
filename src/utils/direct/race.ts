@@ -10,6 +10,7 @@ import {
   getDirectProvider,
 } from '@/utils/direct/providers';
 import { clearServedFlag, invalidateShowMatchOnce } from '@/utils/direct/showMatchCache';
+import { classifyNetError } from '@/cache/net/netErrors';
 import { loadProviderHealth, orderProviders } from '@/utils/providerHealth';
 import type {
   DirectContext,
@@ -109,6 +110,12 @@ function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise
   });
 }
 
+/** Open circuit, connection error or 5xx: an outage, not evidence of a stale show match. */
+export function isTransportFailure(err: unknown): boolean {
+  const kind = classifyNetError(err).kind;
+  return kind === 'short_circuit' || kind === 'connection' || kind === 'server';
+}
+
 async function watchOne(
   mod: DirectProviderModule,
   anilistId: number,
@@ -135,6 +142,8 @@ async function watchOne(
       playable = await attempt();
       if (!playable.length && (await invalidateShowMatchOnce(showKey))) playable = await attempt();
     } catch (err) {
+      // The host is down / short-circuited: the slug is not the problem, keep it.
+      if (isTransportFailure(err)) throw err;
       // Optimistic reuse: a persisted slug that fails is dropped and re-resolved once.
       if (!(await invalidateShowMatchOnce(showKey))) throw err;
       playable = await attempt();

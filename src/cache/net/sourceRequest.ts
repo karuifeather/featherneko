@@ -3,9 +3,8 @@
  * budget reporting around any request executor (axios or fetch).
  */
 
-import type { CacheSource } from '../types';
 import { recordCacheMetric } from '../metrics';
-import { type NetSource, DEFAULT_RATE_LIMIT_BACKOFF_MS } from '../source/sourceConfig';
+import { type NetSource, DEFAULT_RATE_LIMIT_BACKOFF_MS, metricSourceOf } from '../source/sourceConfig';
 import {
   ensureSourceHealthHydrated,
   getCircuitState,
@@ -37,9 +36,9 @@ export interface SourceRequestOptions {
   host?: string;
 }
 
-/** recordCacheMetric payload types CacheSource; 'aniskip' is cast until the union is extended. */
+/** Provider hosts are reported under 'provider' (see metricSourceOf). */
 function metric(name: Parameters<typeof recordCacheMetric>[0], source: NetSource, namespace?: string) {
-  recordCacheMetric(name, { source: source as CacheSource, namespace });
+  recordCacheMetric(name, { source: metricSourceOf(source), namespace });
 }
 
 /**
@@ -72,7 +71,7 @@ export async function runSourceRequest<R extends { headers?: unknown }>(
         throw new SourceUnavailableError(source, 'ESOURCEOPEN');
       }
       // Phase 0 baseline: every real dispatched request, per source (and host when known).
-      recordCacheMetric('network_request_sent', { source: source as CacheSource, namespace, host });
+      recordCacheMetric('network_request_sent', { source: metricSourceOf(source), namespace, host });
       try {
         const res = await exec();
         applyRateLimitHeaders(source, res?.headers);

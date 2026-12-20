@@ -25,7 +25,8 @@ export type CacheSource =
   | 'mal'
   | 'jikan'
   | 'aniskip'
-  | 'animefillerlist';
+  | 'animefillerlist'
+  | 'anizip';
 
 export type MergeStrategy = 'replace' | 'shallow-merge' | 'entity-merge';
 

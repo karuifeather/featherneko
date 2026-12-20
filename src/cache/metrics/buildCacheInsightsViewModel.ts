@@ -228,6 +228,7 @@ const SOURCE_LABELS: Record<string, string> = {
   mal: 'MyAnimeList',
   aniskip: 'AniSkip',
   animefillerlist: 'Filler list',
+  anizip: 'ani.zip',
   derived: 'Derived',
   local: 'Local',
 };
