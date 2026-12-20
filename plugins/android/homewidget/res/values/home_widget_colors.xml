@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- FeatherNeko brand (src/constants/designTokens.ts, scripts/generate-brand-assets.js). -->
+    <color name="home_widget_bg">#F2111827</color>
+    <color name="home_widget_row_bg">#FF1C1E21</color>
+    <color name="home_widget_border">#FF2D2F33</color>
+    <color name="home_widget_accent">#FF5FA8A0</color>
+    <color name="home_widget_text">#FFF4F4F5</color>
+    <color name="home_widget_text_secondary">#FFA1A1AA</color>
+</resources>
