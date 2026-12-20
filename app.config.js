@@ -102,6 +102,7 @@ module.exports = {
       "./plugins/withAsyncStorageSize.js",
       "./plugins/withImmersiveMode.js",
       "./plugins/withLocalServer.js",
+      "./plugins/withHomeWidget.js",
       "./plugins/withReleaseSigning.js",
     ],
   },
