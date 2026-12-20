@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, ScrollView, Share } from 'react-native';
 import { useSelector } from 'react-redux';
 import { useRouter } from 'expo-router';
@@ -24,6 +24,7 @@ import {
   type WeekBucket,
 } from '@/state/selectors/stats';
 import type { TitleSource } from '@/utils/displayTitle';
+import { readCachedDetails } from '@/metadata';
 import { useThemeColors } from '@/hooks/useThemeColors';
 import { useDisplayTitle } from '@/hooks/useDisplayTitle';
 import { useEdgeToEdgeInsets } from '@/hooks/useEdgeToEdgeInsets';
@@ -242,6 +243,29 @@ export default function StatsScreen() {
   const watchlist = useSelector((s: RootState) => s.watchlist?.items);
   const continueEntries = useSelector((s: RootState) => s.continueWatching?.entries);
 
+  // Nothing fills s.anime.animeDetails, so read genres from the details cache (no requests).
+  const [cachedDetails, setCachedDetails] = useState<Record<string, StatsAnimeDetails>>({});
+  const watchedIds = useMemo(() => Object.keys(byAnime).join(','), [byAnime]);
+  useEffect(() => {
+    let cancelled = false;
+    const ids = watchedIds ? watchedIds.split(',') : [];
+    Promise.all(
+      ids.map(async (id) => {
+        const r = await readCachedDetails(Number(id)).catch(() => null);
+        const genres = r?.data?.genres ?? [];
+        return genres.length ? ([id, { genres: genres.map((name) => ({ name })) }] as const) : null;
+      })
+    ).then((rows) => {
+      if (cancelled) return;
+      const next: Record<string, StatsAnimeDetails> = {};
+      for (const row of rows) if (row) next[row[0]] = row[1];
+      setCachedDetails(next);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [watchedIds]);
+
   const stats = useMemo(() => {
     const titleSources: Record<string, TitleSource> = {};
     for (const e of continueEntries ?? []) titleSources[String(e.malId)] = e;
@@ -249,13 +273,16 @@ export default function StatsScreen() {
       byAnime,
       watchedAt,
       durationByKey,
-      animeDetails: animeDetails as unknown as Record<string, StatsAnimeDetails> | undefined,
+      animeDetails: {
+        ...cachedDetails,
+        ...(animeDetails as unknown as Record<string, StatsAnimeDetails> | undefined),
+      },
       tasteEvents,
       watchlist,
       titleSources,
       now: Date.now(),
     });
-  }, [byAnime, watchedAt, durationByKey, animeDetails, tasteEvents, watchlist, continueEntries]);
+  }, [byAnime, watchedAt, durationByKey, animeDetails, cachedDetails, tasteEvents, watchlist, continueEntries]);
 
   const showTitle = (s: ShowCount) => dt(s.source, `#${s.malId}`);
   const { recap } = stats;
@@ -330,8 +357,9 @@ export default function StatsScreen() {
                   )}
                   {hasDates && undated > 0 ? (
                     <Text style={{ fontSize: 11, color: hex.textTertiary, marginTop: SPACING.sm, lineHeight: 16 }}>
-                      {undated} earlier or manually marked episode{undated === 1 ? '' : 's'} have no date and only count
-                      toward totals.
+                      {undated === 1
+                        ? '1 earlier or manually marked episode has no date and only counts toward totals.'
+                        : `${undated} earlier or manually marked episodes have no date and only count toward totals.`}
                     </Text>
                   ) : null}
                 </Card>
