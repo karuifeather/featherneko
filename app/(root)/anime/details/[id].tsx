@@ -37,6 +37,7 @@ import { detailsFromLegacy, loadDetails, readCachedDetails } from '@/metadata';
 import { titleFields } from '@/utils/displayTitle';
 import { useDisplayTitle } from '@/hooks/useDisplayTitle';
 import { buildAnimeShare } from '@/utils/shareLinks';
+import { useLayoutBreakpoint } from '@/hooks/useLayoutBreakpoint';
 
 const TAB_BAR_HEIGHT = 57;
 
@@ -48,6 +49,9 @@ export default function AnimeDetailsScreen() {
   const dispatch = useDispatch();
   const { bg, text, textSecondary, isDark } = useThemeColors();
   const dt = useDisplayTitle();
+  const bp = useLayoutBreakpoint();
+  // Wide (tablet) screens: Details sits in a fixed left pane, the other tabs on the right.
+  const twoPane = bp.isWide;
   const watchlistIds = useSelector(selectWatchlistMalIds);
   const { selectedAnime, setSelectedAnime } = useSelectedAnime();
   // The shared selected anime can still be the previous title while this route's data resolves;
@@ -251,8 +255,20 @@ export default function AnimeDetailsScreen() {
     [scrollY, heroGate]
   );
 
-  const renderTabContent = () => {
-    switch (selectedTab) {
+  // Left pane on wide screens: never drives the hero (one gate, one list); it just follows it.
+  const leftPaneScrollProps = useMemo(() => ({ onScroll: undefined, scrollEventThrottle: 16 }), []);
+  const leftPaneInset = useMemo(
+    () =>
+      scrollY.interpolate({
+        inputRange: [0, HERO_COLLAPSE_RANGE],
+        outputRange: [HERO_COLLAPSE_RANGE, 0],
+        extrapolate: 'clamp',
+      }),
+    [scrollY]
+  );
+
+  const renderTabContent = (tab: string) => {
+    switch (tab) {
       case 'Details':
         return <AnimeDetails scrollProps={scrollProps} />;
       case 'Episodes':
@@ -335,14 +351,30 @@ export default function AnimeDetailsScreen() {
 
   const coverImageUri = details?.coverImage || null;
 
+  const allTabs = buildTabs();
+  const tabs = twoPane ? allTabs.filter((t) => t !== 'Details') : allTabs;
+  const activeTab = twoPane && selectedTab === 'Details' ? tabs[0] ?? 'Characters' : selectedTab;
+
   const headerHeightCollapsed = HERO_COLLAPSED_HEIGHT + insets.top;
 
   return (
     <View className={`flex-1 ${bg}`}>
       {/* Body sits under the *collapsed* header and never moves; its lists pad their content by
           HERO_COLLAPSE_RANGE so the first row clears the expanded hero. */}
-      <View style={{ flex: 1, marginTop: headerHeightCollapsed + tabBarHeight, paddingBottom: insets.bottom }}>
-        {renderTabContent()}
+      <View
+        style={{
+          flex: 1,
+          marginTop: headerHeightCollapsed + tabBarHeight,
+          paddingBottom: insets.bottom,
+          ...(twoPane ? { flexDirection: 'row' as const } : null),
+        }}
+      >
+        {twoPane && (
+          <Animated.View style={{ width: Math.min(440, Math.round(bp.width * 0.4)), paddingTop: leftPaneInset }}>
+            <AnimeDetails scrollProps={leftPaneScrollProps} />
+          </Animated.View>
+        )}
+        <View style={{ flex: 1, minWidth: 0 }}>{renderTabContent(activeTab)}</View>
       </View>
 
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 5 }}>
@@ -400,7 +432,7 @@ export default function AnimeDetailsScreen() {
         )}
 
         <View style={{ height: TAB_BAR_HEIGHT, overflow: 'hidden' }}>
-          <PremiumTabNav tabs={buildTabs()} activeTab={selectedTab} onTabPress={handleTabPress} />
+          <PremiumTabNav tabs={tabs} activeTab={activeTab} onTabPress={handleTabPress} />
         </View>
       </View>
       <WatchlistAddControl candidate={addCandidate} onClose={() => setAddCandidate(null)} />

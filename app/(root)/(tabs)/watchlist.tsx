@@ -12,6 +12,7 @@ import { removeFromWatchlist, setWatchlistHidden, setWatchlistStatus } from '@/s
 import { OverlayHeader } from '@/components/overlay-header';
 import { useEdgeToEdgeInsets } from '@/hooks/useEdgeToEdgeInsets';
 import { useThemeColors } from '@/hooks/useThemeColors';
+import { gridCellStyle, gridColumns, useLayoutBreakpoint } from '@/hooks/useLayoutBreakpoint';
 import { ACCENT, SEMANTIC } from '@/constants/colors';
 import { RADIUS } from '@/constants/designTokens';
 import { ImageWithFallback } from '@/components/ui/image-with-fallback';
@@ -80,6 +81,8 @@ export default function WatchlistScreen() {
   const watchedByAnime = useSelector((state: RootState) => state.watchHistory?.byAnime ?? EMPTY_HISTORY);
   const { bg, cardBg, text, subtext, border, hex } = useThemeColors();
   const dt = useDisplayTitle();
+  // One row per line on phones; wide screens lay rows out in ~380dp columns.
+  const columns = gridColumns(useLayoutBreakpoint(), 1, 380);
   const { overlayHeaderHeight, tabBarHeight } = useEdgeToEdgeInsets();
   const [tab, setTab] = useState<Tab>('all');
   const [sort, setSort] = useState<WatchlistSort>('added');
@@ -245,6 +248,9 @@ export default function WatchlistScreen() {
       <FlatList
         data={visible}
         keyExtractor={(item) => `watchlist-${item.malId}`}
+        key={`cols-${columns}`}
+        numColumns={columns}
+        columnWrapperStyle={columns > 1 ? { justifyContent: 'flex-start' } : undefined}
         contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: tabBarHeight + 32 }}
         ListFooterComponent={
           hiddenCount > 0 ? (
@@ -264,7 +270,7 @@ export default function WatchlistScreen() {
             Nothing here yet. Long-press or use the menu on a show to change its status.
           </Text>
         }
-        renderItem={({ item }) => {
+        renderItem={({ item, index }) => {
           const info = airing[item.malId];
           const isNew = isNewEpisode(info?.status, info?.next);
           const watched = (watchedByAnime?.[String(item.malId)] ?? []).length;
@@ -280,7 +286,10 @@ export default function WatchlistScreen() {
               }}
               activeOpacity={0.9}
               className={`flex-row items-center ${cardBg} rounded-lg overflow-hidden mb-2 ${border}`}
-              style={{ borderWidth: 1, paddingVertical: 8, paddingLeft: 0, paddingRight: 6 }}
+              style={[
+                { borderWidth: 1, paddingVertical: 8, paddingLeft: 0, paddingRight: 6 },
+                columns > 1 && gridCellStyle(index, columns),
+              ]}
             >
               <View>
                 <ImageWithFallback
