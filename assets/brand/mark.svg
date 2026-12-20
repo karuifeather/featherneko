@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <mask id="cuts" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <path d="M482 668 Q470 450 560 228" fill="none" stroke="#000" stroke-width="22" stroke-linecap="round"/>
+      <path d="M704 366 L702 406 L566 488 Z" fill="#000"/>
+      <path d="M684 534 L670 572 L546 630 Z" fill="#000"/>
+    </mask>
+  </defs>
+  <g fill="#ffffff" transform="rotate(45 512 512)">
+    <path mask="url(#cuts)" d="M584 132 C648 224 680 356 668 478 C656 602 590 694 484 738 C430 694 396 602 406 482 C416 352 486 226 584 132 Z"/>
+    <path d="M482 700 L488 892" fill="none" stroke="#ffffff" stroke-width="24" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -17,7 +17,8 @@
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,css,md}\"",
     "postinstall": "patch-package",
     "secrets:sync": "./scripts/sync-github-secrets.sh",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "brand:assets": "node scripts/generate-brand-assets.js"
   },
   "jest": {
     "preset": "jest-expo",

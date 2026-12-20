@@ -7,14 +7,14 @@ import { ACCENT } from '@/constants/colors';
 import Logo from '@/components/logo';
 import NotificationBell from '@/components/notification-bell';
 
-const IconMonochrome = require('../../assets/images/android-icon-monochrome.png');
+const IconBrandLight = require('../../assets/images/icon-brand-light.png');
 const IconBrand = require('../../assets/images/icon-brand.png');
 
 const Header = () => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { surface, elevated, border, isDark, hex } = useThemeColors();
-  const headerIcon = isDark ? IconMonochrome : IconBrand;
+  const headerIcon = isDark ? IconBrandLight : IconBrand;
   const logoColor = hex.text;
   return (
     <View
