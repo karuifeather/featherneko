@@ -120,7 +120,8 @@ export function shouldAutoDownload(
 
 /**
  * Pure: completed auto-downloads whose episode is watched (ids to delete). `keep` protects an
- * episode that may still be playing from disk (completion fires before the very end).
+ * episode that may still be playing from disk (completion fires before the very end); a show's
+ * finale (episode >= its episode count) is always kept.
  */
 export function pickWatchedAutoDownloads(
   items: Record<string, DownloadRecord> | undefined,
@@ -131,6 +132,9 @@ export function pickWatchedAutoDownloads(
   for (const r of Object.values(items ?? {})) {
     if (!r?.auto || r.status !== 'completed') continue;
     if (keep && r.malId === keep.malId && r.episodeNumber === keep.episodeNumber) continue;
+    // Never auto-delete a show's finale (last episode per the record's episode count).
+    const total = r.resolve?.episodes;
+    if (typeof total === 'number' && total > 0 && r.episodeNumber >= total) continue;
     if (watchedByAnime?.[String(r.malId)]?.includes(r.episodeNumber)) out.push(r.id);
   }
   return out;

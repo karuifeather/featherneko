@@ -165,4 +165,10 @@ describe('pickWatchedAutoDownloads', () => {
     expect(pickWatchedAutoDownloads(all, watched, { malId: 10, episodeNumber: 2 })).toEqual(['10-1']);
     expect(pickWatchedAutoDownloads(all, undefined)).toEqual([]);
   });
+
+  it('never deletes the finale (episode >= episode count), even when watched', () => {
+    const finale = { ...rec(10, 12, 'completed', true), resolve: { ...rec(10, 12, 'completed').resolve, episodes: 12 } };
+    const mid = { ...rec(10, 11, 'completed', true), resolve: { ...rec(10, 11, 'completed').resolve, episodes: 12 } };
+    expect(pickWatchedAutoDownloads(items(finale, mid), { '10': [11, 12] })).toEqual(['10-11']);
+  });
 });
