@@ -20,6 +20,7 @@ import {
 } from '@/utils/localServer';
 import { formatRealDebridErrorForLog, isRealDebridInfringingError, RD_USER_MESSAGES } from '@/utils/realDebridClient';
 import { mergeLocalEpisode } from '@/utils/localDb';
+import { resolvePlaybackAnilistId } from '@/metadata/anilistIdResolver';
 import {
   buildStreamCacheKey,
   deleteCachedStreamResult,
@@ -27,6 +28,8 @@ import {
   setCachedStreamResult,
 } from '@/utils/streamCache';
 import { MAX_PLAYBACK_ATTEMPTS, recordProviderPlayback } from '@/utils/providerHealth';
+import { forgetDirectShowMatch } from '@/utils/direct/race';
+import { planPlaybackFailure } from '@/utils/direct/playbackRecovery';
 import {
   buildLastWorkingKey,
   clearLastWorking,
@@ -170,8 +173,14 @@ export function useEpisodeStream({ anime, episode, onEpisodePoster }: UseEpisode
   /** Automatic-fallback bookkeeping (reset on every user-driven fetch / episode change). */
   const attemptsRef = useRef(0);
   const triedProvidersRef = useRef<Set<DirectProviderId>>(new Set());
+  /** Providers that already got their one re-resolve retry after a playback failure. */
+  const reresolvedRef = useRef<Set<string>>(new Set());
+  /** Clear "try another source" message when automatic recovery is exhausted. */
+  const [playbackHint, setPlaybackHint] = useState<string | null>(null);
   const currentProviderIdRef = useRef<DirectProviderId | null>(null);
   const currentCacheKeyRef = useRef<string | null>(null);
+  /** AniList id the last direct/Kuhi fetch used (mapped from the MAL id for fallback records). */
+  const resolvedAnilistIdRef = useRef<number | null>(null);
   const lastHandledErrorUrlRef = useRef<string | null>(null);
   const fallbackFetchRef = useRef(false);
   const fallbackNoteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -246,6 +255,8 @@ export function useEpisodeStream({ anime, episode, onEpisodePoster }: UseEpisode
   const resetFallback = useCallback(() => {
     attemptsRef.current = 0;
     triedProvidersRef.current = new Set();
+    reresolvedRef.current = new Set();
+    setPlaybackHint(null);
     lastHandledErrorUrlRef.current = null;
     fallbackFetchRef.current = false;
     autoSwitchFromRef.current = null;
@@ -413,12 +424,16 @@ export function useEpisodeStream({ anime, episode, onEpisodePoster }: UseEpisode
       }
 
       const epNum = episode.attributes?.number ?? 1;
-      const anilistId = Number(anime.id ?? 0);
+      // Fallback (Jikan / Kitsu) records carry only a MAL id: map it to the AniList id direct
+      // providers need. Kuhi can still go by title when no source knows the id.
+      const anilistId = await resolvePlaybackAnilistId(anime);
+      resolvedAnilistIdRef.current = anilistId;
+      const animeKey = anilistId ? String(anilistId) : `mal:${anime.idMal ?? ''}`;
       const audio: 'sub' | 'dub' = torrentPrefs.preferSub ? 'sub' : 'dub';
       const chosenDirect = directProviderOverride ?? directPrefs?.preferredProvider ?? 'auto';
       const cacheKey = buildStreamCacheKey({
         mode: activeAdapterKey,
-        animeKey: String(anilistId || anime.idMal || ''),
+        animeKey,
         episode: epNum,
         audio,
         extra: chosenDirect,
@@ -427,7 +442,7 @@ export function useEpisodeStream({ anime, episode, onEpisodePoster }: UseEpisode
       currentCacheKeyRef.current = cacheKey;
       const lwsKey = buildLastWorkingKey({
         kind: 'direct',
-        animeKey: String(anilistId || anime.idMal || ''),
+        animeKey,
         episode: epNum,
         audio,
       });
@@ -482,7 +497,7 @@ export function useEpisodeStream({ anime, episode, onEpisodePoster }: UseEpisode
 
       try {
         const result = await streamingApi.fetchStream(String(anilistId || anime.idMal || ''), epNum, {
-          anilistId: anilistId || undefined,
+          anilistId: anilistId ?? undefined,
           malId: anime.idMal ?? undefined,
           titleRomaji: anime.title?.romaji ?? undefined,
           titleEnglish: anime.title?.english ?? undefined,
@@ -883,35 +898,61 @@ export function useEpisodeStream({ anime, episode, onEpisodePoster }: UseEpisode
       const url = sources[0]?.url ?? null;
       if (url && lastHandledErrorUrlRef.current === url) return true;
       lastHandledErrorUrlRef.current = url;
-      if (attemptsRef.current >= MAX_PLAYBACK_ATTEMPTS) {
+
+      const pid = currentProviderIdRef.current;
+      const chosen = directProviderOverride ?? directPrefs?.preferredProvider ?? 'auto';
+      const action = planPlaybackFailure({
+        chosenProvider: chosen,
+        failedProvider: pid,
+        failedProviderName: activeSourceLabelRef.current ?? (pid ? getDirectProviderMeta(pid)?.name ?? pid : null),
+        selectedStreamIndex,
+        streamCount: availableStreams.length,
+        attempts: attemptsRef.current,
+        maxAttempts: MAX_PLAYBACK_ATTEMPTS,
+        reresolveUsed: pid ? reresolvedRef.current.has(pid) : false,
+        isDirect: activeEngine === 'direct',
+      });
+      const deadEnd = (message: string) => {
         autoSwitchFromRef.current = null;
         showFallbackNote(null);
+        setPlaybackHint(message);
         return false;
-      }
+      };
+      if (action.kind === 'dead-end' && attemptsRef.current >= MAX_PLAYBACK_ATTEMPTS) return deadEnd(action.message);
       attemptsRef.current += 1;
 
       if (autoSwitchFromRef.current == null) autoSwitchFromRef.current = activeSourceLabelRef.current ?? '';
-      const nextIdx = selectedStreamIndex + 1;
-      if (nextIdx < availableStreams.length) {
+      if (action.kind === 'next-stream') {
         showFallbackNote('Trying another stream…');
-        selectDirectSourceIndex(nextIdx);
+        selectDirectSourceIndex(action.index);
         return true;
       }
 
-      const pid = currentProviderIdRef.current;
+      // Every stream of this provider failed: it is not a working source for this episode.
+      let forgotten: Promise<boolean> = Promise.resolve(false);
       if (pid) {
-        triedProvidersRef.current.add(pid);
         recordProviderPlayback(pid, false).catch(() => {});
+        // A stale show match is a common cause: re-resolve it on next use instead of replaying it.
+        const anilistId = Number(anime?.id ?? 0) || resolvedAnilistIdRef.current || 0;
+        if (activeEngine === 'direct' && anilistId > 0) {
+          forgotten = forgetDirectShowMatch(pid, anilistId).catch(() => false);
+        }
       }
       if (currentCacheKeyRef.current) deleteCachedStreamResult(currentCacheKeyRef.current);
       if (lastWorkingKeyRef.current) clearLastWorking(lastWorkingKeyRef.current).catch(() => {});
       savedSignatureRef.current = null;
-      const chosen = directProviderOverride ?? directPrefs?.preferredProvider ?? 'auto';
-      if (activeEngine !== 'direct' || chosen !== 'auto' || !pid) {
-        autoSwitchFromRef.current = null;
-        showFallbackNote(null);
-        return false;
+
+      if (action.kind === 'dead-end') return deadEnd(action.message);
+      if (action.kind === 'reresolve-same' && pid) {
+        reresolvedRef.current.add(pid);
+        // The re-resolved stream may come back with the same URL: let its failure be handled too.
+        lastHandledErrorUrlRef.current = null;
+        showFallbackNote('Refreshing source…');
+        // Only after the persisted match is gone, or the retry would just reuse the stale slug.
+        void forgotten.then(() => fetchDirectOrKuhi(true, false));
+        return true;
       }
+      if (pid) triedProvidersRef.current.add(pid);
       showFallbackNote('Trying next source…');
       fetchDirectOrKuhi(true, true);
       return true;
@@ -926,6 +967,7 @@ export function useEpisodeStream({ anime, episode, onEpisodePoster }: UseEpisode
       directPrefs?.preferredProvider,
       fetchDirectOrKuhi,
       showFallbackNote,
+      anime?.id,
     ]
   );
 
@@ -1018,6 +1060,7 @@ export function useEpisodeStream({ anime, episode, onEpisodePoster }: UseEpisode
     loadingMessage,
     activeSourceLabel,
     fallbackNote,
+    playbackHint,
     reloadNonce,
     setPictureInPictureActive,
     reportPlaybackError,

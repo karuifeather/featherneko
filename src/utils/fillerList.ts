@@ -250,6 +250,8 @@ async function fetchShowPage(slug: string): Promise<string | null> {
     const r = await directRequestFull(`${AFL_BASE}${encodeURIComponent(slug)}`, {
       headers: { Accept: 'text/html,application/xhtml+xml' },
       timeoutMs: 20000,
+      // Already inside runSourceRequest('animefillerlist') above.
+      source: null,
     });
     // 404 = no such show: a real answer, not a source failure (don't trip the breaker).
     if (r.status !== 200 && r.status !== 404) {

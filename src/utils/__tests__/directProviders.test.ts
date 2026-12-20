@@ -18,6 +18,9 @@ import {
   raceDirectWatch,
 } from '../direct/race';
 import type { DirectContext, DirectProviderId } from '../direct/types';
+import { HEDGE_DELAY_MS } from '../direct/race';
+import * as showMatchCache from '../direct/showMatchCache';
+import { SourceUnavailableError } from '@/cache/net/netErrors';
 
 const TEST_CTX: DirectContext = {
   media: {
@@ -129,5 +132,47 @@ describe('direct providers', () => {
     expect(result.provider).toBe('kaa');
     expect(result.requestedProvider).toBe('anineko');
     expect(getDirectProviderStats().anineko.failures).toBe(1);
+  });
+
+  it('moves on at once when a provider host is short-circuited, keeping its show match', async () => {
+    const anineko = getDirectProvider('anineko')!;
+    const kaa = getDirectProvider('kaa')!;
+    const invalidate = jest.spyOn(showMatchCache, 'invalidateShowMatchOnce');
+    jest.spyOn(anineko, 'watch').mockRejectedValue(new SourceUnavailableError('provider:anineko.to', 'ESOURCEOPEN'));
+    const kaaWatch = jest.spyOn(kaa, 'watch').mockResolvedValue([
+      { url: 'https://kaa.test/ep1.m3u8', type: 'hls', server: 'KAA', audio: 'sub' },
+    ]);
+    const t0 = Date.now();
+    const result = await raceDirectWatch({
+      context: TEST_CTX,
+      episode: 1,
+      audio: 'sub',
+      enabledProviders: ['anineko', 'kaa'],
+      preferredProvider: 'anineko' as DirectProviderId,
+    });
+    expect(result.provider).toBe('kaa');
+    expect(kaaWatch).toHaveBeenCalled();
+    expect(Date.now() - t0).toBeLessThan(HEDGE_DELAY_MS);
+    expect(invalidate).not.toHaveBeenCalled();
+  });
+
+  it('still hedges to the next provider after HEDGE_DELAY_MS when the first hangs', async () => {
+    jest.useFakeTimers();
+    try {
+      const anizone = getDirectProvider('anizone')!;
+      const kaa = getDirectProvider('kaa')!;
+      jest.spyOn(anizone, 'watch').mockImplementation(() => new Promise(() => {}));
+      const kaaWatch = jest.spyOn(kaa, 'watch').mockResolvedValue([
+        { url: 'https://kaa.test/ep1.m3u8', type: 'hls', server: 'KAA', audio: 'sub' },
+      ]);
+      const p = raceDirectWatch({ context: TEST_CTX, episode: 1, audio: 'sub', enabledProviders: ['anizone', 'kaa'] });
+      await jest.advanceTimersByTimeAsync(HEDGE_DELAY_MS - 100);
+      expect(kaaWatch).not.toHaveBeenCalled();
+      await jest.advanceTimersByTimeAsync(200);
+      expect(kaaWatch).toHaveBeenCalled();
+      expect((await p).provider).toBe('kaa');
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });

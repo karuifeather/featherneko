@@ -8,7 +8,7 @@ import { getSourceSnapshot } from '../source/sourceHealth';
 import { getIndexEntries, ensureIndexLoaded } from '../persistent/cacheIndex';
 import type { NetSource } from '../source/sourceConfig';
 
-export const INSIGHT_SOURCES: NetSource[] = ['anilist', 'kitsu', 'jikan', 'mal', 'aniskip', 'animefillerlist', 'provider'];
+export const INSIGHT_SOURCES: NetSource[] = ['anilist', 'kitsu', 'jikan', 'mal', 'aniskip', 'animefillerlist', 'anizip', 'provider'];
 
 export interface LiveSourceState {
   source: string;

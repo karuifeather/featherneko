@@ -10,10 +10,22 @@
 import type { CacheSource } from '../types';
 
 /**
- * Sources known to the network layer. 'aniskip' is not yet in CacheSource
- * (src/cache/types.ts); until it is, it is added here locally.
+ * One streaming-provider host (`provider:<hostname>`). Playback-source requests are budgeted and
+ * circuit-broken per host, so one dead or blocking provider never short-circuits the healthy ones.
  */
-export type NetSource = CacheSource;
+export type ProviderHostSource = `provider:${string}`;
+
+/** Sources known to the network layer: the cache sources plus per-host provider sources. */
+export type NetSource = CacheSource | ProviderHostSource;
+
+export function isProviderHostSource(source: NetSource): source is ProviderHostSource {
+  return source.startsWith('provider:');
+}
+
+/** Metrics / Cache Insights aggregate every provider host under 'provider'. */
+export function metricSourceOf(source: NetSource): CacheSource {
+  return isProviderHostSource(source) ? 'provider' : source;
+}
 
 export interface SourceNetConfig {
   /** Default request timeout (ms) when the caller does not pass `timeout`. */
@@ -65,9 +77,24 @@ export const SOURCE_NET_CONFIG: Partial<Record<NetSource, Partial<SourceNetConfi
   // Scraped HTML pages (filler guide), one series at a time and cached for weeks: keep it gentle.
   animefillerlist: { perMinute: 10, maxConcurrent: 1, timeoutMs: 20000 },
   provider: { perMinute: 120, maxConcurrent: 4, circuitBreaker: false },
+  // ani.zip mappings: optional enrichment for provider matching / filler checks, cached 24 h.
+  anizip: { perMinute: 60, maxConcurrent: 2, timeoutMs: 10000 },
+};
+
+/**
+ * Per provider host (`provider:<host>`). Circuit breaker ON (the scope is one host). Generous
+ * concurrency: a provider's watch() fans out several requests to its own host, and the hedged race
+ * (HEDGE_DELAY_MS) must not end up queued behind a host budget.
+ */
+export const PROVIDER_HOST_NET_CONFIG: Partial<SourceNetConfig> = {
+  perMinute: 240,
+  maxConcurrent: 8,
+  timeoutMs: 20000,
+  circuitBreaker: true,
 };
 
 export function getSourceNetConfig(source: NetSource): SourceNetConfig {
+  if (isProviderHostSource(source)) return { ...DEFAULT_SOURCE_NET_CONFIG, ...PROVIDER_HOST_NET_CONFIG };
   return { ...DEFAULT_SOURCE_NET_CONFIG, ...(SOURCE_NET_CONFIG[source] ?? {}) };
 }
 

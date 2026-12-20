@@ -29,6 +29,7 @@ import { mergePlaybackPrefs } from '@/utils/playbackPrefs';
 import { directFetchText } from '@/utils/direct/http';
 import { findActiveSubtitleText, parseSubtitleText, type SubtitleCue } from '@/utils/subtitles';
 import { formatVideoPlaybackError } from '@/utils/playbackError';
+import type { NextEpisodeTrigger } from '@/components/player/episodeSession';
 import {
   PlayerTopBar,
   PlayerCenterControls,
@@ -93,6 +94,8 @@ interface VideoPlayerControlsProps {
   autoPlay?: boolean;
   onPlayStarted?: () => void;
   onOpenSources?: () => void;
+  /** Shown instead of the raw decoder error once automatic recovery is exhausted ("try another source"). */
+  errorHint?: string | null;
   initialSeekToSeconds?: number;
   /**
    * Periodic / final progress. `durationSeconds` is this player's own duration (0 if unknown),
@@ -122,8 +125,12 @@ interface VideoPlayerControlsProps {
   autoSkipSegments?: boolean;
   /** Fired once when the video reaches its end */
   onEnded?: () => void;
-  /** When provided, a "Next episode" pill is shown near the end / during outro */
-  onNextEpisode?: () => void;
+  /**
+   * When provided, a "Next episode" pill is shown near the end / during outro. Called with how it
+   * was triggered (autoplay-next vs a press) and the live position, so a manual skip isn't
+   * mistaken for a finished episode.
+   */
+  onNextEpisode?: (trigger: NextEpisodeTrigger) => void;
   /** Short pill label, e.g. "Next: Ep 2" */
   nextEpisodeLabel?: string;
   /** Longer screen-reader label for the next-episode pill */
@@ -219,6 +226,7 @@ const VideoPlayerControls = ({
   autoPlay = false,
   onPlayStarted,
   onOpenSources,
+  errorHint,
   initialSeekToSeconds,
   onProgress,
   isFullscreen: isFullscreenProp,
@@ -484,7 +492,7 @@ const VideoPlayerControls = ({
       return;
     }
     let cancelled = false;
-    directFetchText(selected.external.url, selected.external.headers)
+    directFetchText(selected.external.url, selected.external.headers, undefined, { source: null })
       .then((text) => {
         if (cancelled) return;
         setExternalCues(parseSubtitleText(text, selected.external?.format));
@@ -645,7 +653,7 @@ const VideoPlayerControls = ({
     let cancelled = false;
     const hdrs: Record<string, string> = {};
     for (const [k, v] of Object.entries(headers ?? {})) if (typeof v === 'string') hdrs[k] = v;
-    directFetchText(firstSource.url, hdrs, 8000)
+    directFetchText(firstSource.url, hdrs, 8000, { source: null })
       .then((text) => {
         if (cancelled) return;
         const vs = parseMasterPlaylist(text, firstSource.url);
@@ -963,7 +971,11 @@ const VideoPlayerControls = ({
       if (r <= 0) {
         clearInterval(id);
         setCountdownStart(null);
-        onNextEpisodeRef.current?.();
+        onNextEpisodeRef.current?.({
+          auto: true,
+          positionSeconds: currentTimeRef.current,
+          durationSeconds: durationRef.current,
+        });
       }
     }, 250);
     return () => clearInterval(id);
@@ -1228,7 +1240,7 @@ const VideoPlayerControls = ({
       )}
       <PlayerStateOverlay
         variant="error"
-        errorMessage={streamError}
+        errorMessage={errorHint ?? streamError}
         onRetry={() => {
           setStreamError(null);
           if (useWebHLS && webHlsRef.current) {
@@ -1432,7 +1444,11 @@ const VideoPlayerControls = ({
               onCancelCountdown={() => setCountdownStart(null)}
               onPress={() => {
                 setCountdownStart(null);
-                onNextEpisode();
+                onNextEpisode({
+                  auto: false,
+                  positionSeconds: currentTimeRef.current,
+                  durationSeconds: durationRef.current,
+                });
               }}
             />
           ) : null}

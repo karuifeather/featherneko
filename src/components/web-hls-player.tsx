@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useImperativeHandle, forwardRef } from 'react';
 import { Platform } from 'react-native';
 import Hls from 'hls.js';
+import { shouldSkipResumeSeek } from '@/components/player/playerLogic';
 
 function useVideoSize(ref: React.RefObject<HTMLVideoElement | null>, onSize: (width: number, height: number) => void) {
   const onSizeRef = useRef(onSize);
@@ -134,7 +135,10 @@ export const WebHLSPlayer = forwardRef<WebHLSPlayerRef, WebHLSPlayerProps>(funct
         const t = initialSeekToSeconds;
         setTimeout(() => {
           try {
-            if (videoRef.current && !isNaN(t)) videoRef.current.currentTime = t;
+            const v = videoRef.current;
+            // Never resume at / past the end (a stale position would fire "ended" at once and
+            // cascade through autoplay-next).
+            if (v && !isNaN(t) && !shouldSkipResumeSeek(t, v.duration)) v.currentTime = t;
           } catch (e) {
             if (typeof __DEV__ !== 'undefined' && __DEV__) console.warn('[WebHLS] initial seek failed', e);
           }

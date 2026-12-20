@@ -14,9 +14,7 @@ import {
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
-import { anilistGraphql } from '@/cache/anilistGraphql';
-import { cachedQuery, useCachedQuery } from '@/cache/query';
-import { normalizeSearchKey } from '@/cache/utils/discoveryKeys';
+import { searchAnime, useTrendingSuggestions, type MediaSummary } from '@/metadata';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { faSearch, faSliders, faXmark, faClockRotateLeft } from '@fortawesome/free-solid-svg-icons';
 import * as Haptics from 'expo-haptics';
@@ -31,7 +29,6 @@ import { ACCENT } from '@/constants/colors';
 import type { RootState } from '@/state/store';
 import { addRecentSearch, removeRecentSearch, clearRecentSearches } from '@/state/searchHistorySlice';
 import {
-  buildSearchVariables,
   countActiveFilters,
   formatLabel,
   plainText,
@@ -43,47 +40,6 @@ import { titleFields } from '@/utils/displayTitle';
 import { useDisplayTitle } from '@/hooks/useDisplayTitle';
 
 const SEARCH_DEBOUNCE_MS = 350;
-
-const ANILIST_SEARCH_QUERY = `
-  query (
-    $search: String, $perPage: Int, $sort: [MediaSort],
-    $seasonYear: Int, $season: MediaSeason, $format: MediaFormat,
-    $status: MediaStatus, $genre: String
-  ) {
-    Page(page: 1, perPage: $perPage) {
-      media(
-        search: $search, type: ANIME, sort: $sort, isAdult: false,
-        seasonYear: $seasonYear, season: $season, format: $format,
-        status: $status, genre: $genre
-      ) {
-        id
-        idMal
-        title { english romaji native }
-        synonyms
-        coverImage { large }
-        description(asHtml: false)
-        averageScore
-        episodes
-        popularity
-        format
-        seasonYear
-        startDate { year }
-      }
-    }
-  }
-`;
-
-const TRENDING_QUERY = `
-  query {
-    Page(page: 1, perPage: 12) {
-      media(sort: TRENDING_DESC, type: ANIME, isAdult: false) {
-        idMal
-        title { english romaji }
-        coverImage { large }
-      }
-    }
-  }
-`;
 
 interface SearchResultItem {
   mal_id: number;
@@ -110,6 +66,22 @@ interface TrendingItem {
 }
 
 const SEASONS = ['WINTER', 'SPRING', 'SUMMER', 'FALL'];
+
+/** Provider-neutral search hit -> this screen's row model. */
+function toSearchResultItem(m: MediaSummary): SearchResultItem {
+  return {
+    mal_id: m.malId,
+    ...titleFields(m.title, 'Untitled'),
+    titles: [m.title.english, m.title.romaji, m.title.native, ...m.synonyms].filter((t): t is string => !!t),
+    synopsis: m.description ? plainText(m.description) : undefined,
+    score: m.score != null ? Number((m.score / 10).toFixed(1)) : null, // 10-point; render with toFixed(1)
+    episodes: m.episodes,
+    popularity: m.popularity,
+    year: m.seasonYear,
+    format: m.format,
+    image: m.coverImage ?? '',
+  };
+}
 const FORMATS = ['TV', 'MOVIE', 'OVA', 'ONA', 'SPECIAL'];
 const STATUSES: { key: string; label: string }[] = [
   { key: 'RELEASING', label: 'Airing' },
@@ -161,21 +133,14 @@ export default function SearchResultsScreen() {
   }, [searchQuery]);
 
   // Trending suggestions: persistent cache (~1 h soft), SWR.
-  const trendingQuery = useCachedQuery<TrendingItem[]>(
-    'ANILIST_TRENDING_SUGGEST',
-    'trending',
-    async () => {
-      const data = await anilistGraphql<any>(TRENDING_QUERY, undefined, 'ANILIST_TRENDING_SUGGEST');
-      return (data?.data?.Page?.media ?? [])
-        .filter((m: { idMal?: number | null }) => m.idMal != null)
-        .map((m: { idMal: number; title?: { english?: string; romaji?: string }; coverImage?: { large?: string } }) => ({
-          mal_id: m.idMal,
-          ...titleFields(m.title, 'Untitled'),
-          image: m.coverImage?.large ?? '',
-        }));
-    }
+  const trendingMedia = useTrendingSuggestions();
+  const trending = useMemo<TrendingItem[]>(
+    () =>
+      trendingMedia.length
+        ? trendingMedia.map((m) => ({ mal_id: m.malId, ...titleFields(m.title, 'Untitled'), image: m.coverImage ?? '' }))
+        : EMPTY_TRENDING,
+    [trendingMedia]
   );
-  const trending = trendingQuery.data ?? EMPTY_TRENDING;
 
   // Local titles for offline "Did you mean" fallback; a ref so loading them never refetches.
   const localTitlesRef = useRef<string[]>([]);
@@ -194,41 +159,9 @@ export default function SearchResultsScreen() {
     setLoading(true);
     setError(null);
     try {
-      type Media = {
-        id: number;
-        idMal?: number | null;
-        title?: { english?: string | null; romaji?: string | null; native?: string | null };
-        synonyms?: (string | null)[] | null;
-        coverImage?: { large?: string | null };
-        description?: string | null;
-        averageScore?: number | null;
-        episodes?: number | null;
-        popularity?: number | null;
-        format?: string | null;
-        seasonYear?: number | null;
-        startDate?: { year?: number | null } | null;
-      };
-      // In-memory per-query memo (~10 min); key is normalized query + filters.
-      const runSearch = async (q: string) =>
-        (await cachedQuery<SearchResultItem[]>('ANILIST_SEARCH', normalizeSearchKey(q, filters), async () => {
-          const data = await anilistGraphql<any>(ANILIST_SEARCH_QUERY, buildSearchVariables(q, filters), 'ANILIST_SEARCH');
-          return ((data?.data?.Page?.media ?? []) as Media[])
-            .filter((m) => m.idMal != null)
-            .map((m) => ({
-              mal_id: m.idMal as number,
-              ...titleFields(m.title, 'Untitled'),
-              titles: [m.title?.english, m.title?.romaji, m.title?.native, ...(m.synonyms ?? [])].filter(
-                (t): t is string => !!t
-              ),
-              synopsis: m.description ? plainText(m.description) : undefined,
-              score: m.averageScore != null ? Number((m.averageScore / 10).toFixed(1)) : null, // 10-point; render with toFixed(1)
-              episodes: m.episodes ?? null,
-              popularity: m.popularity ?? null,
-              year: m.seasonYear ?? m.startDate?.year ?? null,
-              format: m.format ?? null,
-              image: m.coverImage?.large ?? '',
-            }));
-        })) ?? [];
+      // Repository: AniList (memory memo ~1 h per normalized query + filters), Jikan / Kitsu
+      // when AniList is unavailable.
+      const runSearch = async (q: string) => (await searchAnime(q, filters)).data.map(toSearchResultItem);
 
       let results = rankSearchResults(await runSearch(keyword), keyword);
       let nextSuggestion: { title: string; applied: boolean } | null = null;
