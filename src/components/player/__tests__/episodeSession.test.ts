@@ -29,7 +29,9 @@ import {
   decideInitialSeek,
   planProgressFlush,
   playerInstanceKey,
+  shouldCompleteOnNext,
   type EpisodeScope,
+  type NextEpisodeTrigger,
 } from "../episodeSession";
 import reducer, {
   clearEpisodeProgress,
@@ -373,5 +375,45 @@ describe("episode switch with a keyed player (regression)", () => {
     });
     expect(store.seeks["42-2"]).toBe(300);
     act(() => r.unmount());
+  });
+});
+
+describe("shouldCompleteOnNext", () => {
+  const LEN = 1440;
+  const manual = (
+    positionSeconds: number,
+    durationSeconds = LEN,
+  ): NextEpisodeTrigger => ({ auto: false, positionSeconds, durationSeconds });
+  const done = (t: NextEpisodeTrigger | undefined, known = 0) =>
+    shouldCompleteOnNext(t, known, isEpisodeCompleted);
+
+  it("autoplay-next after the episode ended marks it watched", () => {
+    expect(
+      done({ auto: true, positionSeconds: LEN, durationSeconds: LEN }),
+    ).toBe(true);
+  });
+
+  it("a manual Next before the completion threshold does not", () => {
+    expect(done(manual(0))).toBe(false);
+    expect(done(manual(600))).toBe(false);
+    // Just under 90% (1296 s) with 150 s left.
+    expect(done(manual(1290))).toBe(false);
+  });
+
+  it("a manual Next past the threshold (>= 90% or <= 90 s left) does", () => {
+    expect(done(manual(LEN - 90))).toBe(true);
+    expect(done(manual(Math.ceil(LEN * 0.9)))).toBe(true);
+    // 10-min episode: 90 s left (85%) counts.
+    expect(done(manual(510, 600))).toBe(true);
+    expect(done(manual(500, 600))).toBe(false);
+    // Short episode (<= 3 min): only the 90% rule applies.
+    expect(done(manual(100, 170))).toBe(false);
+    expect(done(manual(160, 170))).toBe(true);
+  });
+
+  it("falls back to the stored duration when the player has none, and never guesses", () => {
+    expect(done(manual(LEN - 30, 0), LEN)).toBe(true);
+    expect(done(manual(LEN - 30, 0), 0)).toBe(false);
+    expect(done(undefined, LEN)).toBe(false);
   });
 });

@@ -85,7 +85,9 @@ import {
   decideInitialSeek,
   planProgressFlush,
   playerInstanceKey,
+  shouldCompleteOnNext,
   type EpisodeScope,
+  type NextEpisodeTrigger,
 } from '@/components/player/episodeSession';
 import { buildWatchHref, WATCH_ROUTE } from '@/components/player/watchNavigation';
 import { titleFields, type TitleSource } from '@/utils/displayTitle';
@@ -718,9 +720,13 @@ const PlayerHostInner = () => {
     });
   }, [episodeScope, saveProgress, saveDuration, completeEpisode]);
 
-  const handleNextEpisode = useCallback(() => {
+  const handleNextEpisode = useCallback((trigger?: NextEpisodeTrigger) => {
     if (!nextEpisode || nextEpisode.id === selectedEpisode?.id) return;
-    if (episodeScope) completeEpisode(episodeScope);
+    // Autoplay-next (episode ended) completes; a manual skip only past the completion threshold,
+    // so no watched mark and no AniList/MAL progress push for an episode that was skipped.
+    if (episodeScope && shouldCompleteOnNext(trigger, durationRef.current, isEpisodeCompleted)) {
+      completeEpisode(episodeScope);
+    }
     const malId = (selectedAnime?.idMal as number | undefined) ?? null;
     if (expanded || !selectedAnime || malId == null) {
       setSelectedEpisode(nextEpisode, malId);

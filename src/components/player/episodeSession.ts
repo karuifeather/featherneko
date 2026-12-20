@@ -173,3 +173,29 @@ export function bindScopedCallbacks(
     onEnded: () => handlers.onEnded(scope),
   };
 }
+
+/** How "next episode" was triggered, with the outgoing player's live position. */
+export interface NextEpisodeTrigger {
+  /** True for autoplay-next after the episode ended; false for a press of the Next pill. */
+  auto: boolean;
+  positionSeconds: number;
+  durationSeconds: number;
+}
+
+/**
+ * Should going to the next episode mark the current one watched? Autoplay-next only runs after
+ * the episode ended, so yes. A manual Next only when the completion threshold was reached (>= 90%,
+ * or <= 90 s left on episodes over 3 min); skipping ahead doesn't count as watching. The player's
+ * duration wins; `knownDuration` (stored for the episode) covers a player that hasn't reported one.
+ */
+export function shouldCompleteOnNext(
+  trigger: NextEpisodeTrigger | undefined,
+  knownDuration: number,
+  isCompleted: (seconds: number, duration: number) => boolean,
+): boolean {
+  if (!trigger) return false;
+  if (trigger.auto) return true;
+  const duration =
+    trigger.durationSeconds > 0 ? trigger.durationSeconds : knownDuration;
+  return isCompleted(trigger.positionSeconds, duration);
+}

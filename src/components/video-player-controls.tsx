@@ -29,6 +29,7 @@ import { mergePlaybackPrefs } from '@/utils/playbackPrefs';
 import { directFetchText } from '@/utils/direct/http';
 import { findActiveSubtitleText, parseSubtitleText, type SubtitleCue } from '@/utils/subtitles';
 import { formatVideoPlaybackError } from '@/utils/playbackError';
+import type { NextEpisodeTrigger } from '@/components/player/episodeSession';
 import {
   PlayerTopBar,
   PlayerCenterControls,
@@ -124,8 +125,12 @@ interface VideoPlayerControlsProps {
   autoSkipSegments?: boolean;
   /** Fired once when the video reaches its end */
   onEnded?: () => void;
-  /** When provided, a "Next episode" pill is shown near the end / during outro */
-  onNextEpisode?: () => void;
+  /**
+   * When provided, a "Next episode" pill is shown near the end / during outro. Called with how it
+   * was triggered (autoplay-next vs a press) and the live position, so a manual skip isn't
+   * mistaken for a finished episode.
+   */
+  onNextEpisode?: (trigger: NextEpisodeTrigger) => void;
   /** Short pill label, e.g. "Next: Ep 2" */
   nextEpisodeLabel?: string;
   /** Longer screen-reader label for the next-episode pill */
@@ -966,7 +971,11 @@ const VideoPlayerControls = ({
       if (r <= 0) {
         clearInterval(id);
         setCountdownStart(null);
-        onNextEpisodeRef.current?.();
+        onNextEpisodeRef.current?.({
+          auto: true,
+          positionSeconds: currentTimeRef.current,
+          durationSeconds: durationRef.current,
+        });
       }
     }, 250);
     return () => clearInterval(id);
@@ -1435,7 +1444,11 @@ const VideoPlayerControls = ({
               onCancelCountdown={() => setCountdownStart(null)}
               onPress={() => {
                 setCountdownStart(null);
-                onNextEpisode();
+                onNextEpisode({
+                  auto: false,
+                  positionSeconds: currentTimeRef.current,
+                  durationSeconds: durationRef.current,
+                });
               }}
             />
           ) : null}
