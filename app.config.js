@@ -56,6 +56,8 @@ module.exports = {
           color: "#5fa8a0",
         },
       ],
+      // Periodic refresh of episode alerts (WorkManager on Android, BGTaskScheduler on iOS).
+      "expo-background-task",
       "expo-secure-store",
       "expo-local-authentication",
       ["expo-video", { supportsPictureInPicture: true }],
@@ -107,10 +109,14 @@ module.exports = {
           androidPlayServicesCastFrameworkVersion: "22.3.1",
         },
       ],
+      // Opt-in crash reports (src/crash). Inert unless EXPO_PUBLIC_SENTRY_DSN is set and the user opts in.
+      // Source map upload is off until CI has SENTRY_AUTH_TOKEN / org / project (follow-up).
+      ["@sentry/react-native", { disableAutoUpload: true }],
       "./plugins/withAndroidTransitionFix.js",
       "./plugins/withAsyncStorageSize.js",
       "./plugins/withImmersiveMode.js",
       "./plugins/withLocalServer.js",
+      "./plugins/withHomeWidget.js",
       "./plugins/withReleaseSigning.js",
     ],
   },

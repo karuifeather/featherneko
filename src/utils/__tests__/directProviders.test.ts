@@ -18,7 +18,7 @@ import {
   raceDirectWatch,
 } from '../direct/race';
 import type { DirectContext, DirectProviderId } from '../direct/types';
-import { HEDGE_DELAY_MS } from '../direct/race';
+import { DirectRaceError, HEDGE_DELAY_MS, triedProvidersOf } from '../direct/race';
 import * as showMatchCache from '../direct/showMatchCache';
 import { SourceUnavailableError } from '@/cache/net/netErrors';
 
@@ -174,5 +174,18 @@ describe('direct providers', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+  it('rejects with the list of providers it tried when none return a stream', async () => {
+    jest.spyOn(getDirectProvider('anizone')!, 'watch').mockResolvedValue([]);
+    jest.spyOn(getDirectProvider('kaa')!, 'watch').mockRejectedValue(new Error('boom'));
+    const err = await raceDirectWatch({
+      context: TEST_CTX,
+      episode: 1,
+      audio: 'sub',
+      enabledProviders: ['anizone', 'kaa'],
+    }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(DirectRaceError);
+    expect([...triedProvidersOf(err)].sort()).toEqual(['anizone', 'kaa']);
+    expect(triedProvidersOf(new Error('other'))).toEqual([]);
   });
 });

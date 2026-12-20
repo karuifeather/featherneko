@@ -29,6 +29,7 @@ import {
   faCircleDown,
   faChevronDown,
   faArrowsRotate,
+  faChartColumn,
 } from '@fortawesome/free-solid-svg-icons';
 import { RootState } from '@/state/store';
 import {
@@ -39,9 +40,13 @@ import {
   setMatureContent,
   setTitleLanguage,
   setVaultEnabled,
+  setCrashReportsEnabled,
   selectPlaybackPrefs,
+  selectAutoDownloadPrefs,
+  setAutoDownloadPrefs,
   type ThemeMode,
 } from '@/state/settingsSlice';
+import { AUTO_DOWNLOAD_MAX_OPTIONS, type AutoDownloadScope } from '@/downloads/autoDownload';
 import { isDownloadsSupported } from '@/downloads/downloadManager';
 import { areRemindersAvailable, requestReminderPermission, REMINDERS_UNAVAILABLE_MESSAGE } from '@/utils/reminders';
 import { getDebridToken } from '@/utils/streamingEnv';
@@ -68,6 +73,7 @@ import { TYPOGRAPHY, RADIUS } from '@/constants/designTokens';
 import { clearDiscoveryCachesOnly } from '@/cache';
 import { VAULT_LABEL, VAULT_SETTINGS_SUBTITLE, VAULT_AGE_CONFIRM, VAULT_DISABLE_CONFIRM } from '@/vault/label';
 import { disableVault } from '@/vault/actions';
+import { isCrashReportingAvailable } from '@/crash';
 import type { AppDispatch } from '@/state/store';
 import {
   clearResponseCaches,
@@ -109,9 +115,12 @@ export default function SettingsScreen() {
     realDebridApiToken
   );
   const playback = useSelector(selectPlaybackPrefs);
+  const autoDownload = useSelector(selectAutoDownloadPrefs);
   const matureContent = useSelector((state: RootState) => state.settings?.matureContent ?? false);
   const titleLanguage = useTitleLanguage();
   const vaultEnabled = useSelector((state: RootState) => state.settings?.vaultEnabled ?? false);
+  const crashReportsEnabled = useSelector((state: RootState) => state.settings?.crashReportsEnabled ?? false);
+  const crashReportsAvailable = isCrashReportingAvailable();
   const newEpisodeAlerts = useSelector((state: RootState) => state.settings?.newEpisodeAlerts ?? false);
   const alarmStyleAlerts = useSelector((state: RootState) => state.settings?.alarmStyleAlerts ?? false);
   const { bg, surface, elevated, text, textSecondary, textOnPrimary } = useThemeColors();
@@ -332,6 +341,45 @@ export default function SettingsScreen() {
     </View>
   );
 
+  const chipRow = <T extends string | number>(
+    title: string,
+    subtitle: string | null,
+    options: readonly { id: T; label: string }[],
+    value: T,
+    onChange: (v: T) => void,
+    last?: boolean
+  ) => (
+    <View style={{ paddingVertical: 12, ...(last ? {} : { borderBottomWidth: 1, borderBottomColor: hex.border }) }}>
+      <Text style={{ fontSize: TYPOGRAPHY.cardTitle.fontSize, fontWeight: '600', color: hex.text }}>{title}</Text>
+      {subtitle ? <Text style={{ fontSize: 12, color: hex.textSecondary, marginTop: 2 }}>{subtitle}</Text> : null}
+      <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+        {options.map((o) => {
+          const active = o.id === value;
+          return (
+            <TouchableOpacity
+              key={String(o.id)}
+              onPress={() => onChange(o.id)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={`${title}: ${o.label}`}
+              style={{
+                flex: 1,
+                paddingVertical: 10,
+                borderRadius: RADIUS.button,
+                alignItems: 'center',
+                backgroundColor: active ? ACCENT.primary : hex.elevated,
+              }}
+            >
+              <Text style={{ fontSize: 13, fontWeight: '600', color: active ? ACCENT.primaryForeground : hex.textSecondary }}>
+                {o.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+    </View>
+  );
+
   const SectionHeader = ({ label, first }: { label: string; first?: boolean }) => (
     <Text
       style={{
@@ -512,6 +560,19 @@ export default function SettingsScreen() {
         ) : null}
       </View>
 
+      <SectionHeader label="Privacy" />
+      <View style={{ backgroundColor: hex.surface, borderRadius: RADIUS.card, overflow: 'hidden', paddingHorizontal: 12 }}>
+        {crashReportsAvailable
+          ? switchRow(
+              'Send crash reports',
+              'Share anonymous crash details (no account, tokens or vault data) to help fix bugs.',
+              crashReportsEnabled,
+              (v) => dispatch(setCrashReportsEnabled(v)),
+              true
+            )
+          : <SettingsRow title="Send crash reports" subtitle="Not available in this build." />}
+      </View>
+
       <SectionHeader label="Cache & Data" />
       <View style={{ backgroundColor: hex.surface, borderRadius: RADIUS.card, overflow: 'hidden' }}>
         <View style={{ borderBottomWidth: 1, borderBottomColor: hex.border }}>
@@ -562,6 +623,13 @@ export default function SettingsScreen() {
       <SectionHeader label="History" />
       <View style={{ backgroundColor: hex.surface, borderRadius: RADIUS.card, overflow: 'hidden' }}>
         <SettingsRow
+          icon={<FontAwesomeIcon icon={faChartColumn} color={ACCENT.primary} size={18} />}
+          title="Your stats"
+          subtitle="Watch time, streaks, top genres and your year recap"
+          onPress={() => router.push('/(root)/stats')}
+          accessibilityLabel="Your stats"
+        />
+        <SettingsRow
           icon={<FontAwesomeIcon icon={faTrashAlt} color={hex.textTertiary} size={18} />}
           title="Clear watch history & continue watching"
           subtitle="Does not remove your watchlist or API cache."
@@ -592,6 +660,54 @@ export default function SettingsScreen() {
           accessibilityLabel="Accounts and sync"
         />
       </View>
+
+      {isDownloadsSupported() && (
+        <>
+          <SectionHeader label="Auto-download" />
+          <View style={{ backgroundColor: hex.surface, borderRadius: RADIUS.card, overflow: 'hidden', paddingHorizontal: 12 }}>
+            {switchRow(
+              'Auto-download next episode',
+              'When you finish an episode, download the next one (if it has aired) for offline viewing. Not with in-app P2P streaming.',
+              autoDownload.enabled,
+              (v) => dispatch(setAutoDownloadPrefs({ enabled: v })),
+              !autoDownload.enabled
+            )}
+            {autoDownload.enabled ? (
+              <>
+                {switchRow('Wi-Fi only', 'Never start auto-downloads on mobile data', autoDownload.wifiOnly, (v) =>
+                  dispatch(setAutoDownloadPrefs({ wifiOnly: v }))
+                )}
+                {chipRow(
+                  'Max queued auto-downloads',
+                  null,
+                  AUTO_DOWNLOAD_MAX_OPTIONS.map((n) => ({ id: n, label: String(n) })),
+                  autoDownload.maxQueued,
+                  (n) => dispatch(setAutoDownloadPrefs({ maxQueued: n }))
+                )}
+                {chipRow<AutoDownloadScope>(
+                  'Shows',
+                  autoDownload.scope === 'selected'
+                    ? 'Turn it on per show from the episode menu (long-press an episode).'
+                    : "Shows marked Watching or in Continue watching.",
+                  [
+                    { id: 'watching', label: "All I'm watching" },
+                    { id: 'selected', label: 'Selected shows' },
+                  ],
+                  autoDownload.scope,
+                  (v) => dispatch(setAutoDownloadPrefs({ scope: v }))
+                )}
+                {switchRow(
+                  'Delete watched auto-downloads',
+                  'Remove episodes that were auto-downloaded once you have watched them',
+                  autoDownload.deleteWatched,
+                  (v) => dispatch(setAutoDownloadPrefs({ deleteWatched: v })),
+                  true
+                )}
+              </>
+            ) : null}
+          </View>
+        </>
+      )}
 
       <SectionHeader label="Advanced" />
       <View style={{ backgroundColor: hex.surface, borderRadius: RADIUS.card, overflow: 'hidden' }}>

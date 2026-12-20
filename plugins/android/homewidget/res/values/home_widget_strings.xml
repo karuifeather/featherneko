@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_widget_description">Next episodes airing from your watchlist and where you left off</string>
+    <string name="home_widget_label">Up next &amp; continue watching</string>
+    <string name="home_widget_up_next">Up next</string>
+    <string name="home_widget_continue">Continue watching</string>
+    <string name="home_widget_empty">Nothing airing soon from your watchlist</string>
+    <string name="home_widget_continue_empty">Start something in FeatherNeko</string>
+    <string name="home_widget_episode">Episode %1$d</string>
+    <string name="home_widget_up_next_sub">Ep %1$d · %2$s · %3$s</string>
+    <string name="home_widget_tomorrow">Tomorrow %1$s</string>
+    <string name="home_widget_preview_title">Frieren: Beyond Journey\'s End</string>
+    <string name="home_widget_preview_sub">Ep 12 · Sat 9:30 PM · in 2d 4h</string>
+    <string name="home_widget_preview_episode">Episode 7</string>
+</resources>

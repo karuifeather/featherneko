@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { faChevronLeft, faChevronRight, faChartLine, faHeartPulse } from '@fortawesome/free-solid-svg-icons';
 import { LocalServerStatusBlock } from '@/components/settings/local-server-status-block';
+import { SourceStatusList } from '@/components/settings/source-status-list';
 import { SettingsRow } from '@/components/ui/settings-row';
 import { readLiveCacheState } from '@/cache/metrics/liveState';
 import { resetSourceState } from '@/cache/clearActions';
@@ -84,6 +85,10 @@ export default function AdvancedSettingsScreen() {
             onPress={handleResetSourceHealth}
             accessibilityLabel="Reset source health"
           />
+        </View>
+        {header('Sources')}
+        <View style={{ backgroundColor: hex.surface, borderRadius: RADIUS.card, overflow: 'hidden' }}>
+          <SourceStatusList />
         </View>
         {header('Background Server')}
         <View style={{ backgroundColor: hex.surface, borderRadius: RADIUS.card, overflow: 'hidden' }}>

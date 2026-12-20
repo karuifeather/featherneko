@@ -26,6 +26,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setPlaybackPref } from '@/state/settingsSlice';
 import type { RootState } from '@/state/store';
 import { mergePlaybackPrefs } from '@/utils/playbackPrefs';
+import { pickSubtitleForPref, subtitlePrefFromOption, type ShowSubtitlePref } from '@/utils/showPlaybackPrefs';
 import { directFetchText } from '@/utils/direct/http';
 import { findActiveSubtitleText, parseSubtitleText, type SubtitleCue } from '@/utils/subtitles';
 import { formatVideoPlaybackError } from '@/utils/playbackError';
@@ -98,6 +99,8 @@ interface VideoPlayerControlsProps {
   onOpenSources?: () => void;
   /** Shown instead of the raw decoder error once automatic recovery is exhausted ("try another source"). */
   errorHint?: string | null;
+  /** Retry while errorHint is showing: re-run the source search instead of replaying the dead stream. */
+  onRetryHint?: () => void;
   initialSeekToSeconds?: number;
   /**
    * Periodic / final progress. `durationSeconds` is this player's own duration (0 if unknown),
@@ -162,6 +165,18 @@ interface VideoPlayerControlsProps {
   onPlayingChange?: (playing: boolean) => void;
   /** Filled with an imperative play/pause toggle for hosts that render their own controls. */
   controllerRef?: { current: { toggle: () => void } | null };
+  /** Preferred quality (max height, 0 = Auto) for this show; defaults to the global pref. */
+  preferredQuality?: number;
+  /** Subtitle language/label to select first (per-show pref), before the default/English rule. */
+  preferredSubtitle?: { lang: string; label?: string } | null;
+  /** User changes in the settings sheet (hosts remember them per show). */
+  onUserChangeRate?: (rate: number) => void;
+  onUserChangeSubtitle?: (pref: ShowSubtitlePref) => void;
+  onUserChangeQuality?: (height: number) => void;
+  /** Shows an auto-skip intro toggle in the settings sheet. */
+  onChangeAutoSkip?: (enabled: boolean) => void;
+  /** Shows "Reset playback preferences for this show" in the settings sheet. */
+  onResetShowPrefs?: () => void;
 }
 
 /** Max time to hold the loading state while waiting to seek to the resume position. */
@@ -229,6 +244,7 @@ const VideoPlayerControls = ({
   onPlayStarted,
   onOpenSources,
   errorHint,
+  onRetryHint,
   initialSeekToSeconds,
   onProgress,
   isFullscreen: isFullscreenProp,
@@ -260,6 +276,13 @@ const VideoPlayerControls = ({
   miniMode = false,
   onPlayingChange,
   controllerRef,
+  preferredQuality: preferredQualityProp,
+  preferredSubtitle = null,
+  onUserChangeRate,
+  onUserChangeSubtitle,
+  onUserChangeQuality,
+  onChangeAutoSkip,
+  onResetShowPrefs,
 }: VideoPlayerControlsProps) => {
   const [hasStartedPlaying, setHasStartedPlaying] = useState(autoPlay);
   const [videoAspectRatio, setVideoAspectRatio] = useState<number | null>(null);
@@ -286,9 +309,10 @@ const VideoPlayerControls = ({
   const [hlsVariants, setHlsVariants] = useState<HlsVariant[]>([]);
   const [qualityId, setQualityId] = useState<string>(AUTO_QUALITY_ID);
   const dispatch = useDispatch();
-  const preferredQuality = useSelector(
+  const globalPreferredQuality = useSelector(
     (state: RootState) => mergePlaybackPrefs(state.settings?.playback).preferredQuality
   );
+  const preferredQuality = preferredQualityProp ?? globalPreferredQuality;
   const preferredQualityRef = useRef(preferredQuality);
   preferredQualityRef.current = preferredQuality;
   const [longSpeed, setLongSpeed] = useState(false);
@@ -475,7 +499,9 @@ const VideoPlayerControls = ({
       setActiveSubId('off');
       return;
     }
+    const savedId = pickSubtitleForPref(subtitleOptions, preferredSubtitle);
     const preferred =
+      (savedId ? subtitleOptions.find((o) => o.id === savedId) : undefined) ??
       subtitleOptions.find((o) => o.external?.default) ??
       subtitleOptions.find((o) => isEnglishLang(o.srclang) || isEnglishLang(o.label)) ??
       subtitleOptions[0];
@@ -483,6 +509,7 @@ const VideoPlayerControls = ({
       hasAutoSelectedSubRef.current = true;
       setActiveSubId(preferred.id);
     }
+    // preferredSubtitle is read once per episode (the player remounts per episode).
   }, [subtitleOptions, subtitlesDefault]);
 
   // Sync embedded subtitle selection to native player & fetch external subtitle text
@@ -1175,16 +1202,17 @@ const VideoPlayerControls = ({
         setQualityId(parsed.variantId === 'auto' ? AUTO_QUALITY_ID : parsed.variantId);
         const h = hlsVariants.find((v) => v.id === parsed.variantId)?.height ?? 0;
         dispatch(setPlaybackPref({ key: 'preferredQuality', value: h }));
+        onUserChangeQuality?.(h);
       } else if (parsed.index !== activeStreamIndex && onSelectStream) {
-        dispatch(
-          setPlaybackPref({ key: 'preferredQuality', value: parseQualityHeight(streamOptions?.[parsed.index]?.quality) })
-        );
+        const h = parseQualityHeight(streamOptions?.[parsed.index]?.quality);
+        dispatch(setPlaybackPref({ key: 'preferredQuality', value: h }));
+        onUserChangeQuality?.(h);
         // Flush the live position so the new stream resumes here, not at the last 5s save.
         if (durationRef.current > 0) onProgressRef.current?.(currentTimeRef.current, durationRef.current);
         onSelectStream(parsed.index);
       }
     },
-    [activeStreamIndex, onSelectStream, hlsVariants, streamOptions, dispatch]
+    [activeStreamIndex, onSelectStream, hlsVariants, streamOptions, dispatch, onUserChangeQuality]
   );
 
   const handleBack = useCallback(() => {
@@ -1305,6 +1333,10 @@ const VideoPlayerControls = ({
         errorMessage={errorHint ?? streamError}
         onRetry={() => {
           setStreamError(null);
+          if (errorHint && onRetryHint) {
+            onRetryHint();
+            return;
+          }
           if (useWebHLS && webHlsRef.current) {
             webHlsRef.current.play();
           } else if (player && expoVideoSource) {
@@ -1349,15 +1381,24 @@ const VideoPlayerControls = ({
       fullscreen={fs}
       onClose={() => setSettingsOpen(false)}
       playbackRate={playbackRate}
-      onChangeRate={setPlaybackRate}
+      onChangeRate={(rate) => {
+        setPlaybackRate(rate);
+        onUserChangeRate?.(rate);
+      }}
       subtitleOptions={subtitleOptions.map((o) => ({ id: o.id, label: o.label }))}
       activeSubtitleId={activeSubId}
-      onChangeSubtitle={setActiveSubId}
+      onChangeSubtitle={(id) => {
+        setActiveSubId(id);
+        onUserChangeSubtitle?.(subtitlePrefFromOption(subtitleOptions.find((o) => o.id === id) ?? null));
+      }}
       qualityOptions={qualityMenu.options}
       activeQualityId={qualityMenu.activeId}
       onChangeQuality={onChangeQualityOption}
       audioPreference={audioPreference}
       onChangeAudio={onChangeAudio}
+      autoSkipIntro={autoSkipSegments}
+      onChangeAutoSkip={onChangeAutoSkip}
+      onResetShowPrefs={onResetShowPrefs}
       onOpenSources={onOpenSources}
     />
   );

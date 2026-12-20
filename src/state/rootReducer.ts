@@ -14,6 +14,7 @@ import tasteReducer from './tasteSlice';
 import vaultReducer from './vaultSlice';
 import syncReducer from './syncSlice';
 import downloadsReducer from './downloadsSlice';
+import customListsReducer from './customListsSlice';
 import { normalizeAfterRestart } from '@/downloads/queue';
 import type { DownloadsState } from '@/downloads/types';
 import { APPLY_BACKUP, applyRestoreToState, type ApplyBackupAction } from '@/backup/applyAction';
@@ -59,6 +60,8 @@ const combinedReducer = combineReducers({
   vault: persistReducer(vaultPersistConfig, vaultReducer),
   sync: syncReducer,
   downloads: persistReducer(downloadsPersistConfig, downloadsReducer),
+  // Persisted in the root blob; older blobs lack the key and rehydrate to the initial state.
+  customLists: customListsReducer,
 });
 
 /** Handles `backup/apply` (restore from a backup file) by replacing the backed-up slices. */

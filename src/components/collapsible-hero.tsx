@@ -13,7 +13,7 @@ import {
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
-import { faChevronLeft, faPlay, faPlus, faCheck } from '@fortawesome/free-solid-svg-icons';
+import { faChevronLeft, faPlay, faPlus, faCheck, faListUl, faShareNodes } from '@fortawesome/free-solid-svg-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { ImageWithFallback } from '@/components/ui/image-with-fallback';
@@ -70,6 +70,8 @@ interface CollapsibleHeroProps {
   genres?: string[];
   inWatchlist: boolean;
   onBack: () => void;
+  /** Shows a share button top-right when set. */
+  onShare?: () => void;
   onWatchPress: () => void;
   /** Smart label, e.g. 'Resume Ep 3 · 17m left' / 'Start Ep 1'. */
   watchLabel?: string;
@@ -81,6 +83,10 @@ interface CollapsibleHeroProps {
    */
   watchLoading?: boolean;
   onWatchlistPress: () => void;
+  /** Opens the "Add to list" sheet (custom lists). Hidden when omitted. */
+  onListsPress?: () => void;
+  /** The series is in at least one custom list. */
+  inCustomList?: boolean;
   coverImageUri?: string | null;
   isDark: boolean;
   insets: { top: number };
@@ -96,11 +102,14 @@ export function CollapsibleHero({
   genres = [],
   inWatchlist,
   onBack,
+  onShare,
   onWatchPress,
   watchLabel = 'Watch',
   watchDisabled = false,
   watchLoading = false,
   onWatchlistPress,
+  onListsPress,
+  inCustomList = false,
   coverImageUri,
   isDark,
   insets,
@@ -304,6 +313,18 @@ export function CollapsibleHero({
               <FontAwesomeIcon icon={inWatchlist ? faCheck : faPlus} size={12} color="#fff" />
               <Text style={styles.secondaryCtaText}>{inWatchlist ? 'In list' : 'Watchlist'}</Text>
             </Pressable>
+            {onListsPress ? (
+              <Pressable
+                onPress={onListsPress}
+                style={[styles.secondaryCta, styles.iconCta, inCustomList && styles.iconCtaActive]}
+                accessibilityLabel="Add to list"
+                accessibilityHint={inCustomList ? 'In at least one of your lists' : undefined}
+                accessibilityRole="button"
+                hitSlop={6}
+              >
+                <FontAwesomeIcon icon={faListUl} size={14} color="#fff" />
+              </Pressable>
+            ) : null}
           </View>
         </View>
       </Animated.View>
@@ -313,7 +334,7 @@ export function CollapsibleHero({
         style={[styles.collapsedContent, { opacity: collapsedOpacity }]}
         pointerEvents={isCollapsed ? 'auto' : 'none'}
       >
-        <View style={styles.collapsedInner}>
+        <View style={[styles.collapsedInner, onShare ? { paddingRight: 68 } : null]}>
           <View style={styles.collapsedPoster}>
             {coverImageUri ? (
               <ImageWithFallback
@@ -353,6 +374,18 @@ export function CollapsibleHero({
       >
         <FontAwesomeIcon icon={faChevronLeft} size={20} color="#fff" />
       </TouchableOpacity>
+      {onShare && (
+        <TouchableOpacity
+          onPress={onShare}
+          activeOpacity={0.8}
+          style={[styles.backBtn, { top: 8, left: undefined, right: 16, zIndex: 10 }]}
+          hitSlop={{ top: 16, bottom: 16, left: 16, right: 16 }}
+          accessibilityLabel="Share"
+          accessibilityRole="button"
+        >
+          <FontAwesomeIcon icon={faShareNodes} size={18} color="#fff" />
+        </TouchableOpacity>
+      )}
       </Animated.View>
     </Animated.View>
   );
@@ -472,6 +505,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.45)',
   },
+  iconCta: { paddingHorizontal: 14 },
+  iconCtaActive: { borderColor: '#fff', backgroundColor: 'rgba(74,124,124,0.75)' },
   secondaryCtaText: { color: '#fff', fontSize: 13, fontWeight: '600', marginLeft: 6 },
   collapsedContent: {
     ...StyleSheet.absoluteFill,
