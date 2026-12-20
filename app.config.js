@@ -103,6 +103,8 @@ module.exports = {
         {
           // Google's Default Media Receiver: plays HLS/MP4 URLs without a custom receiver app.
           receiverAppId: "CC1AD845",
+          // "+" resolves to 23.x, built with Kotlin 2.4 metadata: app:compileDebugKotlin fails on Kotlin 2.2.
+          androidPlayServicesCastFrameworkVersion: "22.3.1",
         },
       ],
       "./plugins/withAndroidTransitionFix.js",
