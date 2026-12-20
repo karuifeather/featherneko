@@ -27,6 +27,7 @@ import {
   type WatchlistSort,
 } from '@/utils/animeUi';
 import { useDisplayTitle } from '@/hooks/useDisplayTitle';
+import { CustomListsOverview } from '@/components/lists/custom-lists-overview';
 
 interface AiringInfo {
   episodes: number | null;
@@ -65,6 +66,7 @@ const EMPTY_ENTRIES: never[] = [];
 const EMPTY_HISTORY: Record<string, number[]> = {};
 
 type Tab = WatchlistStatus | 'all';
+type View_ = 'watchlist' | 'lists';
 
 export default function WatchlistScreen() {
   const router = useRouter();
@@ -77,6 +79,8 @@ export default function WatchlistScreen() {
     () => (showHidden ? allItems : allItems.filter((i) => !i.hidden)),
     [allItems, showHidden]
   );
+  const listCount = useSelector((state: RootState) => state.customLists?.lists?.length ?? 0);
+  const [view, setView] = useState<View_>('watchlist');
   const continueEntries = useSelector((state: RootState) => state.continueWatching?.entries ?? EMPTY_ENTRIES);
   const watchedByAnime = useSelector((state: RootState) => state.watchHistory?.byAnime ?? EMPTY_HISTORY);
   const { bg, cardBg, text, subtext, border, hex } = useThemeColors();
@@ -144,7 +148,8 @@ export default function WatchlistScreen() {
 
   const menuItem = allItems.find((i) => i.malId === menuMalId) ?? null;
 
-  if (allItems.length === 0) {
+  // Lists can exist with an empty watchlist; only show the full empty state when both are empty.
+  if (allItems.length === 0 && listCount === 0 && view === 'watchlist') {
     return (
       <View className={`flex-1 ${bg}`}>
         <View style={{ flex: 1, paddingTop: overlayHeaderHeight, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 40 }}>
@@ -164,6 +169,9 @@ export default function WatchlistScreen() {
           Save shows you want to watch. Tap "Add to Watchlist" on any anime
           page, then find them here.
         </Text>
+        <TouchableOpacity onPress={() => setView('lists')} accessibilityRole="button" style={{ marginTop: 14, padding: 8 }}>
+          <Text style={{ color: ACCENT.primary, fontWeight: '600' }}>Or make your own lists</Text>
+        </TouchableOpacity>
         <View className="mt-10 w-full">
           <BrandButton
             label="Discover anime"
@@ -187,9 +195,34 @@ export default function WatchlistScreen() {
   return (
     <View className={`flex-1 ${bg}`}>
       <View style={{ paddingTop: overlayHeaderHeight, paddingBottom: 4 }}>
-        <Text className={`${text} text-xl font-bold`} style={{ paddingHorizontal: 16 }}>
-          Your watchlist
-        </Text>
+        <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16 }} accessibilityRole="tablist">
+          {(
+            [
+              { key: 'watchlist', label: 'Watchlist' },
+              { key: 'lists', label: `Lists${listCount ? ` ${listCount}` : ''}` },
+            ] as { key: View_; label: string }[]
+          ).map((v) => {
+            const active = view === v.key;
+            return (
+              <TouchableOpacity
+                key={v.key}
+                onPress={() => setView(v.key)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                style={{ paddingVertical: 2, marginRight: 8 }}
+              >
+                <Text
+                  className={active ? `${text} text-xl font-bold` : 'text-xl font-bold'}
+                  style={active ? undefined : { color: hex.textTertiary }}
+                >
+                  {v.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+        {view === 'watchlist' ? (
+        <>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -244,7 +277,12 @@ export default function WatchlistScreen() {
             );
           })}
         </ScrollView>
+        </>
+        ) : null}
       </View>
+      {view === 'lists' ? (
+        <CustomListsOverview showHidden={showHidden} bottomPadding={tabBarHeight + 32} />
+      ) : (
       <FlatList
         data={visible}
         keyExtractor={(item) => `watchlist-${item.malId}`}
@@ -335,6 +373,7 @@ export default function WatchlistScreen() {
           );
         }}
       />
+      )}
       <OverlayHeader />
 
       <Modal visible={menuItem != null} transparent animationType="fade" onRequestClose={() => setMenuMalId(null)}>

@@ -22,6 +22,9 @@ import {
 import { createHeroScrollGate } from '@/components/hero-scroll-gate';
 import { removeFromWatchlist, setWatchlistStatus, type WatchlistItem } from '@/state/watchlistSlice';
 import { WatchlistAddControl } from '@/components/watchlist-add-control';
+import { AddToListSheet } from '@/components/add-to-list-sheet';
+import type { ListAnime } from '@/state/customListsSlice';
+import type { RootState } from '@/state/store';
 import { useResumeInfo } from '@/hooks/useResumeInfo';
 import { buildWatchCta } from '@/utils/animeUi';
 import { selectPlaybackPrefs } from '@/state/settingsSlice';
@@ -83,6 +86,10 @@ export default function AnimeDetailsScreen() {
     });
   })();
   const [addCandidate, setAddCandidate] = useState<Omit<WatchlistItem, 'status' | 'addedAt'> | null>(null);
+  const [listCandidate, setListCandidate] = useState<ListAnime | null>(null);
+  const inCustomList = useSelector((s: RootState) =>
+    (s.customLists?.lists ?? []).some((l) => l.itemIds.includes(routeMalId))
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [rateLimited, setRateLimited] = useState(false);
@@ -425,6 +432,18 @@ export default function AnimeDetailsScreen() {
                 });
               }
             }}
+            onListsPress={() => {
+              const malId = details?.malId;
+              if (!malId) return;
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              setListCandidate({
+                malId,
+                ...(details?.anilistId ? { anilistId: details.anilistId } : {}),
+                ...titleFields(details?.title),
+                coverImage: details?.coverImage ?? '',
+              });
+            }}
+            inCustomList={inCustomList}
             coverImageUri={coverImageUri}
             isDark={isDark}
             insets={insets}
@@ -436,6 +455,7 @@ export default function AnimeDetailsScreen() {
         </View>
       </View>
       <WatchlistAddControl candidate={addCandidate} onClose={() => setAddCandidate(null)} />
+      <AddToListSheet anime={listCandidate} onClose={() => setListCandidate(null)} />
     </View>
   );
 }

@@ -114,7 +114,7 @@ export default function BackupRestoreScreen() {
 
   const handleRestore = () => {
     if (mode === 'replace') {
-      Alert.alert('Replace everything?', 'Your current watchlist, history and progress will be overwritten.', [
+      Alert.alert('Replace everything?', 'Your current watchlist, lists, history and progress will be overwritten.', [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Replace', style: 'destructive', onPress: doRestore },
       ]);
@@ -238,7 +238,7 @@ export default function BackupRestoreScreen() {
         {header('Export')}
         <View style={card}>
           <Text style={{ color: hex.textSecondary, marginBottom: 12 }}>
-            Saves your watchlist, watch history, progress, continue watching, episode alerts and settings to a JSON file you can keep in Files, Drive or on your device.
+            Saves your watchlist, custom lists, watch history, progress, continue watching, episode alerts and settings to a JSON file you can keep in Files, Drive or on your device.
           </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
             <View style={{ flex: 1, paddingRight: 12 }}>
@@ -301,6 +301,7 @@ export default function BackupRestoreScreen() {
               <Text style={{ color: hex.textSecondary }}>
                 {counts.watchlist} watchlist, {counts.watchHistoryAnime} anime with history ({counts.watchedEpisodes} episodes),{' '}
                 {counts.progressEntries} progress entries, {counts.continueWatching} continue watching, {counts.inbox} alerts
+                {counts.customLists ? `, ${counts.customLists} custom list${counts.customLists === 1 ? '' : 's'}` : ''}
                 {counts.hasSettings ? ', settings' : ''}
                 {counts.hasSecrets ? ', API tokens' : ''}
               </Text>
