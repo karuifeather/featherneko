@@ -642,7 +642,7 @@ export default function SettingsScreen() {
           <View style={{ backgroundColor: hex.surface, borderRadius: RADIUS.card, overflow: 'hidden', paddingHorizontal: 12 }}>
             {switchRow(
               'Auto-download next episode',
-              'When you finish an episode, download the next one (if it has aired) for offline viewing',
+              'When you finish an episode, download the next one (if it has aired) for offline viewing. Not with in-app P2P streaming.',
               autoDownload.enabled,
               (v) => dispatch(setAutoDownloadPrefs({ enabled: v })),
               !autoDownload.enabled

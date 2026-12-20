@@ -5,7 +5,13 @@
  */
 import * as Network from 'expo-network';
 import store from '@/state/store';
-import { deleteDownload, enqueueDownload, isDownloadsSupported, type EnqueueAnime } from '@/downloads/downloadManager';
+import {
+  currentDownloadEngine,
+  deleteDownload,
+  enqueueDownload,
+  isDownloadsSupported,
+  type EnqueueAnime,
+} from '@/downloads/downloadManager';
 import {
   mergeAutoDownloadPrefs,
   pickWatchedAutoDownloads,
@@ -46,6 +52,10 @@ export async function runAutoDownloadAfterCompletion(input: AutoDownloadInput): 
         deleteDownload(id);
       }
     }
+
+    // In-app P2P keeps a single active torrent: a download started now (completion fires before
+    // the end) would cut the playing stream, and autoplay-next would then kill the download.
+    if (currentDownloadEngine() === 'torrent') return;
 
     const isWifi = before.wifiOnly ? await isOnWifi() : null;
     // Re-read after the await: the user may have queued or changed something meanwhile.
