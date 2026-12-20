@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, ScrollView, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useDispatch, useStore } from 'react-redux';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,10 +18,25 @@ import {
   exportBackupText,
   pickBackupFileNative,
   pickBackupFileWeb,
+  pickListExportNative,
+  pickListExportWeb,
   readClipboardText,
   saveBackupToFolderAndroid,
 } from '@/backup/io';
+import { parseListImport } from '@/backup/import/parse';
+import { importToRestoreSlices, planImport, type ImportSummary } from '@/backup/import/plan';
+import { fillMissingCovers, resolveMissingMalIds } from '@/backup/import/resolve';
+import type { ImportEntry, ImportSource } from '@/backup/import/types';
 import type { RootState } from '@/state/store';
+
+interface ListImport {
+  source: ImportSource;
+  entries: ImportEntry[];
+  malformed: number;
+  summary: ImportSummary;
+}
+
+const SOURCE_LABEL: Record<ImportSource, string> = { mal: 'MyAnimeList', anilist: 'AniList' };
 
 export default function BackupRestoreScreen() {
   const router = useRouter();
@@ -34,6 +49,9 @@ export default function BackupRestoreScreen() {
   const [backup, setBackup] = useState<BackupFile | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [mode, setMode] = useState<RestoreMode>('merge');
+  const [listImport, setListImport] = useState<ListImport | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
+  const [importBusy, setImportBusy] = useState(false);
 
   const makeJson = () =>
     serializeBackup(buildBackup(store.getState() as never, { includeSecrets }));
@@ -105,7 +123,62 @@ export default function BackupRestoreScreen() {
     }
   };
 
+  const handlePickListExport = async () => {
+    setImportBusy(true);
+    try {
+      const file = IS_WEB ? await pickListExportWeb() : await pickListExportNative();
+      if (!file) return;
+      const res = parseListImport(file.text, file.name);
+      if (!res.ok) {
+        setListImport(null);
+        setImportError(res.error);
+        return;
+      }
+      // AniList entries without a MAL id (data export) are matched via the ID cache / AniList.
+      // MAL exports have no cover images; fetch them so imported titles don't show placeholders.
+      const entries = await fillMissingCovers(await resolveMissingMalIds(res.entries));
+      const { summary } = planImport(store.getState() as never, entries, Date.now());
+      setListImport({ source: res.source, entries, malformed: res.malformed, summary });
+      setImportError(null);
+    } catch {
+      setListImport(null);
+      setImportError('Could not read that file.');
+    } finally {
+      setImportBusy(false);
+    }
+  };
+
+  const doListImport = () => {
+    if (!listImport) return;
+    const state = store.getState() as never;
+    const plan = planImport(state, listImport.entries, Date.now());
+    dispatch(applyBackup(importToRestoreSlices(state, plan)));
+    setListImport(null);
+    const done = `${plan.summary.add} added, ${plan.summary.update} updated.`;
+    if (IS_WEB) window.alert(`Import complete. ${done}`);
+    else Alert.alert('Import complete', done);
+  };
+
+  const handleListImport = () => {
+    if (!listImport) return;
+    const { add, update } = listImport.summary;
+    const title = `Import from ${SOURCE_LABEL[listImport.source]}?`;
+    const msg = `${add} will be added and ${update} updated. Nothing is removed from your library.`;
+    // react-native-web's Alert is a no-op.
+    if (IS_WEB) {
+      if (window.confirm(`${title}\n\n${msg}`)) doListImport();
+      return;
+    }
+    Alert.alert(title, msg, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Import', onPress: doListImport },
+    ]);
+  };
+
   const counts = backup ? summarizeBackup(backup.data) : null;
+  const importSkipped = listImport
+    ? listImport.summary.unchanged + listImport.summary.unmatched + listImport.malformed
+    : 0;
 
   const header = (label: string) => (
     <Text
@@ -255,6 +328,44 @@ export default function BackupRestoreScreen() {
                 ))}
               </View>
               {button(mode === 'merge' ? 'Merge backup' : 'Replace with backup', handleRestore, true)}
+            </View>
+          ) : null}
+        </View>
+
+        {header('Import list')}
+        <View style={card}>
+          <Text style={{ color: hex.textSecondary, marginBottom: 12 }}>
+            Import your MyAnimeList XML export or an AniList JSON export. Entries are merged into your watchlist and watched episodes; nothing is removed.
+          </Text>
+          {button(importBusy ? 'Reading…' : 'Choose list export', handlePickListExport, false, importBusy)}
+          {importBusy ? <ActivityIndicator color={ACCENT.primary} style={{ marginVertical: 4 }} /> : null}
+          {importError ? <Text style={{ color: '#ef4444', marginTop: 4 }}>{importError}</Text> : null}
+          {listImport ? (
+            <View style={{ marginTop: 8 }}>
+              <Text style={{ color: hex.text, fontWeight: '600', marginBottom: 4 }}>
+                {SOURCE_LABEL[listImport.source]} list: {listImport.entries.length} entries
+              </Text>
+              <Text style={{ color: hex.textSecondary }}>
+                {listImport.summary.add} to add, {listImport.summary.update} updated, {importSkipped} skipped
+              </Text>
+              {importSkipped > 0 ? (
+                <Text style={{ color: hex.textTertiary, fontSize: 12, marginTop: 2 }}>
+                  {[
+                    listImport.summary.unchanged ? `${listImport.summary.unchanged} already up to date` : '',
+                    listImport.summary.unmatched ? `${listImport.summary.unmatched} without a MyAnimeList match` : '',
+                    listImport.malformed ? `${listImport.malformed} unreadable` : '',
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}
+                </Text>
+              ) : null}
+              <View style={{ height: 12 }} />
+              {button(
+                `Import ${listImport.summary.add + listImport.summary.update} entries`,
+                handleListImport,
+                true,
+                listImport.summary.add + listImport.summary.update === 0
+              )}
             </View>
           ) : null}
         </View>

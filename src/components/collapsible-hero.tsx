@@ -13,7 +13,7 @@ import {
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
-import { faChevronLeft, faPlay, faPlus, faCheck, faListUl } from '@fortawesome/free-solid-svg-icons';
+import { faChevronLeft, faPlay, faPlus, faCheck, faListUl, faShareNodes } from '@fortawesome/free-solid-svg-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { ImageWithFallback } from '@/components/ui/image-with-fallback';
@@ -70,6 +70,8 @@ interface CollapsibleHeroProps {
   genres?: string[];
   inWatchlist: boolean;
   onBack: () => void;
+  /** Shows a share button top-right when set. */
+  onShare?: () => void;
   onWatchPress: () => void;
   /** Smart label, e.g. 'Resume Ep 3 · 17m left' / 'Start Ep 1'. */
   watchLabel?: string;
@@ -100,6 +102,7 @@ export function CollapsibleHero({
   genres = [],
   inWatchlist,
   onBack,
+  onShare,
   onWatchPress,
   watchLabel = 'Watch',
   watchDisabled = false,
@@ -331,7 +334,7 @@ export function CollapsibleHero({
         style={[styles.collapsedContent, { opacity: collapsedOpacity }]}
         pointerEvents={isCollapsed ? 'auto' : 'none'}
       >
-        <View style={styles.collapsedInner}>
+        <View style={[styles.collapsedInner, onShare ? { paddingRight: 68 } : null]}>
           <View style={styles.collapsedPoster}>
             {coverImageUri ? (
               <ImageWithFallback
@@ -371,6 +374,18 @@ export function CollapsibleHero({
       >
         <FontAwesomeIcon icon={faChevronLeft} size={20} color="#fff" />
       </TouchableOpacity>
+      {onShare && (
+        <TouchableOpacity
+          onPress={onShare}
+          activeOpacity={0.8}
+          style={[styles.backBtn, { top: 8, left: undefined, right: 16, zIndex: 10 }]}
+          hitSlop={{ top: 16, bottom: 16, left: 16, right: 16 }}
+          accessibilityLabel="Share"
+          accessibilityRole="button"
+        >
+          <FontAwesomeIcon icon={faShareNodes} size={18} color="#fff" />
+        </TouchableOpacity>
+      )}
       </Animated.View>
     </Animated.View>
   );

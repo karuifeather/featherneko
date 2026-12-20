@@ -33,7 +33,8 @@ export function summarizeBackup(data: BackupData): BackupCounts {
 /** Slice states to write over the current ones (only keys present are replaced). */
 export interface RestoreSlices {
   watchlist: { items: unknown[] };
-  watchHistory: { byAnime: Record<string, number[]> };
+  /** watchedAt omitted (e.g. sync) keeps the current dates. */
+  watchHistory: { byAnime: Record<string, number[]>; watchedAt?: Record<string, number> };
   episodeProgress: { byKey: Record<string, number>; durationByKey: Record<string, number> };
   continueWatching: { entries: ContinueWatchingEntry[]; maxEntries: number };
   notifications: { items: unknown[]; lastAired: Record<string, number> };
@@ -92,6 +93,7 @@ export function planRestore(
   const cur = {
     wl: state.watchlist?.items ?? [],
     hist: state.watchHistory?.byAnime ?? {},
+    histAt: state.watchHistory?.watchedAt ?? {},
     byKey: state.episodeProgress?.byKey ?? {},
     dur: state.episodeProgress?.durationByKey ?? {},
     cw: state.continueWatching?.entries ?? [],
@@ -122,7 +124,7 @@ export function planRestore(
   if (replace) {
     return {
       watchlist: { items: [...d.watchlist] },
-      watchHistory: { byAnime: { ...d.watchHistory } },
+      watchHistory: { byAnime: { ...d.watchHistory }, watchedAt: { ...(d.watchHistoryAt ?? {}) } },
       episodeProgress: { byKey: { ...d.episodeProgress.byKey }, durationByKey: { ...d.episodeProgress.durationByKey } },
       continueWatching: {
         entries: [...d.continueWatching].sort((a, b) => b.lastWatchedAt - a.lastWatchedAt).slice(0, maxCw),
@@ -148,6 +150,12 @@ export function planRestore(
     byAnime[k] = [...new Set([...(byAnime[k] ?? []), ...eps])].sort((a, b) => a - b);
   }
 
+  // Watch dates: keep the earliest time an episode was finished.
+  const watchedAt = { ...cur.histAt };
+  for (const [k, v] of Object.entries(d.watchHistoryAt ?? {})) {
+    watchedAt[k] = watchedAt[k] > 0 ? Math.min(watchedAt[k], v) : v;
+  }
+
   // Progress: keep the furthest position; durations: prefer local.
   const byKey = { ...cur.byKey };
   for (const [k, v] of Object.entries(d.episodeProgress.byKey)) byKey[k] = Math.max(byKey[k] ?? 0, v);
@@ -167,7 +175,7 @@ export function planRestore(
 
   return {
     watchlist: { items: watchlist },
-    watchHistory: { byAnime },
+    watchHistory: { byAnime, watchedAt },
     episodeProgress: { byKey, durationByKey },
     continueWatching: { entries, maxEntries: maxCw },
     notifications: { items, lastAired },

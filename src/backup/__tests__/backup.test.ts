@@ -224,5 +224,33 @@ describe('custom lists in backups', () => {
     const p = planRestore(withLists, b, 'replace');
     const next = applyRestoreToState(withLists as never, p) as typeof withLists;
     expect(next.customLists).toEqual({ lists: [], animeById: {} });
+    });
+  });
+
+describe('watch dates in backups', () => {
+  const local = { ...state, watchHistory: { byAnime: { '1': [1, 2] }, watchedAt: { '1-1': 300, '1-2': 50 } } };
+  const file = buildBackup(local, { now: 1 });
+
+  it('round-trips watchedAt and drops invalid values', () => {
+    const raw = JSON.parse(serializeBackup(file));
+    raw.data.watchHistoryAt['1-9'] = 'x';
+    const r = parseBackup(JSON.stringify(raw));
+    expect(r.ok && r.backup.data.watchHistoryAt).toEqual({ '1-1': 300, '1-2': 50 });
+  });
+
+  it('older backups without dates still parse', () => {
+    const raw = JSON.parse(serializeBackup(file));
+    delete raw.data.watchHistoryAt;
+    const r = parseBackup(JSON.stringify(raw));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(planRestore(local, r.backup, 'merge').watchHistory.watchedAt).toEqual({ '1-1': 300, '1-2': 50 });
+    expect(planRestore(local, r.backup, 'replace').watchHistory.watchedAt).toEqual({});
+  });
+
+  it('merge keeps the earliest date, replace takes the backup', () => {
+    const incoming = { ...file, data: { ...file.data, watchHistoryAt: { '1-1': 100, '1-2': 90, '2-1': 7 } } };
+    expect(planRestore(local, incoming, 'merge').watchHistory.watchedAt).toEqual({ '1-1': 100, '1-2': 50, '2-1': 7 });
+    expect(planRestore(local, incoming, 'replace').watchHistory.watchedAt).toEqual({ '1-1': 100, '1-2': 90, '2-1': 7 });
   });
 });
