@@ -1,13 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert } from 'react-native';
-import type { DirectSubtitle } from '@/utils/direct/types';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Alert } from "react-native";
+import type { DirectSubtitle } from "@/utils/direct/types";
 import {
   buildCastMediaInfo,
   castTrackIdForSubtitle,
   isCastableUrl,
   type CastUrlResult,
-} from '@/utils/cast/castMedia';
-import { endCastSession, showCastDialog, useCastState } from '@/utils/cast/googleCast';
+} from "@/utils/cast/castMedia";
+import {
+  endCastSession,
+  showCastDialog,
+  useCastState,
+} from "@/utils/cast/googleCast";
 
 const PROGRESS_INTERVAL_MS = 5000;
 
@@ -15,7 +19,7 @@ export interface CastPlaybackOptions {
   url: string | null | undefined;
   headers: Record<string, string | undefined> | null;
   isM3U8?: boolean;
-  streamType?: 'hls' | 'dash' | 'mp4' | 'embed';
+  streamType?: "hls" | "dash" | "mp4" | "embed";
   animeTitle?: string | null;
   episodeTitle?: string | null;
   episodeNumber?: number | null;
@@ -69,7 +73,7 @@ export function useCastPlayback(opts: CastPlaybackOptions): CastPlayback {
 
   const castable = useMemo(
     () => isCastableUrl(opts.url, opts.headers, opts.streamType),
-    [opts.url, opts.headers, opts.streamType]
+    [opts.url, opts.headers, opts.streamType],
   );
 
   const [casting, setCasting] = useState(false);
@@ -100,11 +104,16 @@ export function useCastPlayback(opts: CastPlaybackOptions): CastPlayback {
         loadedUrlRef.current = null;
         void client.stop().catch(() => {});
         setCastingBoth(false);
-        optsRef.current.onResumeLocal(lastRemotePosRef.current ?? optsRef.current.currentTimeRef.current);
+        optsRef.current.onResumeLocal(
+          lastRemotePosRef.current ?? optsRef.current.currentTimeRef.current,
+        );
       }
       if (!blockedWarnedRef.current) {
         blockedWarnedRef.current = true;
-        Alert.alert("Can't cast this source", `${castable.reason}\n\nPlaying on this phone instead.`);
+        Alert.alert(
+          "Can't cast this source",
+          `${castable.reason}\n\nPlaying on this phone instead.`,
+        );
       }
       return;
     }
@@ -112,7 +121,8 @@ export function useCastPlayback(opts: CastPlaybackOptions): CastPlayback {
     loadedUrlRef.current = castable.url;
     const o = optsRef.current;
     const local = o.currentTimeRef.current;
-    const startTime = local > 0 ? local : Math.max(0, o.initialSeekToSeconds ?? 0);
+    const startTime =
+      local > 0 ? local : Math.max(0, o.initialSeekToSeconds ?? 0);
     lastRemotePosRef.current = startTime;
     endedFiredRef.current = false;
     sawActiveRef.current = false;
@@ -134,16 +144,19 @@ export function useCastPlayback(opts: CastPlaybackOptions): CastPlayback {
         }),
         startTime,
         autoplay: true,
-        ...(o.playbackRate && o.playbackRate !== 1 ? { playbackRate: o.playbackRate } : {}),
+        ...(o.playbackRate && o.playbackRate !== 1
+          ? { playbackRate: o.playbackRate }
+          : {}),
       })
       .then(() => {
-        if (trackId != null) return client.setActiveTrackIds([trackId]).catch(() => {});
+        if (trackId != null)
+          return client.setActiveTrackIds([trackId]).catch(() => {});
       })
       .catch((e: unknown) => {
         setCastingBoth(false);
         Alert.alert(
           "Couldn't cast",
-          `The Chromecast could not load this stream${e instanceof Error && e.message ? ` (${e.message})` : ''}. Playing on this phone instead.`
+          `The Chromecast could not load this stream${e instanceof Error && e.message ? ` (${e.message})` : ""}. Playing on this phone instead.`,
         );
         optsRef.current.onResumeLocal(startTime);
       });
@@ -157,7 +170,9 @@ export function useCastPlayback(opts: CastPlaybackOptions): CastPlayback {
     if (!castingRef.current) return;
     setCastingBoth(false);
     const pos = lastRemotePosRef.current;
-    optsRef.current.onResumeLocal(pos ?? optsRef.current.currentTimeRef.current);
+    optsRef.current.onResumeLocal(
+      pos ?? optsRef.current.currentTimeRef.current,
+    );
   }, [client, setCastingBoth]);
 
   const status = cast.mediaStatus;
@@ -179,7 +194,8 @@ export function useCastPlayback(opts: CastPlaybackOptions): CastPlayback {
     if (!casting) return;
     const id = setInterval(() => {
       const pos = lastRemotePosRef.current;
-      if (pos != null && remoteDurRef.current > 0) optsRef.current.onProgress(pos, remoteDurRef.current);
+      if (pos != null && remoteDurRef.current > 0)
+        optsRef.current.onProgress(pos, remoteDurRef.current);
     }, PROGRESS_INTERVAL_MS);
     return () => clearInterval(id);
   }, [casting]);
@@ -189,18 +205,21 @@ export function useCastPlayback(opts: CastPlaybackOptions): CastPlayback {
   const idleReason = status?.idleReason ?? null;
   useEffect(() => {
     if (!casting) return;
-    if (playerState && playerState !== 'idle') {
+    if (playerState && playerState !== "idle") {
       sawActiveRef.current = true;
       return;
     }
     // Until the receiver picks up our media, an idle state belongs to the previous item.
-    if (playerState !== 'idle' || !sawActiveRef.current) return;
-    if (idleReason === 'finished' && !endedFiredRef.current) {
+    if (playerState !== "idle" || !sawActiveRef.current) return;
+    if (idleReason === "finished" && !endedFiredRef.current) {
       endedFiredRef.current = true;
       optsRef.current.onRemoteEnded();
-    } else if (idleReason === 'error') {
+    } else if (idleReason === "error") {
       setCastingBoth(false);
-      Alert.alert("Couldn't cast", 'The Chromecast stopped playing this stream. Playing on this phone instead.');
+      Alert.alert(
+        "Couldn't cast",
+        "The Chromecast stopped playing this stream. Playing on this phone instead.",
+      );
       optsRef.current.onResumeLocal(lastRemotePosRef.current ?? 0);
     }
   }, [casting, playerState, idleReason, setCastingBoth]);
@@ -214,7 +233,7 @@ export function useCastPlayback(opts: CastPlaybackOptions): CastPlayback {
   }, [castable, client]);
 
   const play = useCallback(() => {
-    if (playerState === 'idle' && idleReason === 'finished') {
+    if (playerState === "idle" && idleReason === "finished") {
       void client?.seek({ position: 0 }).catch(() => {});
       endedFiredRef.current = false;
     }
@@ -226,12 +245,15 @@ export function useCastPlayback(opts: CastPlaybackOptions): CastPlayback {
   const seekTo = useCallback(
     (seconds: number) => {
       const dur = remoteDurRef.current;
-      const target = Math.max(0, dur > 0 ? Math.min(seconds, dur - 0.5) : seconds);
+      const target = Math.max(
+        0,
+        dur > 0 ? Math.min(seconds, dur - 0.5) : seconds,
+      );
       lastRemotePosRef.current = target;
       endedFiredRef.current = false;
       void client?.seek({ position: target }).catch(() => {});
     },
-    [client]
+    [client],
   );
   const stop = useCallback(() => {
     void endCastSession();
@@ -244,8 +266,8 @@ export function useCastPlayback(opts: CastPlaybackOptions): CastPlayback {
     casting,
     castingRef,
     deviceName: cast.device?.friendlyName ?? null,
-    remotePlaying: playerState === 'playing',
-    remoteBuffering: playerState === 'buffering' || playerState === 'loading',
+    remotePlaying: playerState === "playing",
+    remoteBuffering: playerState === "buffering" || playerState === "loading",
     remotePosition: lastRemotePosRef.current ?? cast.streamPosition ?? 0,
     remoteDuration,
     onCastPress,

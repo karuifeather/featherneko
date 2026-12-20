@@ -1,10 +1,10 @@
-import { NativeModules } from 'react-native';
+import { NativeModules } from "react-native";
 
 const mockShowCastDialog = jest.fn(async () => true);
 const mockCastButton = () => null;
 const mockEndCurrentSession = jest.fn(async (stop?: boolean) => stop);
 
-jest.mock('react-native-google-cast', () => ({
+jest.mock("react-native-google-cast", () => ({
   __esModule: true,
   CastContext: {
     showCastDialog: () => mockShowCastDialog(),
@@ -12,7 +12,7 @@ jest.mock('react-native-google-cast', () => ({
       endCurrentSession: (stop?: boolean) => mockEndCurrentSession(stop),
     }),
   },
-  useCastState: () => 'notConnected',
+  useCastState: () => "notConnected",
   useRemoteMediaClient: () => null,
   useCastDevice: () => null,
   useMediaStatus: () => null,
@@ -20,7 +20,7 @@ jest.mock('react-native-google-cast', () => ({
   CastButton: mockCastButton,
 }));
 
-describe('googleCast loader', () => {
+describe("googleCast loader", () => {
   const original = NativeModules.RNGCCastContext;
 
   afterEach(() => {
@@ -29,32 +29,40 @@ describe('googleCast loader', () => {
   });
 
   function load(os?: string) {
-    let mod!: typeof import('../googleCast');
+    let mod!: typeof import("../googleCast");
     jest.isolateModules(() => {
-      if (os) Object.defineProperty(require('react-native').Platform, 'OS', { value: os, configurable: true });
-      mod = require('../googleCast');
+      if (os)
+        Object.defineProperty(require("react-native").Platform, "OS", {
+          value: os,
+          configurable: true,
+        });
+      mod = require("../googleCast");
     });
     return mod;
   }
 
-  it('is a safe no-op without the native module', async () => {
+  it("is a safe no-op without the native module", async () => {
     delete NativeModules.RNGCCastContext;
     const gc = load();
     expect(gc.loadGoogleCast()).toBeNull();
     expect(gc.isCastSupported()).toBe(false);
     await expect(gc.showCastDialog()).resolves.toBe(false);
     await expect(gc.endCastSession()).resolves.toBeUndefined();
-    expect(gc.useCastState()).toMatchObject({ supported: false, devicesAvailable: false, client: null });
+    expect(gc.useCastState()).toMatchObject({
+      supported: false,
+      devicesAvailable: false,
+      client: null,
+    });
     expect(gc.getNativeCastButton()).toBeNull();
     expect(mockShowCastDialog).not.toHaveBeenCalled();
   });
 
-  it('is unavailable on web even if a module is registered', () => {
+  it("is unavailable on web even if a module is registered", () => {
     NativeModules.RNGCCastContext = {};
-    expect(load('web').isCastSupported()).toBe(false);
+    expect(load("web").isCastSupported()).toBe(false);
   });
 
-  it('loads the library when the native module is linked', async () => {
+  it("loads the library when the native module is linked", async () => {
     NativeModules.RNGCCastContext = {};
     const gc = load();
     expect(gc.isCastSupported()).toBe(true);
@@ -62,20 +70,27 @@ describe('googleCast loader', () => {
     await expect(gc.showCastDialog()).resolves.toBe(true);
     await gc.endCastSession();
     expect(mockEndCurrentSession).toHaveBeenCalledWith(true);
-    expect(gc.useCastState()).toMatchObject({ supported: true, devicesAvailable: true, client: null });
+    expect(gc.useCastState()).toMatchObject({
+      supported: true,
+      devicesAvailable: true,
+      client: null,
+    });
   });
 
-  it('reports no devices when discovery found none', () => {
+  it("reports no devices when discovery found none", () => {
     NativeModules.RNGCCastContext = {};
-    jest.doMock('react-native-google-cast', () => ({
+    jest.doMock("react-native-google-cast", () => ({
       CastContext: {},
-      useCastState: () => 'noDevicesAvailable',
+      useCastState: () => "noDevicesAvailable",
       useRemoteMediaClient: () => null,
       useCastDevice: () => null,
       useMediaStatus: () => null,
       useStreamPosition: () => null,
     }));
-    expect(load().useCastState()).toMatchObject({ supported: true, devicesAvailable: false });
-    jest.dontMock('react-native-google-cast');
+    expect(load().useCastState()).toMatchObject({
+      supported: true,
+      devicesAvailable: false,
+    });
+    jest.dontMock("react-native-google-cast");
   });
 });

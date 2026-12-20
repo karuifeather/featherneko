@@ -1,14 +1,20 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
-import { Image } from 'expo-image';
-import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
-import { faChromecast } from '@fortawesome/free-brands-svg-icons';
-import { faStop } from '@fortawesome/free-solid-svg-icons';
-import * as Haptics from 'expo-haptics';
-import { PlayerCenterControls } from './PlayerCenterControls';
-import { PlayerBottomControls } from './PlayerBottomControls';
-import { PlayerOverlayGradients } from './PlayerOverlayGradients';
-import { scrubberXToTime, SEEK_STEP_SECONDS } from './playerLogic';
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  ActivityIndicator,
+} from "react-native";
+import { Image } from "expo-image";
+import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
+import { faChromecast } from "@fortawesome/free-brands-svg-icons";
+import { faStop } from "@fortawesome/free-solid-svg-icons";
+import * as Haptics from "expo-haptics";
+import { PlayerCenterControls } from "./PlayerCenterControls";
+import { PlayerBottomControls } from "./PlayerBottomControls";
+import { PlayerOverlayGradients } from "./PlayerOverlayGradients";
+import { scrubberXToTime, SEEK_STEP_SECONDS } from "./playerLogic";
 
 interface CastOverlayProps {
   deviceName: string | null;
@@ -48,7 +54,12 @@ export function CastOverlay({
   return (
     <View style={[StyleSheet.absoluteFill, styles.root]}>
       {posterUri ? (
-        <Image cachePolicy="memory-disk" source={{ uri: posterUri }} style={StyleSheet.absoluteFill} contentFit="cover" />
+        <Image
+          cachePolicy="memory-disk"
+          source={{ uri: posterUri }}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+        />
       ) : null}
       <View style={styles.scrim} />
       <PlayerOverlayGradients />
@@ -58,9 +69,11 @@ export function CastOverlay({
           <View style={styles.label} accessibilityLiveRegion="polite">
             <FontAwesomeIcon icon={faChromecast} size={14} color="#6ea8a8" />
             <Text style={styles.labelText} numberOfLines={1}>
-              {deviceName ? `Casting to ${deviceName}` : 'Casting…'}
+              {deviceName ? `Casting to ${deviceName}` : "Casting…"}
             </Text>
-            {isBuffering ? <ActivityIndicator size="small" color="#fff" /> : null}
+            {isBuffering ? (
+              <ActivityIndicator size="small" color="#fff" />
+            ) : null}
             <TouchableOpacity
               onPress={() => {
                 tap();
@@ -116,30 +129,30 @@ export function CastOverlay({
 }
 
 const styles = StyleSheet.create({
-  root: { zIndex: 20, backgroundColor: '#000' },
-  scrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.55)' },
-  content: { flex: 1, justifyContent: 'space-between' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6 },
+  root: { zIndex: 20, backgroundColor: "#000" },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.55)" },
+  content: { flex: 1, justifyContent: "space-between" },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 6 },
   label: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
     paddingLeft: 12,
     paddingRight: 4,
     paddingVertical: 4,
     borderRadius: 16,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    maxWidth: '92%',
+    backgroundColor: "rgba(0,0,0,0.5)",
+    maxWidth: "92%",
   },
-  labelText: { color: '#fff', fontSize: 13, fontWeight: '600', flexShrink: 1 },
+  labelText: { color: "#fff", fontSize: 13, fontWeight: "600", flexShrink: 1 },
   stop: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 6,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.16)',
+    backgroundColor: "rgba(255,255,255,0.16)",
   },
-  stopText: { color: '#fff', fontSize: 12, fontWeight: '600' },
+  stopText: { color: "#fff", fontSize: 12, fontWeight: "600" },
 });

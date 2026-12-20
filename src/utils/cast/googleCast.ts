@@ -3,26 +3,26 @@
  * module is linked (Android/iOS dev builds with the config plugin). On web, Expo Go, builds
  * without the module and Jest, everything here is a no-op, so importing this file never crashes.
  */
-import { NativeModules, Platform } from 'react-native';
+import { NativeModules, Platform } from "react-native";
 import type {
   Device,
   MediaStatus,
   RemoteMediaClient,
-} from 'react-native-google-cast';
+} from "react-native-google-cast";
 
-type GoogleCastModule = typeof import('react-native-google-cast');
+type GoogleCastModule = typeof import("react-native-google-cast");
 
 let cached: GoogleCastModule | null | undefined;
 
 export function loadGoogleCast(): GoogleCastModule | null {
   if (cached !== undefined) return cached;
   cached = null;
-  if (Platform.OS === 'web') return cached;
+  if (Platform.OS === "web") return cached;
   if (!NativeModules?.RNGCCastContext) return cached;
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const mod = require('react-native-google-cast') as GoogleCastModule;
-    if (mod && typeof mod.useCastState === 'function') cached = mod;
+    const mod = require("react-native-google-cast") as GoogleCastModule;
+    if (mod && typeof mod.useCastState === "function") cached = mod;
   } catch {
     cached = null;
   }
@@ -43,7 +43,7 @@ export function isCastSupported(): boolean {
  * connect flow: on Android showCastDialog() only works while one is mounted, and on iOS 14+ the
  * first connect (local network permission) must come from a tap on it.
  */
-export function getNativeCastButton(): GoogleCastModule['CastButton'] | null {
+export function getNativeCastButton(): GoogleCastModule["CastButton"] | null {
   return loadGoogleCast()?.CastButton ?? null;
 }
 
@@ -105,8 +105,8 @@ function makeUseCast(mod: GoogleCastModule): () => CastHookState {
     const streamPosition = mod.useStreamPosition(1);
     return {
       supported: true,
-      devicesAvailable: castState != null && castState !== 'noDevicesAvailable',
-      connecting: castState === 'connecting',
+      devicesAvailable: castState != null && castState !== "noDevicesAvailable",
+      connecting: castState === "connecting",
       client,
       device,
       mediaStatus,
