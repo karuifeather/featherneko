@@ -9,6 +9,7 @@ import store, { persistor } from '@/state/store';
 import { Stack } from 'expo-router';
 import EpisodeAlertsSync from '@/components/episode-alerts-sync';
 import UpdatePrompt from '@/components/update-prompt';
+import HomeWidgetSync from '@/components/home-widget-sync';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import ThemeAwareSystemBars, {
@@ -38,6 +39,7 @@ export default function RootLayout() {
         <PersistGate loading={null} persistor={persistor}>
           <SafeAreaProvider>
             <EpisodeAlertsSync />
+            <HomeWidgetSync />
             <UpdatePrompt />
             <ThemeAwareBackground>
               <ThemeAwareSystemBars />

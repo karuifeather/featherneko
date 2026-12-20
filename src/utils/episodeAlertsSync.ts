@@ -18,6 +18,7 @@ import {
 import type { AlertStyle } from '@/utils/reminders';
 import type { InboxItem } from '@/state/notificationsSlice';
 import type { TitleLanguage } from '@/utils/displayTitle';
+import { AIRING_ALERTS_NAMESPACE, airingAlertsCacheKey, airingQueryIds } from '@/utils/airingCacheKey';
 
 const QUERY = `
   query ($ids: [Int]) {
@@ -32,10 +33,10 @@ const QUERY = `
 `;
 
 async function fetchMedia(malIds: number[], force = false): Promise<AiringMedia[]> {
-  const ids = [...new Set(malIds)].sort((a, b) => a - b).slice(0, 50);
+  const ids = airingQueryIds(malIds);
   const media = await cachedQuery<AiringMedia[]>(
-    'ANILIST_AIRING_ALERTS',
-    ids.join(','),
+    AIRING_ALERTS_NAMESPACE,
+    airingAlertsCacheKey(malIds),
     async () => {
       const res = await anilistGraphql<{ data?: { Page?: { media?: AiringMedia[] } } }>(
         QUERY,
