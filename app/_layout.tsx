@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import store, { persistor } from '@/state/store';
 import { Stack } from 'expo-router';
 import EpisodeAlertsSync from '@/components/episode-alerts-sync';
+import UpdatePrompt from '@/components/update-prompt';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import ThemeAwareSystemBars, {
@@ -37,16 +38,20 @@ export default function RootLayout() {
         <PersistGate loading={null} persistor={persistor}>
           <SafeAreaProvider>
             <EpisodeAlertsSync />
+            <UpdatePrompt />
             <ThemeAwareBackground>
               <ThemeAwareSystemBars />
               <Stack
                 screenOptions={{
+                  // No route here uses the default header. Without this, the index redirect and
+                  // oauth/[provider] get one, which flashed an "index" bar as the splash faded.
+                  headerShown: false,
                   freezeOnBlur: true,
                   contentStyle: { backgroundColor: 'transparent' },
                 }}
               >
-                <Stack.Screen name="(root)" options={{ headerShown: false }} />
-                <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+                <Stack.Screen name="(root)" />
+                <Stack.Screen name="onboarding" />
               </Stack>
             </ThemeAwareBackground>
           </SafeAreaProvider>

@@ -1,7 +1,7 @@
 {
   "name": "featherneko",
   "main": "index.js",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "scripts": {
     "start": "expo start",
     "start:tailscale": "REACT_NATIVE_PACKAGER_HOSTNAME=$(tailscale ip -4 | head -n1) expo start",
@@ -17,7 +17,8 @@
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,css,md}\"",
     "postinstall": "patch-package",
     "secrets:sync": "./scripts/sync-github-secrets.sh",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "brand:assets": "node scripts/generate-brand-assets.js"
   },
   "jest": {
     "preset": "jest-expo",
@@ -49,6 +50,7 @@
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
     "expo-image": "~58.0.19",
+    "expo-intent-launcher": "~58.0.3",
     "expo-linear-gradient": "~58.0.4",
     "expo-linking": "~58.0.17",
     "expo-local-authentication": "~58.0.3",

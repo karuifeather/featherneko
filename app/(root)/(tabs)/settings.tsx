@@ -49,6 +49,8 @@ import { StreamingModeSettingsBlock } from '@/components/settings/streaming-mode
 import { DebridSettingsBlock } from '@/components/settings/real-debrid-settings-block';
 import { TorrentSettingsBlock } from '@/components/settings/torrent-settings-block';
 import { DirectSettingsBlock } from '@/components/settings/direct-settings-block';
+import { AppUpdateSettingsBlock } from '@/components/settings/app-update-settings-block';
+import { isInAppUpdateSupported } from '@/updates/appUpdate';
 import { clearDirectCache } from '@/utils/direct/match';
 import { clearDirectWatchCache } from '@/utils/direct/race';
 import { clearLocalTorrentCache } from '@/utils/localServer';
@@ -654,6 +656,13 @@ export default function SettingsScreen() {
         />
       </View>
 
+
+      {isInAppUpdateSupported() ? (
+        <>
+          <SectionHeader label="App updates" />
+          <AppUpdateSettingsBlock />
+        </>
+      ) : null}
 
       <SectionHeader label="About" />
       <View style={{ backgroundColor: hex.surface, borderRadius: RADIUS.card, padding: 14 }}>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Deep teal to brighter teal, bottom-left to top-right. The ramp is concentrated in the
+       central two thirds because adaptive-icon masks never show the outer edge. -->
+  <defs>
+    <linearGradient id="ramp" gradientUnits="userSpaceOnUse" x1="232" y1="792" x2="792" y2="232">
+      <stop offset="0" stop-color="#173b3e"/>
+      <stop offset="0.55" stop-color="#2e6264"/>
+      <stop offset="1" stop-color="#4f8a86"/>
+    </linearGradient>
+    <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="560" cy="440" r="420">
+      <stop offset="0" stop-color="#7fc4bb" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#7fc4bb" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#ramp)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+</svg>

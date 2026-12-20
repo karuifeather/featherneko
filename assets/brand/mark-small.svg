@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Optical-size variant of mark.svg for 16-24px use (notification icon, favicon): wider cuts, one notch, heavier quill. -->
+  <defs>
+    <mask id="cuts" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <path d="M480 650 Q470 450 556 248" fill="none" stroke="#000" stroke-width="44" stroke-linecap="round"/>
+      <path d="M702 410 L694 478 L556 546 Z" fill="#000"/>
+    </mask>
+  </defs>
+  <g fill="#ffffff" transform="rotate(45 512 512)">
+    <path mask="url(#cuts)" d="M584 132 C648 224 680 356 668 478 C656 602 590 694 484 738 C430 694 396 602 406 482 C416 352 486 226 584 132 Z"/>
+    <path d="M482 700 L488 880" fill="none" stroke="#ffffff" stroke-width="44" stroke-linecap="round"/>
+  </g>
+</svg>

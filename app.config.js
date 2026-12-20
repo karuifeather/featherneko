@@ -19,20 +19,19 @@ module.exports = {
     userInterfaceStyle: "dark",
     backgroundColor: "#111827",
     icon: "./assets/images/icon.png",
-    splash: {
-      image: "./assets/images/splash-screen.png",
-      resizeMode: "contain",
-      backgroundColor: "#111827",
-    },
     favicon: "./assets/images/favicon.png",
     android: {
       package: "com.karuifeather.featherneko",
       versionCode: toVersionCode(version),
       softwareKeyboardLayoutMode: "resize",
+      // In-app updates: lets FeatherNeko hand a downloaded release APK to the system installer.
+      permissions: ["android.permission.REQUEST_INSTALL_PACKAGES"],
       adaptiveIcon: {
         foregroundImage: "./assets/images/android-icon-foreground.png",
+        backgroundImage: "./assets/images/android-icon-background.png",
         monochromeImage: "./assets/images/android-icon-monochrome.png",
-        backgroundColor: "#111827",
+        // Fallback only; backgroundImage (teal gradient from assets/brand/background.svg) wins.
+        backgroundColor: "#2e6264",
       },
     },
     ios: {
@@ -49,15 +48,25 @@ module.exports = {
       "expo-router",
       "expo-web-browser",
       "expo-sharing",
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          // Status bar small icon: white silhouette, tinted with color in the shade.
+          icon: "./assets/images/notification-icon.png",
+          color: "#5fa8a0",
+        },
+      ],
       "expo-secure-store",
       "expo-local-authentication",
       ["expo-video", { supportsPictureInPicture: true }],
       [
         "expo-splash-screen",
         {
-          image: "./assets/images/splash-screen.png",
+          // Android 12+ shows this as a centred icon cropped to a circle; the mark sits inside it.
+          image: "./assets/images/splash-icon.png",
+          imageWidth: 200,
           resizeMode: "contain",
+          // Already dark, so no separate `dark` variant: night mode falls back to these values.
           backgroundColor: "#111827",
         },
       ],

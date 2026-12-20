@@ -9,7 +9,7 @@ import { DARK_HEX, LIGHT_HEX } from '@/constants/designTokens';
 import Logo from '@/components/logo';
 import NotificationBell from '@/components/notification-bell';
 
-const IconMonochrome = require('../../assets/images/android-icon-monochrome.png');
+const IconBrandLight = require('../../assets/images/icon-brand-light.png');
 const IconBrand = require('../../assets/images/icon-brand.png');
 
 export const OVERLAY_HEADER_ROW_HEIGHT = 48;
@@ -31,7 +31,7 @@ export function OverlayHeader({ useBlur = true }: OverlayHeaderProps) {
   const insets = useSafeAreaInsets();
   const { isDark, hex } = useThemeColors();
   const themeHex = isDark ? DARK_HEX : LIGHT_HEX;
-  const headerIcon = isDark ? IconMonochrome : IconBrand;
+  const headerIcon = isDark ? IconBrandLight : IconBrand;
   const logoColor = hex.text;
 
   const blurOrSolid = useBlur && (Platform.OS === 'android' || (isDark && Platform.OS !== 'web')) ? (
