@@ -61,6 +61,8 @@ import AnimeRecommendation from '@/components/recom-grid';
 import { autoTrackWatching, needsAutoTrack } from '@/state/watchlistSlice';
 import { upsertContinueWatching, advanceContinueWatching } from '@/state/continueWatchingSlice';
 import { markEpisodeWatched } from '@/state/watchHistorySlice';
+import { runAutoDownloadAfterCompletion } from '@/downloads/autoDownloadRunner';
+import type { EnqueueAnime } from '@/downloads/downloadManager';
 import {
   setEpisodeProgress,
   setEpisodeDuration,
@@ -637,11 +639,23 @@ const PlayerHostInner = () => {
             next: { episodeNumber: nextEpisode.attributes.number, episodeId: nextEpisode.id },
           })
         );
+        // Opt-in: queue the next episode for offline viewing (nextEpisode is only set once aired).
+        if (selectedAnime && (selectedAnime.idMal as number | undefined) === scope.malId) {
+          void runAutoDownloadAfterCompletion({
+            anime: selectedAnime as EnqueueAnime,
+            finished: { malId: scope.malId, episodeNumber: scope.episodeNumber },
+            next: {
+              episodeNumber: nextEpisode.attributes.number,
+              aired: true,
+              title: nextEpisode.attributes.canonicalTitle,
+            },
+          });
+        }
       } else if (total && scope.episodeNumber >= total) {
         dispatch(advanceContinueWatching({ malId: scope.malId, next: null }));
       }
     },
-    [selectedAnime?.episodes, nextEpisode, dispatch]
+    [selectedAnime, nextEpisode, dispatch]
   );
 
   const saveProgress = useCallback(

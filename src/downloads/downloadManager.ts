@@ -137,6 +137,8 @@ export interface EnqueueInput {
   episodeTitle?: string | null;
   /** Debrid: the torrent currently playing for this episode, when known. */
   torrent?: { hash: string; magnet: string } | null;
+  /** Queued by auto-download (see src/downloads/autoDownload). */
+  auto?: boolean;
 }
 
 export type EnqueueResult = { ok: true } | { ok: false; message: string };
@@ -203,6 +205,7 @@ export function enqueueDownload(input: EnqueueInput): EnqueueResult {
       bytesWritten: 0,
       totalBytes: 0,
       progress: 0,
+      ...(input.auto ? { auto: true as const } : {}),
       createdAt: now,
       updatedAt: now,
     })

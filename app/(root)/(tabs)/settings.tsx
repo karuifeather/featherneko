@@ -40,8 +40,11 @@ import {
   setTitleLanguage,
   setVaultEnabled,
   selectPlaybackPrefs,
+  selectAutoDownloadPrefs,
+  setAutoDownloadPrefs,
   type ThemeMode,
 } from '@/state/settingsSlice';
+import { AUTO_DOWNLOAD_MAX_OPTIONS, type AutoDownloadScope } from '@/downloads/autoDownload';
 import { isDownloadsSupported } from '@/downloads/downloadManager';
 import { areRemindersAvailable, requestReminderPermission, REMINDERS_UNAVAILABLE_MESSAGE } from '@/utils/reminders';
 import { getDebridToken } from '@/utils/streamingEnv';
@@ -109,6 +112,7 @@ export default function SettingsScreen() {
     realDebridApiToken
   );
   const playback = useSelector(selectPlaybackPrefs);
+  const autoDownload = useSelector(selectAutoDownloadPrefs);
   const matureContent = useSelector((state: RootState) => state.settings?.matureContent ?? false);
   const titleLanguage = useTitleLanguage();
   const vaultEnabled = useSelector((state: RootState) => state.settings?.vaultEnabled ?? false);
@@ -329,6 +333,45 @@ export default function SettingsScreen() {
           />
         }
       />
+    </View>
+  );
+
+  const chipRow = <T extends string | number>(
+    title: string,
+    subtitle: string | null,
+    options: readonly { id: T; label: string }[],
+    value: T,
+    onChange: (v: T) => void,
+    last?: boolean
+  ) => (
+    <View style={{ paddingVertical: 12, ...(last ? {} : { borderBottomWidth: 1, borderBottomColor: hex.border }) }}>
+      <Text style={{ fontSize: TYPOGRAPHY.cardTitle.fontSize, fontWeight: '600', color: hex.text }}>{title}</Text>
+      {subtitle ? <Text style={{ fontSize: 12, color: hex.textSecondary, marginTop: 2 }}>{subtitle}</Text> : null}
+      <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+        {options.map((o) => {
+          const active = o.id === value;
+          return (
+            <TouchableOpacity
+              key={String(o.id)}
+              onPress={() => onChange(o.id)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={`${title}: ${o.label}`}
+              style={{
+                flex: 1,
+                paddingVertical: 10,
+                borderRadius: RADIUS.button,
+                alignItems: 'center',
+                backgroundColor: active ? ACCENT.primary : hex.elevated,
+              }}
+            >
+              <Text style={{ fontSize: 13, fontWeight: '600', color: active ? ACCENT.primaryForeground : hex.textSecondary }}>
+                {o.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
     </View>
   );
 
@@ -592,6 +635,54 @@ export default function SettingsScreen() {
           accessibilityLabel="Accounts and sync"
         />
       </View>
+
+      {isDownloadsSupported() && (
+        <>
+          <SectionHeader label="Auto-download" />
+          <View style={{ backgroundColor: hex.surface, borderRadius: RADIUS.card, overflow: 'hidden', paddingHorizontal: 12 }}>
+            {switchRow(
+              'Auto-download next episode',
+              'When you finish an episode, download the next one (if it has aired) for offline viewing',
+              autoDownload.enabled,
+              (v) => dispatch(setAutoDownloadPrefs({ enabled: v })),
+              !autoDownload.enabled
+            )}
+            {autoDownload.enabled ? (
+              <>
+                {switchRow('Wi-Fi only', 'Never start auto-downloads on mobile data', autoDownload.wifiOnly, (v) =>
+                  dispatch(setAutoDownloadPrefs({ wifiOnly: v }))
+                )}
+                {chipRow(
+                  'Max queued auto-downloads',
+                  null,
+                  AUTO_DOWNLOAD_MAX_OPTIONS.map((n) => ({ id: n, label: String(n) })),
+                  autoDownload.maxQueued,
+                  (n) => dispatch(setAutoDownloadPrefs({ maxQueued: n }))
+                )}
+                {chipRow<AutoDownloadScope>(
+                  'Shows',
+                  autoDownload.scope === 'selected'
+                    ? 'Turn it on per show from the episode menu (long-press an episode).'
+                    : "Shows marked Watching or in Continue watching.",
+                  [
+                    { id: 'watching', label: "All I'm watching" },
+                    { id: 'selected', label: 'Selected shows' },
+                  ],
+                  autoDownload.scope,
+                  (v) => dispatch(setAutoDownloadPrefs({ scope: v }))
+                )}
+                {switchRow(
+                  'Delete watched auto-downloads',
+                  'Remove episodes that were auto-downloaded once you have watched them',
+                  autoDownload.deleteWatched,
+                  (v) => dispatch(setAutoDownloadPrefs({ deleteWatched: v })),
+                  true
+                )}
+              </>
+            ) : null}
+          </View>
+        </>
+      )}
 
       <SectionHeader label="Advanced" />
       <View style={{ backgroundColor: hex.surface, borderRadius: RADIUS.card, overflow: 'hidden' }}>
