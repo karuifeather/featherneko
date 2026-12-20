@@ -28,6 +28,7 @@ import {
   type CustomList,
   type ListAnime,
 } from '@/state/customListsSlice';
+import { selectHiddenMalIds } from '@/state/selectors';
 
 const EMPTY_LISTS: CustomList[] = [];
 
@@ -42,6 +43,7 @@ export function AddToListSheet({ anime, onClose }: Props) {
   const dispatch = useDispatch();
   const { hex } = useThemeColors();
   const lists = useSelector((s: RootState) => s.customLists?.lists ?? EMPTY_LISTS);
+  const hidden = useSelector(selectHiddenMalIds);
   const [name, setName] = useState('');
   const [creating, setCreating] = useState(false);
 
@@ -106,7 +108,10 @@ export function AddToListSheet({ anime, onClose }: Props) {
                       {l.emoji ? `${l.emoji}  ` : ''}
                       {l.name}
                     </Text>
-                    <Text style={{ color: hex.textTertiary, fontSize: 12, marginRight: 12 }}>{l.itemIds.length}</Text>
+                    <Text style={{ color: hex.textTertiary, fontSize: 12, marginRight: 12 }}>
+                      {/* Titles hidden on the watchlist stay out of the counts. */}
+                      {l.itemIds.filter((m) => !hidden.has(m)).length}
+                    </Text>
                     <View
                       style={{
                         width: 22,
