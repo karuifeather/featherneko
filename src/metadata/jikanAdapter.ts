@@ -227,7 +227,8 @@ const SEARCH_TYPE: Record<string, string> = {
 };
 
 export interface JikanSearchPlan {
-  path: string;
+  /** Request paths; several (one per season) are merged in order, deduplicated by MAL id. */
+  paths: string[];
   /** Filters Jikan can't express: applied to the normalized results (see matchesFilters). */
   clientFilters: SearchFilters;
 }
@@ -235,10 +236,13 @@ export interface JikanSearchPlan {
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
- * How a search maps onto Jikan. A browse by season + year (no query, genre or status) uses
- * /seasons/{year}/{season}; everything else uses /anime with type / status / genres params and a
- * start_date lower bound (Jikan's end_date bounds the *end* of airing, which would drop shows
- * still airing, so the upper bound and season are checked on the results instead).
+ * How a search maps onto Jikan.
+ * - Browsing (no query) by year: the season lists /seasons/{year}/{season} (all four seasons for
+ *   a year alone, merged by popularity), with type as `filter`; genre / status are checked on
+ *   the results. /anime ordered by popularity would mostly return shows from later years.
+ * - Otherwise /anime with type / status / genres params and a start_date lower bound (Jikan's
+ *   end_date bounds the *end* of airing, which would drop shows still airing, so the upper bound
+ *   and the season are checked on the results instead).
  */
 export function planJikanSearch(
   query: string,
@@ -250,13 +254,19 @@ export function planJikanSearch(
   const year = filters.year || null;
   const type = filters.format ? SEARCH_TYPE[filters.format] : undefined;
   const clientFilters: SearchFilters = {};
+  const unexpressedFormat = filters.format && !type;
 
-  if (!q && year && knownSeason && !filters.genre && !filters.status) {
+  if (!q && year && (knownSeason || !season)) {
     const p = new URLSearchParams({ sfw: "true", limit: "25" });
     if (type) p.set("filter", type);
-    else if (filters.format) clientFilters.format = filters.format;
+    if (unexpressedFormat) clientFilters.format = filters.format;
+    if (filters.genre) clientFilters.genre = filters.genre;
+    if (filters.status) clientFilters.status = filters.status;
+    const seasons = knownSeason ? [knownSeason] : [...SEASONS];
     return {
-      path: `/seasons/${year}/${knownSeason.toLowerCase()}?${p.toString()}`,
+      paths: seasons.map(
+        (s) => `/seasons/${year}/${s.toLowerCase()}?${p.toString()}`,
+      ),
       clientFilters,
     };
   }
@@ -268,7 +278,7 @@ export function planJikanSearch(
     p.set("sort", "desc");
   }
   if (type) p.set("type", type);
-  else if (filters.format) clientFilters.format = filters.format;
+  if (unexpressedFormat) clientFilters.format = filters.format;
   if (filters.status) {
     if (SEARCH_STATUS[filters.status])
       p.set("status", SEARCH_STATUS[filters.status]);
@@ -285,12 +295,12 @@ export function planJikanSearch(
     clientFilters.year = year;
   }
   if (season) clientFilters.season = season;
-  return { path: `/anime?${p.toString()}`, clientFilters };
+  return { paths: [`/anime?${p.toString()}`], clientFilters };
 }
 
-/** Jikan search URL path (see planJikanSearch). */
+/** First Jikan search URL path (see planJikanSearch). */
 export function jikanSearchPath(query: string, filters: SearchFilters): string {
-  return planJikanSearch(query, filters).path;
+  return planJikanSearch(query, filters).paths[0];
 }
 
 /** Does a normalized record satisfy the given filters? Unknown values never match. */
@@ -307,9 +317,26 @@ export async function jikanSearch(
   query: string,
   filters: SearchFilters,
 ): Promise<MediaSummary[]> {
-  const { path, clientFilters } = planJikanSearch(query, filters);
-  const body = await getJson<{ data?: JikanAnime[] }>(path);
-  return mapList(body?.data).filter((m) => matchesFilters(m, clientFilters));
+  const { paths, clientFilters } = planJikanSearch(query, filters);
+  const settled = await Promise.allSettled(
+    paths.map((path) => getJson<{ data?: JikanAnime[] }>(path)),
+  );
+  if (settled.every((r) => r.status === "rejected"))
+    throw (settled[0] as PromiseRejectedResult).reason;
+  const seen = new Set<number>();
+  const out: MediaSummary[] = [];
+  for (const r of settled) {
+    if (r.status !== "fulfilled") continue;
+    for (const m of mapList(r.value?.data)) {
+      if (seen.has(m.malId) || !matchesFilters(m, clientFilters)) continue;
+      seen.add(m.malId);
+      out.push(m);
+    }
+  }
+  // Several season lists: most popular first, like a single search.
+  if (paths.length > 1)
+    out.sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0));
+  return out;
 }
 
 /** A reduced Home feed from MAL lists (AniList's trending has no MAL equivalent: top airing). */

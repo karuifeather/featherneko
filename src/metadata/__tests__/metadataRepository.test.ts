@@ -198,20 +198,29 @@ describe("adapters", () => {
     expect(JIKAN_GENRE_IDS.Thriller).toBe(41);
   });
 
-  it("uses /seasons/{year}/{season} when only season filters apply", () => {
+  it("browses by year through the season lists, filtering genre / status on the results", () => {
     expect(
       jikanSearchPath("", { year: 2024, season: "SPRING", format: "TV" }),
     ).toBe("/seasons/2024/spring?sfw=true&limit=25&filter=tv");
-    const plan = planJikanSearch("", { year: 2024, season: "SPRING" });
-    expect(plan.path).toBe("/seasons/2024/spring?sfw=true&limit=25");
-    expect(plan.clientFilters).toEqual({});
-    // A query or a genre / status filter needs /anime.
+    const plan = planJikanSearch("", {
+      year: 2012,
+      season: "SPRING",
+      genre: "Action",
+      status: "FINISHED",
+    });
+    expect(plan.paths).toEqual(["/seasons/2012/spring?sfw=true&limit=25"]);
+    expect(plan.clientFilters).toEqual({ genre: "Action", status: "FINISHED" });
+    // A year alone: all four season lists.
+    expect(planJikanSearch("", { year: 2012 }).paths).toEqual([
+      "/seasons/2012/winter?sfw=true&limit=25",
+      "/seasons/2012/spring?sfw=true&limit=25",
+      "/seasons/2012/summer?sfw=true&limit=25",
+      "/seasons/2012/fall?sfw=true&limit=25",
+    ]);
+    // A query needs /anime.
     expect(jikanSearchPath("x", { year: 2024, season: "SPRING" })).toMatch(
       /^\/anime\?/,
     );
-    expect(
-      jikanSearchPath("", { year: 2024, season: "SPRING", genre: "Action" }),
-    ).toMatch(/^\/anime\?.*genres=1/);
   });
 
   it("keeps filters Jikan can't express for the client side", () => {
@@ -496,6 +505,46 @@ describe("jikanSearch", () => {
     const out = await jikanSearch("frieren", { year: 2023, season: "FALL" });
     expect(out.map((m) => m.malId)).toEqual([1]);
     expect(mockFetch.mock.calls[0][0]).toContain("start_date=2023-10-01");
+  });
+});
+
+describe("jikanSearch (season lists)", () => {
+  it("merges a year's season lists by popularity, deduplicated and filtered", async () => {
+    mockFetch.mockImplementation(async (url: string) => {
+      if (url.includes("/winter"))
+        return jikanBody([
+          {
+            ...FRIEREN_JIKAN,
+            mal_id: 1,
+            members: 10,
+            genres: [{ name: "Action" }],
+          },
+          {
+            ...FRIEREN_JIKAN,
+            mal_id: 2,
+            members: 99,
+            genres: [{ name: "Drama" }],
+          },
+        ]);
+      if (url.includes("/fall")) throw new Error("x");
+      return jikanBody([
+        {
+          ...FRIEREN_JIKAN,
+          mal_id: 3,
+          members: 50,
+          genres: [{ name: "Action" }],
+        },
+        {
+          ...FRIEREN_JIKAN,
+          mal_id: 1,
+          members: 10,
+          genres: [{ name: "Action" }],
+        },
+      ]);
+    });
+    const out = await jikanSearch("", { year: 2012, genre: "Action" });
+    expect(out.map((m) => m.malId)).toEqual([3, 1]);
+    expect(mockFetch).toHaveBeenCalledTimes(4);
   });
 });
 
