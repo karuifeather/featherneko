@@ -9,7 +9,7 @@ jest.mock("@/entities/mappingEntityStore", () => ({
   setMapping: (...a: unknown[]) => mockSet(...(a as [])),
 }));
 
-import { resolveMissingMalIds } from "../resolve";
+import { fillMissingCovers, resolveMissingMalIds } from "../resolve";
 
 beforeEach(() => {
   mockGql.mockReset();
@@ -69,5 +69,46 @@ describe("resolveMissingMalIds", () => {
   it("skips the network when nothing is missing", async () => {
     await resolveMissingMalIds([{ malId: 1, status: "plan", progress: 0 }]);
     expect(mockGql).not.toHaveBeenCalled();
+  });
+});
+
+describe("fillMissingCovers", () => {
+  it("fetches covers by MAL id for entries without one", async () => {
+    mockGql.mockResolvedValue({
+      data: {
+        Page: {
+          media: [
+            {
+              id: 5114,
+              idMal: 5114,
+              title: { english: "FMA:B" },
+              coverImage: { large: "fma.jpg" },
+            },
+          ],
+        },
+      },
+    });
+    const out = await fillMissingCovers([
+      { malId: 5114, status: "watching", progress: 1 },
+      { malId: 9253, status: "plan", progress: 0 },
+      { malId: 1, status: "plan", progress: 0, coverImage: "kept.jpg" },
+    ]);
+    expect(mockGql).toHaveBeenCalledTimes(1);
+    expect(mockGql.mock.calls[0][1]).toEqual({ ids: [5114, 9253] });
+    expect(out[0]).toMatchObject({
+      coverImage: "fma.jpg",
+      anilistId: 5114,
+      titleEnglish: "FMA:B",
+    });
+    expect(out[1].coverImage).toBeUndefined();
+    expect(out[2].coverImage).toBe("kept.jpg");
+  });
+
+  it("leaves entries alone when AniList fails", async () => {
+    mockGql.mockRejectedValue(new Error("offline"));
+    const out = await fillMissingCovers([
+      { malId: 5114, status: "watching", progress: 1 },
+    ]);
+    expect(out[0].coverImage).toBeUndefined();
   });
 });

@@ -71,3 +71,40 @@ export async function resolveMissingMalIds(
   }
   return out;
 }
+
+const COVER_QUERY = `query ($ids: [Int]) { Page(perPage: ${BATCH}) { media(idMal_in: $ids, type: ANIME) {
+  id idMal title { romaji english } coverImage { large } } } }`;
+
+/**
+ * MAL exports (and cache-matched AniList rows) carry no cover image, so imported titles would show
+ * a placeholder in the watchlist forever. Fill covers (and the AniList id) with one batched AniList
+ * query per 50 MAL ids; failures just leave the entry without a cover.
+ */
+export async function fillMissingCovers(
+  entries: ImportEntry[],
+): Promise<ImportEntry[]> {
+  const out = entries.map((e) => ({ ...e }));
+  const pending = out.filter((e) => e.malId && !e.coverImage);
+  for (let i = 0; i < pending.length; i += BATCH) {
+    const chunk = pending.slice(i, i + BATCH);
+    let rows: MediaRow[] = [];
+    try {
+      const d = await anilistGraphql<{
+        data?: { Page?: { media?: MediaRow[] } };
+      }>(COVER_QUERY, { ids: chunk.map((e) => e.malId) }, "list-import");
+      rows = d?.data?.Page?.media ?? [];
+    } catch {
+      continue;
+    }
+    const byMal = new Map(rows.map((r) => [r.idMal, r]));
+    for (const e of chunk) {
+      const r = byMal.get(e.malId!);
+      if (!r) continue;
+      if (r.coverImage?.large) e.coverImage = r.coverImage.large;
+      if (!e.anilistId && r.id) e.anilistId = r.id;
+      if (!e.titleEnglish && r.title?.english) e.titleEnglish = r.title.english;
+      if (!e.titleRomaji && r.title?.romaji) e.titleRomaji = r.title.romaji;
+    }
+  }
+  return out;
+}

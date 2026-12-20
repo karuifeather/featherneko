@@ -25,7 +25,7 @@ import {
 } from '@/backup/io';
 import { parseListImport } from '@/backup/import/parse';
 import { importToRestoreSlices, planImport, type ImportSummary } from '@/backup/import/plan';
-import { resolveMissingMalIds } from '@/backup/import/resolve';
+import { fillMissingCovers, resolveMissingMalIds } from '@/backup/import/resolve';
 import type { ImportEntry, ImportSource } from '@/backup/import/types';
 import type { RootState } from '@/state/store';
 
@@ -135,7 +135,8 @@ export default function BackupRestoreScreen() {
         return;
       }
       // AniList entries without a MAL id (data export) are matched via the ID cache / AniList.
-      const entries = await resolveMissingMalIds(res.entries);
+      // MAL exports have no cover images; fetch them so imported titles don't show placeholders.
+      const entries = await fillMissingCovers(await resolveMissingMalIds(res.entries));
       const { summary } = planImport(store.getState() as never, entries, Date.now());
       setListImport({ source: res.source, entries, malformed: res.malformed, summary });
       setImportError(null);
