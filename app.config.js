@@ -96,6 +96,10 @@ module.exports = {
               "-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod",
               "-keep class org.libtorrent4j.** { *; }",
               "-keep class com.karuifeather.featherneko.** { *; }",
+              // WorkManager (expo-background-task) builds its Room DB by reflection; R8 full mode
+              // stripped WorkDatabase_Impl.<init>() and v1.2.0 crashed at launch in InitializationProvider.
+              "-keep class * extends androidx.room.RoomDatabase { <init>(); }",
+              "-keep class androidx.work.impl.** { *; }",
             ].join("\n"),
           },
         },
