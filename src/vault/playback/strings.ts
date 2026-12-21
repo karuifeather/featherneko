@@ -14,6 +14,8 @@ export const VAULT_PLAYER_UI = {
   close: 'Close',
   back: 'Back',
   nextLabel: (ep: number) => `Next: Ep ${ep}`,
+  nextEpisodeA11y: (ep: number) => `Next episode, Episode ${ep}`,
+  previousEpisodeA11y: (ep: number) => `Previous episode, Episode ${ep}`,
   episodes: 'Episodes',
   previous: 'Previous',
   next: 'Next',
