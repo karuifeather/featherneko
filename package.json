@@ -1,7 +1,7 @@
 {
   "name": "featherneko",
   "main": "index.js",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "scripts": {
     "start": "expo start",
     "start:tailscale": "REACT_NATIVE_PACKAGER_HOSTNAME=$(tailscale ip -4 | head -n1) expo start",
